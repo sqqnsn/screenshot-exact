@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Use TanStack Start file routes with shared archive UI in src/components; each archive section has a real route so navigation remains addressable.
+- Keep future archive contracts in src/lib/archive.ts; no browser storage for durable research, and no mock worker or simulated analysis.
