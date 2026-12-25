@@ -15,6 +15,7 @@ import { Route as CollectionsRouteImport } from './routes/collections'
 import { Route as GarmentsRouteImport } from './routes/garments'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as SourcesRouteImport } from './routes/sources'
+import { Route as AuthenticatedArchiveRouteImport } from './routes/_authenticated/archive'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const SourcesRoute = SourcesRouteImport.update({
   path: '/sources',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedArchiveRoute = AuthenticatedArchiveRouteImport.update({
+  id: '/_authenticated/archive',
+  path: '/archive',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/garments': typeof GarmentsRoute
   '/jobs': typeof JobsRoute
   '/sources': typeof SourcesRoute
+  '/archive': typeof AuthenticatedArchiveRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/garments': typeof GarmentsRoute
   '/jobs': typeof JobsRoute
   '/sources': typeof SourcesRoute
+  '/archive': typeof AuthenticatedArchiveRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,13 +79,27 @@ export interface FileRoutesById {
   '/garments': typeof GarmentsRoute
   '/jobs': typeof JobsRoute
   '/sources': typeof SourcesRoute
+  '/_authenticated/archive': typeof AuthenticatedArchiveRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/boards' | '/collections' | '/garments' | '/jobs' | '/sources'
+    | '/'
+    | '/boards'
+    | '/collections'
+    | '/garments'
+    | '/jobs'
+    | '/sources'
+    | '/archive'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/boards' | '/collections' | '/garments' | '/jobs' | '/sources'
+  to:
+    | '/'
+    | '/boards'
+    | '/collections'
+    | '/garments'
+    | '/jobs'
+    | '/sources'
+    | '/archive'
   id:
     | '__root__'
     | '/'
@@ -86,6 +108,7 @@ export interface FileRouteTypes {
     | '/garments'
     | '/jobs'
     | '/sources'
+    | '/_authenticated/archive'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,6 +118,7 @@ export interface RootRouteChildren {
   GarmentsRoute: typeof GarmentsRoute
   JobsRoute: typeof JobsRoute
   SourcesRoute: typeof SourcesRoute
+  AuthenticatedArchiveRoute: typeof AuthenticatedArchiveRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/archive': {
+      id: '/_authenticated/archive'
+      path: '/archive'
+      fullPath: '/archive'
+      preLoaderRoute: typeof AuthenticatedArchiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -151,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   GarmentsRoute: GarmentsRoute,
   JobsRoute: JobsRoute,
   SourcesRoute: SourcesRoute,
+  AuthenticatedArchiveRoute: AuthenticatedArchiveRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
