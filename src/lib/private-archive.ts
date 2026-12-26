@@ -9,3 +9,16 @@ export const collectionInput = z.object({
 });
 export type CollectionInput = z.infer<typeof collectionInput>;
 export const blankCollection: CollectionInput = { title: '', house: '', season: '', year: 2026, category: '', looks: [], source_url: '', attribution: '', rights: 'unconfirmed', evidence: '', notes: '' };
+
+/** Keep private query data isolated by account, even during a session switch. */
+export const privateCollectionsKey = (userId: string, page: number) =>
+  ['private-collections', userId, page] as const;
+
+export const archivePageSchema = z.number().int().min(0).max(100_000);
+export function normalizeArchivePage(value: unknown): number {
+  if (typeof value !== 'number' && typeof value !== 'string') return 0;
+  if (typeof value === 'string' && !value.trim()) return 0;
+  const page = Number(value);
+  if (!Number.isFinite(page)) return 0;
+  return Math.min(100_000, Math.max(0, Math.floor(page)));
+}

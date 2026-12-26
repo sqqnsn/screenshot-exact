@@ -5,19 +5,20 @@ import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from '@ta
 import { LockKeyhole, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { listPrivateCollections, savePrivateCollection } from '@/lib/private-archive.functions';
-import { blankCollection, collectionInput, type CollectionInput } from '@/lib/private-archive';
+import { blankCollection, collectionInput, privateCollectionsKey, type CollectionInput } from '@/lib/private-archive';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 const api = getRouteApi('/_authenticated/archive');
 export function PrivateArchive() {
  const { page = 0 } = api.useSearch();
+ const { user } = api.useRouteContext();
  const client = useQueryClient(); const navigate = useNavigate();
  const fetchRows = useServerFn(listPrivateCollections);
- const { data } = useSuspenseQuery(queryOptions({ queryKey: ['private-collections', page], queryFn: () => fetchRows({ data: { page } }) }));
+ const { data } = useSuspenseQuery(queryOptions({ queryKey: privateCollectionsKey(user.id, page), queryFn: () => fetchRows({ data: { page } }) }));
  const [open, setOpen] = useState(false); const [id, setId] = useState<string>();
  const [record, setRecord] = useState<CollectionInput>(blankCollection); const [looks, setLooks] = useState(''); const [error, setError] = useState('');
  const save = useServerFn(savePrivateCollection);
- const mutation = useMutation({ mutationFn: save, onSuccess: async () => { await client.invalidateQueries({ queryKey: ['private-collections'] }); setOpen(false); }, onError: () => setError('Your collection could not be saved. Please try again.') });
+ const mutation = useMutation({ mutationFn: save, onSuccess: async () => { await client.invalidateQueries({ queryKey: ['private-collections', user.id] }); setOpen(false); }, onError: () => setError('Your collection could not be saved. Please try again.') });
  const field = (key: keyof CollectionInput, value: string) => setRecord(prev => ({ ...prev, [key]: key === 'year' ? Number(value) : value }));
  async function signOut() { await client.cancelQueries(); client.clear(); const { error: signOutError } = await supabase.auth.signOut(); if (signOutError) { setError('Sign-out failed. Please try again.'); return; } await navigate({ to: '/auth', replace: true }); }
  return <main className="private-page"><header className="private-top"><Link to="/">THE EYE / VESPRÉ</Link><button className="secondary-button" onClick={() => void signOut()}>Sign out</button></header>

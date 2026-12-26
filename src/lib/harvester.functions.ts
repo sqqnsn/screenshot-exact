@@ -24,5 +24,5 @@ export const runHarvesterStep=createServerFn({method:'POST'}).middleware([requir
 export const controlHarvesterJob=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({id:z.uuid(),action:z.enum(['pause','retry','cancel'])}).parse(v)).handler(async({data,context})=>{
  const status=data.action==='pause'?'paused':data.action==='cancel'?'canceled':'pending';
  // Do not clear an in-flight lease on retry: prevents overlapping processors.
- const {error}=await context.supabase.from('harvester_jobs').update({status,error:null,updated_at:new Date().toISOString()}).eq('id',data.id).eq('user_id',context.userId).in('status',data.action==='retry'?['paused','failed']:['pending','running','paused']);if(error)throw new Error('Job state could not be changed.');return {ok:true};
+ const {data:row,error}=await context.supabase.from('harvester_jobs').update({status,error:null,updated_at:new Date().toISOString()}).eq('id',data.id).eq('user_id',context.userId).in('status',data.action==='retry'?['paused','failed']:['pending','running','paused']).select('id').maybeSingle();if(error||!row)throw new Error('Job state could not be changed.');return {ok:true};
 });

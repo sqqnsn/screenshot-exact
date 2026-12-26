@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local environment overrides; the tracked .env contains public configuration only.
+.env.*
+!.env.example

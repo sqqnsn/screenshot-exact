@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { collectionInput } from './private-archive';
+import { archivePageSchema, collectionInput } from './private-archive';
 export const listPrivateCollections = createServerFn({ method: 'GET' })
  .middleware([requireSupabaseAuth])
- .inputValidator((v) => z.object({ page: z.number().int().min(0) }).parse(v))
+ .inputValidator((v) => z.object({ page: archivePageSchema }).parse(v))
  .handler(async ({ data, context }) => {
   const { data: rows, error, count } = await context.supabase.from('archive_collections').select('*', { count: 'exact' }).eq('user_id', context.userId).order('created_at', { ascending: false }).order('id').range(data.page * 20, data.page * 20 + 19);
   if (error) { console.error(error); throw new Error('Your archive could not be loaded. Please try again.'); }
