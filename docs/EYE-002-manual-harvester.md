@@ -20,3 +20,7 @@ The private archive uses addressable /archive?section=sources, /archive?section=
 - The first live acceptance check is ten useful persisted references, then reload to verify persistence, start the same category again to check deduplication, and test pause/retry.
 - Local Node assertions passed against the actual manual-runner module: category parsing, web-link safety, serialized discovery + ten simulated processing steps, delay handling, stopping during a request or wait, run limits and propagation of RPC errors. The Vitest regression tests are committed but the full suite has not run. No live data was inserted.
 - No Lovable prompts or production changes were used. Install/build/lint/Vitest and live Supabase/Wikimedia verification require a working project environment; package registry access is blocked in the current workspace.
+
+## Deferred request
+
+- Add delete controls for saved sources, jobs and acquired references. Requested by the owner; note only, not implemented in this branch.
