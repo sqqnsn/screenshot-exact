@@ -5,11 +5,37 @@ import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from '@ta
 import { LockKeyhole, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { listPrivateCollections, savePrivateCollection } from '@/lib/private-archive.functions';
-import { blankCollection, collectionInput, privateCollectionsKey, type CollectionInput } from '@/lib/private-archive';
+import { blankCollection, collectionInput, privateCollectionsKey, type CollectionInput, type PrivateArchiveSection } from '@/lib/private-archive';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { HarvesterWorkspace } from '@/components/harvester-workspace';
 const api = getRouteApi('/_authenticated/archive');
+const sections: { value: PrivateArchiveSection; label: string }[] = [
+ { value: 'collections', label: 'Collections' }, { value: 'sources', label: 'Sources & imports' },
+ { value: 'jobs', label: 'Job queue' }, { value: 'references', label: 'Acquired references' },
+];
 export function PrivateArchive() {
+ const { section = 'collections' } = api.useSearch();
+ const { user } = api.useRouteContext();
+ const client = useQueryClient();
+ const navigate = useNavigate();
+ const [signOutError, setSignOutError] = useState('');
+ async function signOut() {
+  await client.cancelQueries(); client.clear();
+  const { error } = await supabase.auth.signOut();
+  if (error) { setSignOutError('Sign-out failed. Please try again.'); return; }
+  await navigate({ to: '/auth', replace: true });
+ }
+ return <main className="private-page">
+  <header className="private-top"><Link to="/">THE EYE / VESPRÉ</Link><button className="secondary-button" onClick={() => void signOut()}>Sign out</button></header>
+  {signOutError && <p role="alert">{signOutError}</p>}
+  <nav className="private-nav" aria-label="Private archive">
+   {sections.map(item => <Link key={item.value} to="/archive" search={{ section: item.value, page: 0 }} className={section === item.value ? 'current' : ''} aria-current={section === item.value ? 'page' : undefined}>{item.label}</Link>)}
+  </nav>
+  {section === 'collections' ? <PrivateCollections /> : <HarvesterWorkspace key={user.id} section={section} userId={user.id} />}
+ </main>;
+}
+function PrivateCollections() {
  const { page = 0 } = api.useSearch();
  const { user } = api.useRouteContext();
  const client = useQueryClient(); const navigate = useNavigate();
@@ -20,10 +46,9 @@ export function PrivateArchive() {
  const save = useServerFn(savePrivateCollection);
  const mutation = useMutation({ mutationFn: save, onSuccess: async () => { await client.invalidateQueries({ queryKey: ['private-collections', user.id] }); setOpen(false); }, onError: () => setError('Your collection could not be saved. Please try again.') });
  const field = (key: keyof CollectionInput, value: string) => setRecord(prev => ({ ...prev, [key]: key === 'year' ? Number(value) : value }));
- async function signOut() { await client.cancelQueries(); client.clear(); const { error: signOutError } = await supabase.auth.signOut(); if (signOutError) { setError('Sign-out failed. Please try again.'); return; } await navigate({ to: '/auth', replace: true }); }
- return <main className="private-page"><header className="private-top"><Link to="/">THE EYE / VESPRÉ</Link><button className="secondary-button" onClick={() => void signOut()}>Sign out</button></header>
+ return <>
  <div className="page-heading"><div><div className="eyebrow">YOUR PRIVATE RESEARCH SPACE</div><h1>My archive</h1><p>Manual collection records, provenance and personal notes.</p></div><button className="primary-button" onClick={() => { setId(undefined); setRecord({ ...blankCollection }); setLooks(''); setError(''); setOpen(true); }}><Plus size={16} />Add collection</button></div>
- <div className="configuration-note"><LockKeyhole size={16} /><div><strong>Private to your account.</strong> These records are saved in Lovable Cloud, separate from the fictional demo. No profile data is collected by The Eye. Image uploads, boards and worker features are not yet available.</div></div>
+ <div className="configuration-note"><LockKeyhole size={16} /><div><strong>Private to your account.</strong> These records are saved in Lovable Cloud, separate from the fictional demo. No profile data is collected by The Eye. Use Sources & imports for manual image acquisition. Boards and automated worker features are not yet available.</div></div>
  {error && !open && <p role="alert">{error}</p>}
  <div className="section-heading"><h2>Saved collections</h2><span>{data.count} total</span></div>
  {!data.count && <div className="empty-state"><h2>No collections yet</h2><p>Add your first collection with its source, credits and evidence. Images can follow later.</p></div>}
@@ -37,5 +62,5 @@ export function PrivateArchive() {
  <label>Evidence & uncertainty<textarea value={record.evidence} onChange={e => field('evidence', e.target.value)} rows={3} /></label>
  <label>Personal notes<textarea value={record.notes} onChange={e => field('notes', e.target.value)} rows={4} /></label>
  {error && <p role="alert">{error}</p>}<button className="primary-button" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save collection'}</button>
- </form></DialogContent></Dialog></main>;
+ </form></DialogContent></Dialog></>;
 }

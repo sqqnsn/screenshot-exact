@@ -1,0 +1,253 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useServerFn } from '@tanstack/react-start';
+import { useQuery } from '@tanstack/react-query';
+import { Clock3, ExternalLink, Image, Play, RefreshCw } from 'lucide-react';
+import { getHarvester, saveHarvesterSource, startHarvesterJob, runHarvesterStep, controlHarvesterJob } from '@/lib/harvester.functions';
+import { sourceInput } from '@/lib/harvester/contracts';
+import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/harvester/manual-runner';
+import type { PrivateArchiveSection } from '@/lib/private-archive';
+
+type Snapshot = Awaited<ReturnType<typeof getHarvester>>;
+type RecordRow = Snapshot['records'][number];
+type JobAction = 'pause' | 'retry' | 'cancel';
+type Section = Exclude<PrivateArchiveSection, 'collections'>;
+const activeStatuses = ['pending', 'running', 'paused'];
+
+function message(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
+export function HarvesterWorkspace({ section, userId }: { section: Section; userId: string }) {
+  const navigate = useNavigate();
+  const load = useServerFn(getHarvester);
+  const save = useServerFn(saveHarvesterSource);
+  const start = useServerFn(startHarvesterJob);
+  const step = useServerFn(runHarvesterStep);
+  const control = useServerFn(controlHarvesterJob);
+  const query = useQuery({
+    queryKey: ['harvester', userId],
+    queryFn: () => load(),
+    refetchInterval: 240_000,
+    retry: false,
+  });
+  const [category, setCategory] = useState('');
+  const [name, setName] = useState('');
+  const [limit, setLimit] = useState('10');
+  const [interval, setInterval] = useState('3');
+  const [retain, setRetain] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [action, setAction] = useState<string | null>(null);
+  const actionRef = useRef(false);
+  const [runningId, setRunningId] = useState<string | null>(null);
+  const mounted = useRef(false);
+  const runner = useRef<{ id: string; controller: AbortController } | null>(null);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const [filter, setFilter] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('all');
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; runner.current?.controller.abort(); };
+  }, []);
+  const refresh = () => query.refetch({ throwOnError: true });
+
+  async function saveSource(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    setSaving(true); setError(''); setNotice('');
+    try {
+      const title = normalizeCommonsCategory(category);
+      const source = sourceInput.parse({
+        name: name.trim() || title,
+        adapter: 'commons', query: title, schedule: 'manual',
+        interval_seconds: Number(interval), retain_images: retain, require_attribution: true,
+        enabled: true, rules: { max_items: Number(limit) },
+      });
+      await save({ data: { source } });
+      setCategory(''); setName('');
+      setNotice('Source saved. Start an acquisition from its card.');
+      await refresh();
+    } catch (e) {
+      setError(message(e, 'The source could not be saved. Check the category and try again.'));
+    } finally { setSaving(false); }
+  }
+
+  async function driveJob(id: string) {
+    if (!mounted.current || runner.current) return;
+    const controller = new AbortController();
+    runner.current = { id, controller };
+    setRunningId(id); setError(''); setNotice('');
+    try {
+      const result = await runManualHarvesterJob({
+        signal: controller.signal,
+        step: () => step({ data: { id } }),
+        onStep: refresh,
+      });
+      if (result.reason !== 'stopped') {
+        setNotice(result.note ?? 'Run ended. Check the saved job status and acquired references.');
+      }
+    } catch (e) {
+      if (!controller.signal.aborted) {
+        setError(message(e, 'The run was interrupted. Refresh the job and continue when ready.'));
+      }
+    } finally {
+      if (runner.current?.controller === controller) {
+        runner.current = null;
+        setRunningId(null);
+      }
+    }
+  }
+
+  async function startSource(sourceId: string) {
+    if (actionRef.current || runner.current) return;
+    actionRef.current = true; setAction(sourceId); setError(''); setNotice('');
+    try {
+      const job = await start({ data: { source_id: sourceId } });
+      const fresh = await refresh();
+      if (!mounted.current) return;
+      await navigate({ to: '/archive', search: { section: 'jobs', page: 0 } });
+      if (!mounted.current) return;
+      const status = fresh.data?.jobs.find(item => item.id === job.id)?.status;
+      if (status === 'paused') {
+        setNotice('This source already has a paused job. Retry it to resume.');
+      } else {
+        void driveJob(job.id);
+      }
+    } catch (e) {
+      setError(message(e, 'The job could not be started.'));
+    } finally { actionRef.current = false; setAction(null); }
+  }
+
+  async function changeJob(id: string, next: JobAction) {
+    if (actionRef.current) return;
+    actionRef.current = true; setAction(id); setError(''); setNotice('');
+    // Stop sending steps immediately. The in-flight server request may finish.
+    if (next !== 'retry' && runner.current?.id === id) runner.current.controller.abort();
+    try {
+      await control({ data: { id, action: next } });
+      const fresh = await refresh();
+      if (!mounted.current) return;
+      if (next === 'retry') {
+        if (!runner.current && fresh.data?.jobs.find(job => job.id === id)?.status === 'pending') void driveJob(id);
+        else setNotice('Job reset to pending. Continue when the previous step has finished.');
+      } else {
+        setNotice(next === 'pause' ? 'Job paused.' : 'Job canceled.');
+      }
+    } catch (e) {
+      setError(message(e, 'The job state could not be changed.'));
+    } finally { actionRef.current = false; setAction(null); }
+  }
+
+  const data = query.data;
+  const title = section === 'sources' ? 'Sources & imports' : section === 'jobs' ? 'Job queue' : 'Acquired references';
+  const sourceName = (id: string) => data?.sources.find(source => source.id === id)?.name ?? 'Unknown source';
+  const visible = (data?.records ?? []).filter(record =>
+    (sourceFilter === 'all' || record.source_id === sourceFilter) &&
+    [record.title, record.description, record.designer, record.attribution, record.license, sourceName(record.source_id)]
+      .join(' ').toLowerCase().includes(filter.trim().toLowerCase())
+  );
+
+  return <section className="harvester">
+    <div className="page-heading">
+      <div><div className="eyebrow">THE HARVESTER</div><h1>{title}</h1>
+        <p>{section === 'sources' ? 'Choose a Wikimedia Commons category to collect references.' :
+          section === 'jobs' ? 'Run and monitor an acquisition from this browser.' : 'Inspect recent acquired images and their source records.'}</p>
+      </div>
+      <button type="button" className="secondary-button" disabled={query.isFetching} onClick={() => void refresh().catch(() => setError('Refresh failed. Try again.'))}><RefreshCw size={15} />{query.isFetching ? 'Refreshing…' : 'Refresh'}</button>
+    </div>
+    {runningId && <div className="configuration-note" role="status"><Clock3 size={16} /><div><strong>Acquisition in progress.</strong> Keep the Harvester open while it runs; leaving this workspace stops the browser from requesting further steps. <Link to="/archive" search={{ section: 'jobs', page: 0 }}>View job queue</Link></div></div>}
+    {error && <p className="harvester-error" role="alert">{error}</p>}
+    {notice && <p className="harvester-notice" role="status">{notice}</p>}
+    {query.isPending && <div className="empty-state"><p>Loading the Harvester…</p></div>}
+    {query.isError && <div className="configuration-note" role="alert">The Harvester could not be refreshed. {data ? 'Showing the last loaded records.' : 'Check the connection and retry.'}</div>}
+    {data && section === 'sources' && <>
+      <div className="harvester-source-layout">
+        <form className="archive-form harvester-panel" onSubmit={saveSource}>
+          <h2>Add a Commons source</h2>
+          <label>Category name or URL<input required value={category} onChange={event => setCategory(event.target.value)} placeholder="GirlsAward 2024 SPRING/SUMMER" maxLength={600} /></label>
+          <small>Exact category, not a keyword search. Only files directly inside the category are considered.</small>
+          <label>Source name (optional)<input value={name} onChange={event => setName(event.target.value)} placeholder="Defaults to category name" maxLength={160} /></label>
+          <div className="harvester-form-row">
+            <label>Maximum files<input type="number" required min={1} max={50} step={1} value={limit} onChange={event => setLimit(event.target.value)} /></label>
+            <label>Seconds between requests<input type="number" required min={2} max={60} step={1} value={interval} onChange={event => setInterval(event.target.value)} /></label>
+          </div>
+          <label className="harvester-check"><input type="checkbox" checked={retain} onChange={event => setRetain(event.target.checked)} />Retain eligible image files</label>
+          <small>Attribution is required. Other records can remain links.</small>
+          <button className="primary-button" disabled={saving || !category.trim()}>{saving ? 'Saving…' : 'Save source'}</button>
+        </form>
+        <div>
+          <div className="section-heading"><h2>Saved sources</h2><span>{data.sources.length} shown</span></div>
+          {!data.sources.length && <div className="empty-state harvester-panel"><h2>No sources yet</h2><p>Add a category to begin.</p></div>}
+          <div className="harvester-list">{data.sources.map(source => {
+            const active = data.jobs.find(job => job.source_id === source.id && activeStatuses.includes(job.status));
+            return <article className="harvester-panel harvester-source" key={source.id}>
+              <div className="harvester-line"><div><h3>{source.name}</h3><p>{source.adapter === 'commons' ? 'Wikimedia Commons' : source.adapter} · {source.query}</p></div><span className="harvester-status">{source.enabled ? 'Enabled' : 'Disabled'}</span></div>
+              <p>{source.interval_seconds}s interval · {source.retain_images ? 'Eligible images + metadata' : 'Metadata only'}</p>
+              {source.adapter === 'commons' && <a className="harvester-link" href={'https://commons.wikimedia.org/wiki/Category:' + encodeURIComponent(source.query.replace(/^Category:/i, '').replace(/ /g, '_'))} target="_blank" rel="noopener noreferrer">Open category <ExternalLink size={12} /></a>}
+              {active ? <Link className="secondary-button" to="/archive" search={{ section: 'jobs', page: 0 }}>View {active.status} job</Link> :
+                <button className="primary-button" disabled={!source.enabled || !!action || !!runningId} onClick={() => void startSource(source.id)}><Play size={14} />{action === source.id ? 'Starting…' : 'Start acquisition'}</button>}
+            </article>;
+          })}</div>
+        </div>
+      </div>
+    </>}
+    {data && section === 'jobs' && <>
+      <div className="harvester-notice">Manual runs persist their progress. If a tab closes, reopen the queue and continue a pending job. A running job left by an interrupted request may need its existing lease to expire.</div>
+      {!data.jobs.length ? <div className="empty-state harvester-panel"><h2>No acquisition jobs yet</h2><p>Start a saved source to create the first job.</p><Link to="/archive" search={{ section: 'sources', page: 0 }} className="primary-button">Open sources</Link></div> :
+        <div className="harvester-list">{data.jobs.map(job => {
+          const local = runningId === job.id;
+          const active = activeStatuses.includes(job.status);
+          return <article key={job.id} className="harvester-panel harvester-job">
+            <div className="harvester-line"><div><h3>{sourceName(job.source_id)}</h3><p>{new Date(job.created_at).toLocaleString()}</p></div><span className="harvester-status" data-status={job.status}>{local ? 'Processing' : job.status}</span></div>
+            <dl className="harvester-counts">
+              <div><dt>Processed</dt><dd>{job.cursor}</dd></div>
+              <div><dt>New records</dt><dd>{job.acquired}</dd></div>
+              <div><dt>Duplicates</dt><dd>{job.duplicates}</dd></div>
+              <div><dt>Rights unconfirmed / restricted</dt><dd>{job.skipped}</dd></div>
+            </dl>
+            {job.error && <p className="harvester-error" role="status">{job.error}</p>}
+            <div className="harvester-actions">
+              {(job.status === 'pending' || job.status === 'running') && !local && <button type="button" className="primary-button" disabled={!!runningId || !!action} onClick={() => void driveJob(job.id)}><Play size={14} />Continue</button>}
+              {(job.status === 'pending' || job.status === 'running') && <button type="button" className="secondary-button" disabled={!!action} onClick={() => void changeJob(job.id, 'pause')}>Pause</button>}
+              {(job.status === 'paused' || job.status === 'failed') && <button type="button" className="primary-button" disabled={!!runningId || !!action} onClick={() => void changeJob(job.id, 'retry')}>Retry</button>}
+              {active && <button type="button" className="secondary-button" disabled={!!action} onClick={() => void changeJob(job.id, 'cancel')}>Cancel</button>}
+              {job.cursor > 0 && <Link to="/archive" search={{ section: 'references', page: 0 }} className="secondary-button">View references</Link>}
+            </div>
+          </article>;
+        })}</div>}
+    </>}
+    {data && section === 'references' && <>
+      <div className="harvester-filters">
+        <label>Search references<input value={filter} onChange={event => setFilter(event.target.value)} placeholder="Title, designer, attribution…" /></label>
+        <label>Source<select value={sourceFilter} onChange={event => setSourceFilter(event.target.value)}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
+      </div>
+      <div className="section-heading"><h2>Recent references</h2><span>{visible.length} of {data.records.length} loaded · latest 50</span></div>
+      {!visible.length ? <div className="empty-state harvester-panel"><h2>{data.records.length ? 'No matching references' : 'No acquired references yet'}</h2><p>{data.records.length ? 'Change your search or source filter.' : 'Run an acquisition to populate this gallery.'}</p></div> :
+        <div className="harvester-gallery">{visible.map(record => <ReferenceCard key={record.id} record={record} source={sourceName(record.source_id)} />)}</div>}
+    </>}
+  </section>;
+}
+
+function ReferenceCard({ record, source }: { record: RecordRow; source: string }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const preview = webLink(record.preview_url);
+  const sourceUrl = webLink(record.source_url);
+  const licenseUrl = webLink(record.license_url);
+  return <article className="harvester-reference">
+    <div className="harvester-preview">
+      {preview && failedUrl !== preview ? <a href={preview} target="_blank" rel="noopener noreferrer" aria-label={'Open full image: ' + record.title}><img src={preview} alt={record.title} loading="lazy" onError={() => setFailedUrl(preview)} /></a> :
+        <div className="image-pending"><Image size={26} /><span>{record.asset_id ? 'Preview unavailable' : 'Link only'}</span>{record.asset_id && <small>Refresh to try again</small>}</div>}
+    </div>
+    <div className="harvester-reference-body">
+      <div className="harvester-line"><span className="eyebrow">{source}</span><span className="harvester-status">{record.rights}</span></div>
+      <h3>{record.title}</h3>
+      <p>{[record.designer, record.fashion_house, record.season].filter(Boolean).join(' · ')}</p>
+      <p><strong>Attribution:</strong> {record.attribution || 'Not supplied'}</p>
+      <p><strong>License:</strong> {licenseUrl ? <a className="harvester-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license || 'License details'} <ExternalLink size={12} /></a> : record.license || 'Not supplied'}</p>
+      {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
+      {sourceUrl && <a className="secondary-button" href={sourceUrl} target="_blank" rel="noopener noreferrer">Open original source <ExternalLink size={13} /></a>}
+    </div>
+  </article>;
+}

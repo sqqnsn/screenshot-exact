@@ -1,7 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { ArchiveWorkspace } from '@/components/archive-workspace';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 export const Route = createFileRoute('/jobs')({
   validateSearch: (search: Record<string, unknown>): { q?: string; category?: string; season?: string } => ({ ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}), ...(typeof search['category'] === 'string' ? { category: search['category'] } : {}), ...(typeof search['season'] === 'string' ? { season: search['season'] } : {}) }),
   head: () => ({ meta: [{ title: 'Job queue — The Eye' }, { name: 'description', content: 'Job queue in the VESPRÉ fashion research archive.' }, { property: 'og:title', content: 'Job queue — The Eye' }, { property: 'og:description', content: 'Private fashion research for VESPRÉ.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex, nofollow' }] }),
-  component: () => <ArchiveWorkspace section="Job queue" />,
+  beforeLoad: () => { throw redirect({ to: '/archive', search: { section: 'jobs', page: 0 } }); },
 });

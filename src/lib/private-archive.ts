@@ -22,3 +22,8 @@ export function normalizeArchivePage(value: unknown): number {
   if (!Number.isFinite(page)) return 0;
   return Math.min(100_000, Math.max(0, Math.floor(page)));
 }
+
+export type PrivateArchiveSection = 'collections' | 'sources' | 'jobs' | 'references';
+export function normalizePrivateSection(value: unknown): PrivateArchiveSection {
+  return value === 'sources' || value === 'jobs' || value === 'references' ? value : 'collections';
+}
