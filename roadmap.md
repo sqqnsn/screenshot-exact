@@ -7,3 +7,7 @@
 - [ ] Manual record creation, image import, crop editing, notes, favorites and boards — awaiting private storage setup.
 - [ ] Persistent search, jobs, rights-aware CSV/JSON/Markdown exports — awaiting private storage setup.
 - [ ] Verify authenticated persistence and authorization — awaiting private storage setup.
+- [ ] The Harvester: verified open-access source adapters, automated acquisition and deduplication.
+- [ ] The Harvester: private source rules and monitored, pausable, retryable jobs.
+- [ ] The Harvester: configurable retrieval schedules, attribution and media-retention permissions.
+- [ ] Prioritize contemporary runway through sources with verified automated access and image-retention rights; historical museums optional.

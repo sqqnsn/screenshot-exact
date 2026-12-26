@@ -1,0 +1,14 @@
+import { z } from 'zod';
+export const sourceInput = z.object({ name: z.string().trim().min(1).max(160), adapter: z.enum(['commons','package']), query: z.string().trim().min(1).max(160), interval_seconds: z.number().int().min(2).max(60), schedule: z.enum(['manual','daily','weekly']), retain_images: z.boolean(), require_attribution: z.literal(true), enabled: z.boolean(), rules: z.object({ max_items: z.number().int().min(1).max(50), package_records: z.array(z.object({ external_id: z.string().min(1).max(200), title: z.string().min(1).max(500), source_url: z.url().refine(v => /^https:\/\//.test(v)), image_url: z.url().optional(), description: z.string().max(10000).optional(), fashion_house: z.string().max(200).optional(), designer: z.string().max(200).optional(), collection: z.string().max(200).optional(), season: z.string().max(100).optional(), look_number: z.number().int().min(1).optional(), attribution: z.string().min(1).max(2000), license: z.string().max(100), license_url: z.url(), })).max(50).optional() }) });
+export type SourceInput = z.infer<typeof sourceInput>;
+export interface Candidate { external_id: string; title: string; source_url: string; image_url: string | null; description: string; fashion_house: string | null; designer: string | null; collection: string | null; season: string | null; look_number: number | null; attribution: string; license: string; license_url: string; rights: 'authorized' | 'restricted' | 'unconfirmed'; raw_metadata: Record<string, unknown>; }
+export interface SourceAdapter { discover(source: SourceInput): Promise<Candidate[]>; }
+export const plainText = (value: string) => value.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+export function reusableLicense(license: string, url: string, attribution: string, restrictions = '') {
+ if (restrictions.trim() || !attribution.trim()) return false;
+ try { const u = new URL(url); if (u.hostname !== 'creativecommons.org' || !['https:','http:'].includes(u.protocol)) return false;
+  return (/^CC0$/i.test(license) && /^\/publicdomain\/zero\/1\.0\//.test(u.pathname)) || (/^CC BY(?:-SA)? (?:2\.0|2\.5|3\.0|4\.0)$/i.test(license) && /^\/licenses\/by(?:-sa)?\/(?:2\.0|2\.5|3\.0|4\.0)\/?$/.test(u.pathname));
+ } catch { return false; }
+}
+export function allowedMediaUrl(value: string) { try { const u = new URL(value); return u.protocol === 'https:' && u.hostname === 'upload.wikimedia.org' && !u.username && !u.password && !u.port && u.pathname.startsWith('/wikipedia/commons/'); } catch { return false; } }
+export function documentedTitleFields(title: string) { return { season: title.match(/\b(SS|AW|FW)\s?(20\d{2})\b/i)?.[0] ?? null, look_number: Number(title.match(/\blook\s+(\d+)\b/i)?.[1]) || null, designer: title.match(/^Dress by (.+?)(?:\.jpg|\.png|$)/i)?.[1] ?? null }; }

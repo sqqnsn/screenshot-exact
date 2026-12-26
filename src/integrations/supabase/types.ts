@@ -66,12 +66,277 @@ export type Database = {
         }
         Relationships: []
       }
+      harvester_assets: {
+        Row: {
+          byte_size: number
+          created_at: string
+          id: string
+          mime_type: string
+          original_url: string
+          sha256: string
+          storage_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          byte_size: number
+          created_at?: string
+          id?: string
+          mime_type: string
+          original_url: string
+          sha256: string
+          storage_path: string
+          user_id?: string
+        }
+        Update: {
+          byte_size?: number
+          created_at?: string
+          id?: string
+          mime_type?: string
+          original_url?: string
+          sha256?: string
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      harvester_jobs: {
+        Row: {
+          acquired: number
+          candidates: Json | null
+          created_at: string
+          cursor: number
+          duplicates: number
+          error: string | null
+          id: string
+          lease_token: string | null
+          lease_until: string | null
+          skipped: number
+          source_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acquired?: number
+          candidates?: Json | null
+          created_at?: string
+          cursor?: number
+          duplicates?: number
+          error?: string | null
+          id?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          skipped?: number
+          source_id: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          acquired?: number
+          candidates?: Json | null
+          created_at?: string
+          cursor?: number
+          duplicates?: number
+          error?: string | null
+          id?: string
+          lease_token?: string | null
+          lease_until?: string | null
+          skipped?: number
+          source_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "harvester_jobs_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "harvester_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      harvester_records: {
+        Row: {
+          asset_id: string | null
+          attribution: string
+          collection: string | null
+          created_at: string
+          description: string
+          designer: string | null
+          external_id: string
+          fashion_house: string | null
+          id: string
+          image_url: string | null
+          license: string
+          license_url: string
+          look_number: number | null
+          raw_metadata: NonNullable<Json>
+          rights: string
+          season: string | null
+          sequence_kind: string
+          source_id: string
+          source_url: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id?: string | null
+          attribution: string
+          collection?: string | null
+          created_at?: string
+          description?: string
+          designer?: string | null
+          external_id: string
+          fashion_house?: string | null
+          id?: string
+          image_url?: string | null
+          license: string
+          license_url: string
+          look_number?: number | null
+          raw_metadata?: NonNullable<Json>
+          rights: string
+          season?: string | null
+          sequence_kind?: string
+          source_id: string
+          source_url: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          asset_id?: string | null
+          attribution?: string
+          collection?: string | null
+          created_at?: string
+          description?: string
+          designer?: string | null
+          external_id?: string
+          fashion_house?: string | null
+          id?: string
+          image_url?: string | null
+          license?: string
+          license_url?: string
+          look_number?: number | null
+          raw_metadata?: NonNullable<Json>
+          rights?: string
+          season?: string | null
+          sequence_kind?: string
+          source_id?: string
+          source_url?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "harvester_records_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "harvester_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "harvester_records_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "harvester_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      harvester_sources: {
+        Row: {
+          adapter: string
+          created_at: string
+          enabled: boolean
+          id: string
+          interval_seconds: number
+          last_request_at: string | null
+          lease_until: string | null
+          name: string
+          next_run_at: string | null
+          query: string
+          require_attribution: boolean
+          retain_images: boolean
+          rules: NonNullable<Json>
+          schedule: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          adapter: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          interval_seconds?: number
+          last_request_at?: string | null
+          lease_until?: string | null
+          name: string
+          next_run_at?: string | null
+          query?: string
+          require_attribution?: boolean
+          retain_images?: boolean
+          rules?: NonNullable<Json>
+          schedule?: string
+          user_id?: string
+        }
+        Update: {
+          adapter?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          interval_seconds?: number
+          last_request_at?: string | null
+          lease_until?: string | null
+          name?: string
+          next_run_at?: string | null
+          query?: string
+          require_attribution?: boolean
+          retain_images?: boolean
+          rules?: NonNullable<Json>
+          schedule?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_harvester_job: {
+        Args: { p_job_id: string; p_token: string }
+        Returns: {
+          acquired: number
+          candidates: Json | null
+          created_at: string
+          cursor: number
+          duplicates: number
+          error: string | null
+          id: string
+          lease_token: string | null
+          lease_until: string | null
+          skipped: number
+          source_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "harvester_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_harvester_source: {
+        Args: { p_source_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

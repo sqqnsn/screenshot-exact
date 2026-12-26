@@ -32,3 +32,6 @@ use the editor.
 ## Architecture
 - Use TanStack Start file routes with shared archive UI in src/components; each archive section has a real route so navigation remains addressable.
 - Keep future archive contracts in src/lib/archive.ts; no browser storage for durable research, and no mock worker or simulated analysis.
+
+- Private collection RPCs use generated Cloud auth middleware and owner-scoped RLS; keep demos on public routes and durable research under the managed _authenticated layout to avoid SSR session leakage.
+- The Harvester adapters live under src/lib/harvester; only allowlisted, verified source and image hosts may be fetched, with rights checked before retention.
