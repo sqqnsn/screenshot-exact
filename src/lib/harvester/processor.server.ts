@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { adapters } from './registry.server';
+import { retainImage } from './images.server';
 import { sourceInput, allowedMediaUrl, type Candidate } from './contracts';
 type Client = SupabaseClient<Database>;
 async function boundedImage(url: string) {
@@ -30,12 +31,9 @@ export async function processJob(client:Client, jobId:string) {
   let duplicate=Boolean(existing); let assetId:string|null=null;
   if(!existing && item.rights==='authorized' && config.retain_images && item.image_url && allowedMediaUrl(item.image_url)) {
    const image=await boundedImage(item.image_url);
-   const {data:asset,error:assetError}=await client.from('harvester_assets').select('id').eq('user_id',job.user_id).eq('sha256',image.hash).maybeSingle(); if(assetError)throw assetError;
-   if(asset){assetId=asset.id;duplicate=true;} else {
-    const path=`${job.user_id}/${image.hash}.${image.mime==='image/png'?'png':image.mime==='image/webp'?'webp':'jpg'}`;
-    const {error:uploadError}=await client.storage.from('archive-images').upload(path,image.bytes,{contentType:image.mime,upsert:true}); if(uploadError)throw uploadError;
-    const {data:newAsset,error:insertError}=await client.from('harvester_assets').upsert({user_id:job.user_id,sha256:image.hash,storage_path:path,mime_type:image.mime,byte_size:image.size,original_url:item.image_url},{onConflict:'user_id,sha256'}).select('id').single(); if(insertError)throw insertError;assetId=newAsset.id;
-   }
+   const retained = await retainImage(client, job.user_id, item.image_url, image);
+   assetId = retained.id;
+   duplicate = retained.duplicate;
   }
   // Re-read the persisted pause state immediately before committing progress.
   const {data:state,error:stateError}=await client.from('harvester_jobs').select('status,lease_token').eq('id',job.id).single(); if(stateError)throw stateError;

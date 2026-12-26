@@ -16,11 +16,13 @@ The private archive uses addressable /archive?section=sources, /archive?section=
 
 - This is a browser-driven manual runner, not a scheduled or background worker. Closing the workspace stops new requests; a server request already started can finish. Persisted jobs can be continued.
 - Progress and gallery results are fetched from the existing server RPCs. The gallery shows the latest 50 records; filter/search operates within that window.
-- The existing source adapter, license validation, retention rules, processor and managed database schema are unchanged. Existing issues documented in EYE-001 remain.
+- Source adapters, license validation, retention rules and the managed database schema are unchanged. New image paths include the asset ID so a delayed deletion cannot remove a new import of the same image.
 - The first live acceptance check is ten useful persisted references, then reload to verify persistence, start the same category again to check deduplication, and test pause/retry.
 - Local Node assertions passed against the actual manual-runner module: category parsing, web-link safety, serialized discovery + ten simulated processing steps, delay handling, stopping during a request or wait, run limits and propagation of RPC errors. The Vitest regression tests are committed but the full suite has not run. No live data was inserted.
 - No Lovable prompts or production changes were used. Install/build/lint/Vitest and live Supabase/Wikimedia verification require a working project environment; package registry access is blocked in the current workspace.
 
-## Deferred request
+## Delete controls
 
-- Add delete controls for saved sources, jobs and acquired references. Requested by the owner; note only, not implemented in this branch.
+- Confirm Delete on an acquired reference to remove its record and, when no other reference uses it, its saved image. Storage cleanup errors appear separately. A later import can collect the item again.
+- Cancel active jobs before deleting their queue entries. Deleting a job keeps its references. A canceled request may take up to two minutes to stop.
+- Delete a saved source after removing its jobs and references. There is no cascading delete.

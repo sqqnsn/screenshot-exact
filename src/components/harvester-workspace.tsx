@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock3, ExternalLink, Image, Play, RefreshCw } from 'lucide-react';
-import { getHarvester, saveHarvesterSource, startHarvesterJob, runHarvesterStep, controlHarvesterJob } from '@/lib/harvester.functions';
+import { deleteHarvesterItem, getHarvester, saveHarvesterSource, startHarvesterJob, runHarvesterStep, controlHarvesterJob } from '@/lib/harvester.functions';
+import { HarvesterDelete, type DeleteHandler } from '@/components/harvester-delete';
 import { sourceInput } from '@/lib/harvester/contracts';
 import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/harvester/manual-runner';
 import type { PrivateArchiveSection } from '@/lib/private-archive';
@@ -25,8 +26,11 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   const start = useServerFn(startHarvesterJob);
   const step = useServerFn(runHarvesterStep);
   const control = useServerFn(controlHarvesterJob);
+  const remove = useServerFn(deleteHarvesterItem);
+  const client = useQueryClient();
+  const queryKey = ['harvester', userId] as const;
   const query = useQuery({
-    queryKey: ['harvester', userId],
+    queryKey,
     queryFn: () => load(),
     refetchInterval: 240_000,
     retry: false,
@@ -52,6 +56,38 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     return () => { mounted.current = false; runner.current?.controller.abort(); };
   }, []);
   const refresh = () => query.refetch({ throwOnError: true });
+
+  const deleteItem: DeleteHandler = async (kind, id) => {
+    if (actionRef.current) return 'Wait for the current action to finish.';
+    actionRef.current = true;
+    setAction('delete-' + id);
+    setError('');
+    setNotice('');
+    try {
+      const result = await remove({ data: { kind, id } });
+      if (result.status === 'blocked') return result.message;
+
+      // Remove only confirmed deletions, even if the following refresh is offline.
+      await client.cancelQueries({ queryKey, exact: true });
+      client.setQueryData<Snapshot>(queryKey, previous => {
+        if (!previous) return previous;
+        if (kind === 'reference') {
+          return { ...previous, records: previous.records.filter(row => row.id !== id) };
+        }
+        if (kind === 'job') return { ...previous, jobs: previous.jobs.filter(row => row.id !== id) };
+        return { ...previous, sources: previous.sources.filter(row => row.id !== id) };
+      });
+      if (kind === 'source' && sourceFilter === id) setSourceFilter('all');
+      if (result.status === 'warning') setError(result.message);
+      else setNotice(result.message);
+      // Refill the list from older entries. The query's error banner covers refresh failures.
+      if (mounted.current) void query.refetch();
+      return null;
+    } finally {
+      actionRef.current = false;
+      setAction(null);
+    }
+  };
 
   async function saveSource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -186,8 +222,12 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
               <div className="harvester-line"><div><h3>{source.name}</h3><p>{source.adapter === 'commons' ? 'Wikimedia Commons' : source.adapter} · {source.query}</p></div><span className="harvester-status">{source.enabled ? 'Enabled' : 'Disabled'}</span></div>
               <p>{source.interval_seconds}s interval · {source.retain_images ? 'Eligible images + metadata' : 'Metadata only'}</p>
               {source.adapter === 'commons' && <a className="harvester-link" href={'https://commons.wikimedia.org/wiki/Category:' + encodeURIComponent(source.query.replace(/^Category:/i, '').replace(/ /g, '_'))} target="_blank" rel="noopener noreferrer">Open category <ExternalLink size={12} /></a>}
-              {active ? <Link className="secondary-button" to="/archive" search={{ section: 'jobs', page: 0 }}>View {active.status} job</Link> :
-                <button className="primary-button" disabled={!source.enabled || !!action || !!runningId} onClick={() => void startSource(source.id)}><Play size={14} />{action === source.id ? 'Starting…' : 'Start acquisition'}</button>}
+              <div className="harvester-actions">
+                {active ? <Link className="secondary-button" to="/archive" search={{ section: 'jobs', page: 0 }}>View {active.status} job</Link> :
+                  <button className="primary-button" disabled={!source.enabled || !!action || !!runningId} onClick={() => void startSource(source.id)}><Play size={14} />{action === source.id ? 'Starting…' : 'Start acquisition'}</button>}
+                <HarvesterDelete kind="source" id={source.id} label={source.name}
+                  disabled={!!action || saving || !!active} onDelete={deleteItem} />
+              </div>
             </article>;
           })}</div>
         </div>
@@ -214,6 +254,11 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
               {(job.status === 'paused' || job.status === 'failed') && <button type="button" className="primary-button" disabled={!!runningId || !!action} onClick={() => void changeJob(job.id, 'retry')}>Retry</button>}
               {active && <button type="button" className="secondary-button" disabled={!!action} onClick={() => void changeJob(job.id, 'cancel')}>Cancel</button>}
               {job.cursor > 0 && <Link to="/archive" search={{ section: 'references', page: 0 }} className="secondary-button">View references</Link>}
+              {!active && !local && (
+                <HarvesterDelete kind="job" id={job.id}
+                  label={sourceName(job.source_id) + ' · ' + new Date(job.created_at).toLocaleString()}
+                  disabled={!!action} onDelete={deleteItem} />
+              )}
             </div>
           </article>;
         })}</div>}
@@ -225,12 +270,20 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       </div>
       <div className="section-heading"><h2>Recent references</h2><span>{visible.length} of {data.records.length} loaded · latest 50</span></div>
       {!visible.length ? <div className="empty-state harvester-panel"><h2>{data.records.length ? 'No matching references' : 'No acquired references yet'}</h2><p>{data.records.length ? 'Change your search or source filter.' : 'Run an acquisition to populate this gallery.'}</p></div> :
-        <div className="harvester-gallery">{visible.map(record => <ReferenceCard key={record.id} record={record} source={sourceName(record.source_id)} />)}</div>}
+        <div className="harvester-gallery">{visible.map(record => (
+          <ReferenceCard key={record.id} record={record} source={sourceName(record.source_id)}
+            disabled={!!action} onDelete={deleteItem} />
+        ))}</div>}
     </>}
   </section>;
 }
 
-function ReferenceCard({ record, source }: { record: RecordRow; source: string }) {
+function ReferenceCard({ record, source, disabled, onDelete }: {
+  record: RecordRow;
+  source: string;
+  disabled: boolean;
+  onDelete: DeleteHandler;
+}) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const preview = webLink(record.preview_url);
   const sourceUrl = webLink(record.source_url);
@@ -247,7 +300,11 @@ function ReferenceCard({ record, source }: { record: RecordRow; source: string }
       <p><strong>Attribution:</strong> {record.attribution || 'Not supplied'}</p>
       <p><strong>License:</strong> {licenseUrl ? <a className="harvester-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license || 'License details'} <ExternalLink size={12} /></a> : record.license || 'Not supplied'}</p>
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
-      {sourceUrl && <a className="secondary-button" href={sourceUrl} target="_blank" rel="noopener noreferrer">Open original source <ExternalLink size={13} /></a>}
+      <div className="harvester-actions">
+        {sourceUrl && <a className="secondary-button" href={sourceUrl} target="_blank" rel="noopener noreferrer">Original source <ExternalLink size={13} /></a>}
+        <HarvesterDelete kind="reference" id={record.id} label={record.title}
+          hasImage={!!record.asset_id} disabled={disabled} onDelete={onDelete} />
+      </div>
     </div>
   </article>;
 }

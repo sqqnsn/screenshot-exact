@@ -3,6 +3,20 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { sourceInput } from './harvester/contracts';
 import type { Json } from '@/integrations/supabase/types';
+
+export const deleteHarvesterItem = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.strictObject({
+      kind: z.enum(['reference', 'job', 'source']),
+      id: z.uuid(),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { deleteItem } = await import('./harvester/delete.server');
+    return deleteItem(context.supabase, context.userId, data.kind, data.id);
+  });
+
 export const getHarvester = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  const sources=await context.supabase.from('harvester_sources').select('*').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(50);
  const jobs=await context.supabase.from('harvester_jobs').select('id,source_id,status,cursor,acquired,duplicates,skipped,error,created_at').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(30);
