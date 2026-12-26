@@ -8,7 +8,7 @@
 4. Inspect status, processed candidates, new records, duplicates and rights skips. Pause, retry, or cancel from the queue. Continue a pending job after reopening.
 5. Open Acquired references to view retained signed previews, title, original source, attribution, and license. Records without saved files appear as link-only.
 
-Example for the first live trial: Wikimedia Commons category `GirlsAward 2024 SPRING/SUMMER` (20 direct files at time of source check). A maximum of 10 candidates does not guarantee 10 retained photographs: the existing adapter may exclude files or preserve only metadata under its current rules. Choose another direct-file category if results are not useful.
+Runway examples: `Clothing designed by Monique Lhuillier for Fall-Winter 2014` and `Clothing designed by Diane von Fürstenberg for Spring-Summer 2014`. Browse the [New York Fashion Week 2014 subcategories](https://commons.wikimedia.org/wiki/Category:New_York_Fashion_Week_2014) for more designer-specific sources. Paste the category's URL or exact title. A maximum of 10 candidates does not guarantee 10 retained photographs: the adapter may exclude files or preserve only metadata under its current rules.
 
 The private archive uses addressable /archive?section=sources, /archive?section=jobs and /archive?section=references views. /sources and /jobs redirect there. No generated route tree edits or database migrations are required.
 
@@ -24,5 +24,6 @@ The private archive uses addressable /archive?section=sources, /archive?section=
 ## Delete controls
 
 - Confirm Delete on an acquired reference to remove its record and, when no other reference uses it, its saved image. Storage cleanup errors appear separately. A later import can collect the item again.
+- Use the gallery checkboxes or Select all visible and Delete selected for multiple references. One confirmation covers the selection; changing the search or source filter clears it.
 - Cancel active jobs before deleting their queue entries. Deleting a job keeps its references. A canceled request may take up to two minutes to stop.
 - Delete a saved source after removing its jobs and references. There is no cascading delete.

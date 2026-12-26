@@ -13,19 +13,20 @@ import {
 
 export type DeleteHandler = (
   kind: "source" | "job" | "reference",
-  id: string,
+  ids: string[],
 ) => Promise<string | null>;
 
 type Props = {
   kind: Parameters<DeleteHandler>[0];
-  id: string;
+  ids: string[];
   label: string;
+  bulk?: boolean;
   hasImage?: boolean;
   disabled: boolean;
   onDelete: DeleteHandler;
 };
 
-export function HarvesterDelete({ kind, id, label, hasImage, disabled, onDelete }: Props) {
+export function HarvesterDelete({ kind, ids, label, bulk, hasImage, disabled, onDelete }: Props) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -37,12 +38,15 @@ export function HarvesterDelete({ kind, id, label, hasImage, disabled, onDelete 
       : "This removes the link and its details from your archive.",
   };
 
+  const target = bulk ? `${ids.length} selected references` : kind;
+  const unavailable = disabled || ids.length === 0;
+
   async function confirm() {
-    if (pending || disabled) return;
+    if (pending || unavailable) return;
     setPending(true);
     setError("");
     try {
-      const problem = await onDelete(kind, id);
+      const problem = await onDelete(kind, ids);
       if (problem) setError(problem);
       else setOpen(false);
     } catch {
@@ -65,19 +69,19 @@ export function HarvesterDelete({ kind, id, label, hasImage, disabled, onDelete 
         <button
           type="button"
           className="harvester-delete"
-          aria-label={`Delete ${kind} ${label}`}
-          disabled={disabled}
+          aria-label={bulk ? `Delete ${target}` : `Delete ${kind} ${label}`}
+          disabled={unavailable}
         >
           <Trash2 aria-hidden="true" size={15} />
-          Delete
+          {bulk ? `Delete selected (${ids.length})` : "Delete"}
         </button>
       </AlertDialogTrigger>
       <AlertDialogContent className="harvester-confirm">
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete {kind}?</AlertDialogTitle>
+          <AlertDialogTitle>Delete {target}?</AlertDialogTitle>
           <AlertDialogDescription>
-            <strong>{label}</strong>
-            {descriptions[kind]} This cannot be undone.
+            {!bulk && <strong>{label}</strong>}
+            {bulk ? "Remove the selected references and any saved images no longer used by other references." : descriptions[kind]} This cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
@@ -90,10 +94,10 @@ export function HarvesterDelete({ kind, id, label, hasImage, disabled, onDelete 
           <button
             type="button"
             className="primary-button"
-            disabled={pending || disabled}
+            disabled={pending || unavailable}
             onClick={() => void confirm()}
           >
-            {pending ? "Deleting…" : `Delete ${kind}`}
+            {pending ? "Deleting…" : `Delete ${target}`}
           </button>
         </AlertDialogFooter>
       </AlertDialogContent>

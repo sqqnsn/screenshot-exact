@@ -50,6 +50,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('');
   const [sourceFilter, setSourceFilter] = useState('all');
+  const [selected, setSelected] = useState<string[]>([]);
 
   useEffect(() => {
     mounted.current = true;
@@ -57,32 +58,51 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   }, []);
   const refresh = () => query.refetch({ throwOnError: true });
 
-  const deleteItem: DeleteHandler = async (kind, id) => {
+  const deleteItem: DeleteHandler = async (kind, ids) => {
     if (actionRef.current) return 'Wait for the current action to finish.';
     actionRef.current = true;
-    setAction('delete-' + id);
+    setAction('delete');
     setError('');
     setNotice('');
     try {
-      const result = await remove({ data: { kind, id } });
-      if (result.status === 'blocked') return result.message;
+      const deleted = new Set<string>();
+      const failures: string[] = [];
+      const warnings: string[] = [];
+      let successMessage = '';
+      // Sequential requests keep shared-image cleanup safe. Refresh the gallery only once.
+      for (const id of ids) {
+        if (!mounted.current) break;
+        try {
+          const result = await remove({ data: { kind, id } });
+          if (result.status === 'blocked') {
+            failures.push(result.message);
+            continue;
+          }
+          deleted.add(id);
+          if (result.status === 'warning') warnings.push(result.message);
+          else successMessage = result.message;
+        } catch (e) {
+          failures.push(message(e, 'Could not confirm deletion. Refresh and try again.'));
+        }
+      }
 
       // Remove only confirmed deletions, even if the following refresh is offline.
       await client.cancelQueries({ queryKey, exact: true });
       client.setQueryData<Snapshot>(queryKey, previous => {
         if (!previous) return previous;
         if (kind === 'reference') {
-          return { ...previous, records: previous.records.filter(row => row.id !== id) };
+          return { ...previous, records: previous.records.filter(row => !deleted.has(row.id)) };
         }
-        if (kind === 'job') return { ...previous, jobs: previous.jobs.filter(row => row.id !== id) };
-        return { ...previous, sources: previous.sources.filter(row => row.id !== id) };
+        if (kind === 'job') return { ...previous, jobs: previous.jobs.filter(row => !deleted.has(row.id)) };
+        return { ...previous, sources: previous.sources.filter(row => !deleted.has(row.id)) };
       });
-      if (kind === 'source' && sourceFilter === id) setSourceFilter('all');
-      if (result.status === 'warning') setError(result.message);
-      else setNotice(result.message);
+      if (kind === 'source' && deleted.has(sourceFilter)) setSourceFilter('all');
+      if (kind === 'reference') setSelected(previous => previous.filter(id => !deleted.has(id)));
+      if (warnings.length) setError(warnings.join(' '));
+      if (deleted.size) setNotice(ids.length > 1 ? `Deleted ${deleted.size} of ${ids.length} references.` : successMessage);
       // Refill the list from older entries. The query's error banner covers refresh failures.
       if (mounted.current) void query.refetch();
-      return null;
+      return failures.length > 0 ? `${ids.length > 1 ? `Deleted ${deleted.size} of ${ids.length}. ` : ''}${failures[0]}` : null;
     } finally {
       actionRef.current = false;
       setAction(null);
@@ -184,6 +204,8 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     [record.title, record.description, record.designer, record.attribution, record.license, sourceName(record.source_id)]
       .join(' ').toLowerCase().includes(filter.trim().toLowerCase())
   );
+  const selectedIds = visible.filter(record => selected.includes(record.id)).map(record => record.id);
+  const allSelected = visible.length > 0 && selectedIds.length === visible.length;
 
   return <section className="harvester">
     <div className="page-heading">
@@ -202,8 +224,8 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       <div className="harvester-source-layout">
         <form className="archive-form harvester-panel" onSubmit={saveSource}>
           <h2>Add a Commons source</h2>
-          <label>Category name or URL<input required value={category} onChange={event => setCategory(event.target.value)} placeholder="GirlsAward 2024 SPRING/SUMMER" maxLength={600} /></label>
-          <small>Exact category, not a keyword search. Only files directly inside the category are considered.</small>
+          <label>Category name or URL<input required value={category} onChange={event => setCategory(event.target.value)} placeholder="Clothing designed by Monique Lhuillier for Fall-Winter 2014" maxLength={600} /></label>
+          <small>Paste a Commons category URL or its exact title. Choose a category with images directly inside it. <a className="harvester-link" href="https://commons.wikimedia.org/wiki/Category:New_York_Fashion_Week_2014" target="_blank" rel="noopener noreferrer">Browse runway collection examples <ExternalLink size={12} /></a></small>
           <label>Source name (optional)<input value={name} onChange={event => setName(event.target.value)} placeholder="Defaults to category name" maxLength={160} /></label>
           <div className="harvester-form-row">
             <label>Maximum files<input type="number" required min={1} max={50} step={1} value={limit} onChange={event => setLimit(event.target.value)} /></label>
@@ -225,7 +247,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
               <div className="harvester-actions">
                 {active ? <Link className="secondary-button" to="/archive" search={{ section: 'jobs', page: 0 }}>View {active.status} job</Link> :
                   <button className="primary-button" disabled={!source.enabled || !!action || !!runningId} onClick={() => void startSource(source.id)}><Play size={14} />{action === source.id ? 'Starting…' : 'Start acquisition'}</button>}
-                <HarvesterDelete kind="source" id={source.id} label={source.name}
+                <HarvesterDelete kind="source" ids={[source.id]} label={source.name}
                   disabled={!!action || saving || !!active} onDelete={deleteItem} />
               </div>
             </article>;
@@ -255,7 +277,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
               {active && <button type="button" className="secondary-button" disabled={!!action} onClick={() => void changeJob(job.id, 'cancel')}>Cancel</button>}
               {job.cursor > 0 && <Link to="/archive" search={{ section: 'references', page: 0 }} className="secondary-button">View references</Link>}
               {!active && !local && (
-                <HarvesterDelete kind="job" id={job.id}
+                <HarvesterDelete kind="job" ids={[job.id]}
                   label={sourceName(job.source_id) + ' · ' + new Date(job.created_at).toLocaleString()}
                   disabled={!!action} onDelete={deleteItem} />
               )}
@@ -265,31 +287,43 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     </>}
     {data && section === 'references' && <>
       <div className="harvester-filters">
-        <label>Search references<input value={filter} onChange={event => setFilter(event.target.value)} placeholder="Title, designer, attribution…" /></label>
-        <label>Source<select value={sourceFilter} onChange={event => setSourceFilter(event.target.value)}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
+        <label>Search references<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); setSelected([]); }} placeholder="Title, designer, attribution…" /></label>
+        <label>Source<select disabled={!!action} value={sourceFilter} onChange={event => { setSourceFilter(event.target.value); setSelected([]); }}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
       </div>
       <div className="section-heading"><h2>Recent references</h2><span>{visible.length} of {data.records.length} loaded · latest 50</span></div>
+      {visible.length > 0 && <div className="harvester-actions harvester-selection">
+        <button type="button" className="secondary-button" disabled={!!action} onClick={() => setSelected(allSelected ? [] : visible.map(record => record.id))}>{allSelected ? 'Clear selection' : 'Select all visible'}</button>
+        <span aria-live="polite">{selectedIds.length} selected</span>
+        <HarvesterDelete kind="reference" ids={selectedIds} label="Selected references" bulk disabled={!!action} onDelete={deleteItem} />
+      </div>}
       {!visible.length ? <div className="empty-state harvester-panel"><h2>{data.records.length ? 'No matching references' : 'No acquired references yet'}</h2><p>{data.records.length ? 'Change your search or source filter.' : 'Run an acquisition to populate this gallery.'}</p></div> :
         <div className="harvester-gallery">{visible.map(record => (
           <ReferenceCard key={record.id} record={record} source={sourceName(record.source_id)}
-            disabled={!!action} onDelete={deleteItem} />
+            disabled={!!action} onDelete={deleteItem} selected={selectedIds.includes(record.id)}
+            onSelect={checked => setSelected(previous => checked ? [...new Set([...previous, record.id])] : previous.filter(id => id !== record.id))} />
         ))}</div>}
     </>}
   </section>;
 }
 
-function ReferenceCard({ record, source, disabled, onDelete }: {
+function ReferenceCard({ record, source, disabled, onDelete, selected, onSelect }: {
   record: RecordRow;
   source: string;
   disabled: boolean;
   onDelete: DeleteHandler;
+  selected: boolean;
+  onSelect: (checked: boolean) => void;
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const preview = webLink(record.preview_url);
   const sourceUrl = webLink(record.source_url);
   const licenseUrl = webLink(record.license_url);
-  return <article className="harvester-reference">
+  return <article className="harvester-reference" data-selected={selected}>
     <div className="harvester-preview">
+      <label className="harvester-select-card">
+        <input type="checkbox" checked={selected} disabled={disabled} onChange={event => onSelect(event.target.checked)} aria-label={'Select ' + record.title} />
+        <span>Select</span>
+      </label>
       {preview && failedUrl !== preview ? <a href={preview} target="_blank" rel="noopener noreferrer" aria-label={'Open full image: ' + record.title}><img src={preview} alt={record.title} loading="lazy" onError={() => setFailedUrl(preview)} /></a> :
         <div className="image-pending"><Image size={26} /><span>{record.asset_id ? 'Preview unavailable' : 'Link only'}</span>{record.asset_id && <small>Refresh to try again</small>}</div>}
     </div>
@@ -302,7 +336,7 @@ function ReferenceCard({ record, source, disabled, onDelete }: {
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
       <div className="harvester-actions">
         {sourceUrl && <a className="secondary-button" href={sourceUrl} target="_blank" rel="noopener noreferrer">Original source <ExternalLink size={13} /></a>}
-        <HarvesterDelete kind="reference" id={record.id} label={record.title}
+        <HarvesterDelete kind="reference" ids={[record.id]} label={record.title}
           hasImage={!!record.asset_id} disabled={disabled} onDelete={onDelete} />
       </div>
     </div>
