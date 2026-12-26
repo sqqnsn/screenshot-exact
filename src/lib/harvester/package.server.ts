@@ -1,2 +1,14 @@
-import { reusableLicense, type SourceAdapter } from './contracts';
-export const packageAdapter: SourceAdapter = { async discover(source) { return (source.rules.package_records ?? []).map(item => ({ ...item, image_url:item.image_url ?? null, description:item.description ?? '', fashion_house:item.fashion_house ?? null, designer:item.designer ?? null, collection:item.collection ?? null, season:item.season ?? null, look_number:item.look_number ?? null, rights: reusableLicense(item.license,item.license_url,item.attribution) ? 'authorized' : 'unconfirmed', raw_metadata:{ ...item, sequence_note:item.look_number ? 'Look number explicitly supplied by package' : 'Sequence unavailable' } })); } };
+import { reusableLicense, type SourceAdapter, type Candidate } from './contracts';
+export const packageAdapter: SourceAdapter = { async discover(source) {
+  return (source.rules.package_records ?? []).slice(0, source.rules.max_items).map((item): Candidate => {
+    const { extraction, ...record } = item;
+    const manual = !!source.rules.manual_html;
+    return { ...record, image_url: record.image_url ?? null, description: record.description ?? '',
+      fashion_house: record.fashion_house ?? null, designer: record.designer ?? null,
+      collection: record.collection ?? null, season: record.season ?? null, look_number: record.look_number ?? null,
+      rights: !manual && reusableLicense(record.license, record.license_url, record.attribution) ? 'authorized' : 'unconfirmed',
+      raw_metadata: { ...record, ...(extraction ? { extraction } : {}),
+        sequence_note: record.look_number ? 'Look number explicitly supplied by package' : 'Sequence unavailable' },
+    };
+  });
+} };

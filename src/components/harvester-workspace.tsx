@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock3, ExternalLink, Image, Play, RefreshCw } from 'lucide-react';
 import { deleteHarvesterItem, getHarvester, saveHarvesterSource, startHarvesterJob, runHarvesterStep, controlHarvesterJob } from '@/lib/harvester.functions';
 import { HarvesterDelete, type DeleteHandler } from '@/components/harvester-delete';
-import { sourceInput } from '@/lib/harvester/contracts';
+import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
+import { HarvesterHtmlImport } from '@/components/harvester-html-import';
 import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/harvester/manual-runner';
 import type { PrivateArchiveSection } from '@/lib/private-archive';
 
@@ -130,6 +131,17 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     } finally { setSaving(false); }
   }
 
+  async function saveHtmlSource(source: SourceInput) {
+    if (saving) throw new Error('Wait for the current source to finish saving.');
+    setSaving(true); setError(''); setNotice('');
+    try {
+      await save({ data: { source } });
+      setNotice('HTML references saved as a link-only source. Start acquisition from its card.');
+      // The source is already saved. A refresh failure must not invite duplicate saves.
+      try { await refresh(); } catch { setError('Source saved, but refresh failed. Use Refresh to see it.'); }
+    } finally { setSaving(false); }
+  }
+
   async function driveJob(id: string) {
     if (!mounted.current || runner.current) return;
     const controller = new AbortController();
@@ -210,7 +222,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   return <section className="harvester">
     <div className="page-heading">
       <div><div className="eyebrow">THE HARVESTER</div><h1>{title}</h1>
-        <p>{section === 'sources' ? 'Choose a Wikimedia Commons category to collect references.' :
+        <p>{section === 'sources' ? 'Choose a Wikimedia Commons category or extract a saved HTML page.' :
           section === 'jobs' ? 'Run and monitor an acquisition from this browser.' : 'Inspect recent acquired images and their source records.'}</p>
       </div>
       <button type="button" className="secondary-button" disabled={query.isFetching} onClick={() => void refresh().catch(() => setError('Refresh failed. Try again.'))}><RefreshCw size={15} />{query.isFetching ? 'Refreshing…' : 'Refresh'}</button>
@@ -221,6 +233,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     {query.isPending && <div className="empty-state"><p>Loading the Harvester…</p></div>}
     {query.isError && <div className="configuration-note" role="alert">The Harvester could not be refreshed. {data ? 'Showing the last loaded records.' : 'Check the connection and retry.'}</div>}
     {data && section === 'sources' && <>
+      <HarvesterHtmlImport onSave={saveHtmlSource} disabled={saving || !!action || !!runningId} />
       <div className="harvester-source-layout">
         <form className="archive-form harvester-panel" onSubmit={saveSource}>
           <h2>Add a Commons source</h2>
@@ -240,10 +253,20 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
           {!data.sources.length && <div className="empty-state harvester-panel"><h2>No sources yet</h2><p>Add a category to begin.</p></div>}
           <div className="harvester-list">{data.sources.map(source => {
             const active = data.jobs.find(job => job.source_id === source.id && activeStatuses.includes(job.status));
+            const parsed = sourceInput.safeParse(source);
+            const manual = parsed.success ? parsed.data.rules.manual_html : undefined;
             return <article className="harvester-panel harvester-source" key={source.id}>
-              <div className="harvester-line"><div><h3>{source.name}</h3><p>{source.adapter === 'commons' ? 'Wikimedia Commons' : source.adapter} · {source.query}</p></div><span className="harvester-status">{source.enabled ? 'Enabled' : 'Disabled'}</span></div>
+              <div className="harvester-line"><div><h3>{source.name}</h3><p>{source.adapter === 'commons' ? 'Wikimedia Commons' : manual ? 'Saved HTML' : source.adapter} · {source.query}</p></div><span className="harvester-status">{source.enabled ? 'Enabled' : 'Disabled'}</span></div>
               <p>{source.interval_seconds}s interval · {source.retain_images ? 'Eligible images + metadata' : 'Metadata only'}</p>
               {source.adapter === 'commons' && <a className="harvester-link" href={'https://commons.wikimedia.org/wiki/Category:' + encodeURIComponent(source.query.replace(/^Category:/i, '').replace(/ /g, '_'))} target="_blank" rel="noopener noreferrer">Open category <ExternalLink size={12} /></a>}
+              {manual && <details><summary>Extracted page metadata</summary>
+                <a className="harvester-link" href={manual.pageUrl} target="_blank" rel="noopener noreferrer">Source page <ExternalLink size={12} /></a>
+                <p>{[manual.house, manual.designer, manual.season, manual.year, manual.collection].filter(Boolean).join(' · ')}</p>
+                {manual.description && <p>{manual.description}</p>}
+                {Object.entries(manual.metadata).map(([key,value]) => <p key={key}><strong>{key}:</strong> {value}</p>)}
+                {manual.headings.map((heading, i) => <p key={'h'+i}><strong>{heading}</strong></p>)}
+                {manual.excerpts.map((excerpt, i) => <p key={'p'+i}>{excerpt}</p>)}
+              </details>}
               <div className="harvester-actions">
                 {active ? <Link className="secondary-button" to="/archive" search={{ section: 'jobs', page: 0 }}>View {active.status} job</Link> :
                   <button className="primary-button" disabled={!source.enabled || !!action || !!runningId} onClick={() => void startSource(source.id)}><Play size={14} />{action === source.id ? 'Starting…' : 'Start acquisition'}</button>}
@@ -318,6 +341,7 @@ function ReferenceCard({ record, source, disabled, onDelete, selected, onSelect 
   const preview = webLink(record.preview_url);
   const sourceUrl = webLink(record.source_url);
   const licenseUrl = webLink(record.license_url);
+  const imageLink = webLink(record.image_url);
   return <article className="harvester-reference" data-selected={selected}>
     <div className="harvester-preview">
       <label className="harvester-select-card">
@@ -335,6 +359,7 @@ function ReferenceCard({ record, source, disabled, onDelete, selected, onSelect 
       <p><strong>License:</strong> {licenseUrl ? <a className="harvester-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license || 'License details'} <ExternalLink size={12} /></a> : record.license || 'Not supplied'}</p>
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
       <div className="harvester-actions">
+        {!record.asset_id && imageLink && <a className="secondary-button" href={imageLink} target="_blank" rel="noopener noreferrer">Image link <ExternalLink size={13} /></a>}
         {sourceUrl && <a className="secondary-button" href={sourceUrl} target="_blank" rel="noopener noreferrer">Original source <ExternalLink size={13} /></a>}
         <HarvesterDelete kind="reference" ids={[record.id]} label={record.title}
           hasImage={!!record.asset_id} disabled={disabled} onDelete={onDelete} />
