@@ -188,7 +188,7 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
     <LookViewer group={activeGroup} index={activeIndex} total={groups.length} disabled={disabled}
       onClose={() => setActiveLook(null)}
       onNavigate={index => { const next = groups[index]; if (next) setActiveLook(next.look); }}
-      onRemove={onRemove} />
+      {...(onRemove ? { onRemove } : {})} />
   </section>;
 }
 
