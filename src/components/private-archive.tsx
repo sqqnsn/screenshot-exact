@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from '@tanstack/react-query';
-import { LockKeyhole, Plus } from 'lucide-react';
+import { ArrowDownToLine, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { listPrivateCollections, savePrivateCollection } from '@/lib/private-archive.functions';
 import { blankCollection, collectionInput, privateCollectionsKey, type CollectionInput, type PrivateArchiveSection } from '@/lib/private-archive';
@@ -14,6 +14,7 @@ import { FootwearGlossary } from '@/components/footwear-glossary';
 
 const api = getRouteApi('/_authenticated/archive');
 const sections: { value: PrivateArchiveSection; label: string }[] = [
+  { value: 'overview', label: 'Overview' },
   { value: 'collections', label: 'Collections' },
   { value: 'sources', label: 'Sources & imports' },
   { value: 'jobs', label: 'Job queue' },
@@ -39,18 +40,19 @@ export function PrivateArchive() {
     await navigate({ to: '/auth', replace: true });
   }
   return <main className="private-page">
-    <header className="private-top"><Link to="/">THE EYE / VESPRÉ</Link><button className="secondary-button" onClick={() => void signOut()}>Sign out</button></header>
+    <header className="private-top"><Link to="/archive" search={{ section: 'overview', page: 0 }}>THE EYE / VESPRÉ</Link><button className="secondary-button" onClick={() => void signOut()}>Sign out</button></header>
     {signOutError && <p role="alert">{signOutError}</p>}
     <nav className="private-nav" aria-label="Private archive">
       {sections.map(item => <Link key={item.value} to="/archive" search={{ section: item.value, page: 0 }} className={section === item.value ? 'current' : ''} aria-current={section === item.value ? 'page' : undefined}>{item.label}</Link>)}
     </nav>
-    {section === 'collections' ? <PrivateCollections /> : section === 'glossary' ? <FootwearGlossary /> :
+    {section === 'overview' || section === 'collections' ? <PrivateCollections key={user.id + section} overview={section === 'overview'} /> : section === 'glossary' ? <FootwearGlossary /> :
       <HarvesterWorkspace key={user.id} section={section} userId={user.id} />}
   </main>;
 }
 
-function PrivateCollections() {
-  const { page = 0 } = api.useSearch();
+function PrivateCollections({ overview }: { overview: boolean }) {
+  const { page: requestedPage = 0 } = api.useSearch();
+  const page = overview ? 0 : requestedPage;
   const { user } = api.useRouteContext();
   const client = useQueryClient(); const navigate = useNavigate();
   const fetchRows = useServerFn(listPrivateCollections);
@@ -104,7 +106,7 @@ function PrivateCollections() {
     if (viewingManual) {
       return <>
         <ManualCollectionGallery collection={viewingManual} userId={user.id}
-          onBack={() => setView({ kind: 'library' })}
+          backLabel={overview ? 'Back to overview' : 'Back to library'} onBack={() => setView({ kind: 'library' })}
           onEdit={() => openEdit(viewingManual)} />
         {collectionForm}
       </>;
@@ -114,18 +116,21 @@ function PrivateCollections() {
   // Imported (unassigned) collection gallery view
   if (view.kind === 'imported') {
     return <ImportedCollectionGallery collectionKey={view.summary.key} summary={view.summary}
-      userId={user.id} onBack={() => setView({ kind: 'library' })} />;
+      userId={user.id} backLabel={overview ? 'Back to overview' : 'Back to library'} onBack={() => setView({ kind: 'library' })} />;
   }
 
   // Collection library view
   return <>
-    <div className="page-heading">
-      <div><div className="eyebrow">YOUR PRIVATE RESEARCH SPACE</div><h1>My archive</h1><p>Manual collection records, provenance and personal notes.</p></div>
-      <button className="primary-button" onClick={openAdd}><Plus size={16} />Add collection</button>
+    <div className="page-heading library-heading">
+      <h1>{overview ? 'Overview' : 'Collections'}</h1>
+      <div className="harvester-actions">
+        {!overview && <button className="secondary-button" onClick={openAdd}><Plus size={16} />Add collection</button>}
+        <Link className="primary-button" to="/archive" search={{ section: 'sources', page: 0 }}><ArrowDownToLine size={16} />Import collection</Link>
+      </div>
     </div>
-    <div className="configuration-note"><LockKeyhole size={16} /><div><strong>Private to your account.</strong> These records are saved in Lovable Cloud, separate from the fictional demo. No profile data is collected by The Eye. Use Sources & imports for manual image acquisition. Boards and automated worker features are not yet available.</div></div>
     {error && !open && <p role="alert">{error}</p>}
     <CollectionLibrary
+      overview={overview}
       userId={user.id}
       collections={data.rows}
       total={data.count}

@@ -5,8 +5,8 @@ import { normalizeArchivePage, normalizePrivateSection, privateCollectionsKey, t
 import { PrivateArchive } from '@/components/private-archive';
 export const Route = createFileRoute('/_authenticated/archive')({
  validateSearch: (s: Record<string, unknown>): { page?: number; section?: PrivateArchiveSection } => ({ page: normalizeArchivePage(s['page']), section: normalizePrivateSection(s['section']) }),
- loaderDeps: ({ search }) => ({ page: search.page ?? 0, section: search.section ?? 'collections' }),
- loader: ({ context, deps }) => deps.section === 'collections' ? context.queryClient.ensureQueryData(queryOptions({ queryKey: privateCollectionsKey(context.user.id, deps.page), queryFn: () => listPrivateCollections({ data: { page: deps.page } }) })) : undefined,
+ loaderDeps: ({ search }) => ({ page: search.section === 'overview' ? 0 : search.page ?? 0, section: search.section ?? 'collections' }),
+ loader: ({ context, deps }) => deps.section === 'collections' || deps.section === 'overview' ? context.queryClient.ensureQueryData(queryOptions({ queryKey: privateCollectionsKey(context.user.id, deps.page), queryFn: () => listPrivateCollections({ data: { page: deps.page } }) })) : undefined,
  head: () => ({ meta: [{ title: 'Private archive — The Eye' }, { name: 'description', content: 'Your private fashion research and Harvester references.' }, { property: 'og:title', content: 'Private archive — The Eye' }, { property: 'og:description', content: 'Private research for VESPRÉ.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex, nofollow' }] }),
  errorComponent: ({ reset }) => <div className="empty-state"><h1>Archive unavailable</h1><p>Please try loading your private archive again.</p><button className="secondary-button" onClick={reset}>Try again</button></div>,
  notFoundComponent: () => <div className="empty-state">Archive not found.</div>,

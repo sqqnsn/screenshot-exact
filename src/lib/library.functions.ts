@@ -53,7 +53,7 @@ const SCAN_CHUNK = 1000;
 const SCAN_MAX_CHUNKS = 3;
 
 type ScannedRecord = {
-  id: string; source_url: string; title: string; description: string;
+  id: string; source_id: string; source_url: string; title: string; description: string;
   fashion_house: string | null; designer: string | null; collection: string | null;
   season: string | null; look_number: number | null; sequence_kind: string;
   attribution: string; license: string; license_url: string;
@@ -63,7 +63,7 @@ type ScannedRecord = {
   collection_references: { reference_id: string | null }[] | null;
 };
 
-const SCAN_COLUMNS = 'id,source_url,title,description,fashion_house,designer,collection,season,look_number,sequence_kind,attribution,license,license_url,image_url,rights,asset_id,raw_metadata,created_at,harvester_assets(storage_path),collection_references(reference_id)';
+const SCAN_COLUMNS = 'id,source_id,source_url,title,description,fashion_house,designer,collection,season,look_number,sequence_kind,attribution,license,license_url,image_url,rights,asset_id,raw_metadata,created_at,harvester_assets(storage_path),collection_references(reference_id)';
 
 /** Bounded, read-only scan of unassigned Vogue collection records. Never mutates anything. */
 async function scanUnassignedVogueRecords(client: SupabaseClient<Database>, userId: string) {
@@ -169,12 +169,16 @@ export const listImportedCollections = createServerFn({ method: 'GET' })
       return {
         key, house, collection, season, title,
         year: yearFromText(season) ?? yearFromText(key),
-        imageCount: records.length,
+        // The scan is newest-first. Runway order is only for the cover and gallery.
+        importedAt: records[0]!.created_at,
+        latestSourceId: records[0]!.source_id,
+        imageCount: records.filter(record => record.asset_id !== null).length,
+        referenceCount: records.length,
         coverPreviewUrl,
       };
     }));
 
-    summaries.sort((a, b) => (b.year ?? 0) - (a.year ?? 0)
+    summaries.sort((a, b) => Date.parse(b.importedAt) - Date.parse(a.importedAt)
       || a.season.localeCompare(b.season) || a.house.localeCompare(b.house) || a.key.localeCompare(b.key));
 
     return { summaries, truncated, scanned: rows.length };
