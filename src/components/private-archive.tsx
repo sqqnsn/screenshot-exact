@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { HarvesterWorkspace } from '@/components/harvester-workspace';
 import { CollectionLibrary, ImportedCollectionGallery, ManualCollectionGallery, type ImportedCollectionSummary } from '@/components/collection-library';
+import { FootwearGlossary } from '@/components/footwear-glossary';
 
 const api = getRouteApi('/_authenticated/archive');
 const sections: { value: PrivateArchiveSection; label: string }[] = [
@@ -17,6 +18,7 @@ const sections: { value: PrivateArchiveSection; label: string }[] = [
   { value: 'sources', label: 'Sources & imports' },
   { value: 'jobs', label: 'Job queue' },
   { value: 'references', label: 'Acquired references' },
+  { value: 'glossary', label: 'Footwear glossary' },
 ];
 
 type LibraryView =
@@ -42,7 +44,8 @@ export function PrivateArchive() {
     <nav className="private-nav" aria-label="Private archive">
       {sections.map(item => <Link key={item.value} to="/archive" search={{ section: item.value, page: 0 }} className={section === item.value ? 'current' : ''} aria-current={section === item.value ? 'page' : undefined}>{item.label}</Link>)}
     </nav>
-    {section === 'collections' ? <PrivateCollections /> : <HarvesterWorkspace key={user.id} section={section} userId={user.id} />}
+    {section === 'collections' ? <PrivateCollections /> : section === 'glossary' ? <FootwearGlossary /> :
+      <HarvesterWorkspace key={user.id} section={section} userId={user.id} />}
   </main>;
 }
 

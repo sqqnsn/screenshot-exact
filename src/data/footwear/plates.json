@@ -1,0 +1,261 @@
+[
+  {
+    "id": 1,
+    "title": "Every Heel Type Explained",
+    "file": "01-every-heel-type-explained.png",
+    "collection": "Overview",
+    "note": "Mule and flatform examples are mislabeled; the heading mixes heel forms with families, fastenings and boot styles. The thigh-high item is misnumbered."
+  },
+  {
+    "id": 2,
+    "title": "Shoe Anatomy",
+    "file": "02-shoe-anatomy.png",
+    "collection": "Anatomy",
+    "note": "Rebuild the layer stack and construction diagrams. Distinguish insole and sock lining, hidden counter and visible upper, and toe opening and toe box."
+  },
+  {
+    "id": 3,
+    "title": "The Pump & Court Shoe Family",
+    "file": "03-pump-court-family-core-constructions.png",
+    "collection": "Pumps",
+    "note": "Top views omit defining straps or cutaways. Separate heel height from heel form. Museum attributions require actual catalog objects and links."
+  },
+  {
+    "id": 4,
+    "title": "Pump & Court Shoe Types",
+    "file": "04-pump-court-shoe-types.png",
+    "collection": "Pumps",
+    "note": "Separate toe outline, opening, back, side cut and fastening. The closed-toe subtitle conflicts with the included peep-toe pump."
+  },
+  {
+    "id": 5,
+    "title": "Toe Shapes: A Visual Guide",
+    "file": "05-toe-shapes-visual-guide.png",
+    "collection": "Toes",
+    "note": "Peep and fully open examples need clearer differences. Add the missing Square heading. Qualify chisel and tapered-square definitions; label generated scenes as illustrations."
+  },
+  {
+    "id": 6,
+    "title": "Toe Shapes: Aesthetic Signals & Application",
+    "file": "06-toe-shapes-aesthetic-signals-application.png",
+    "collection": "Toes",
+    "note": "Repair the seven-outline/six-label miniature. Toe outline alone does not determine fit. Mixed heel and upper styles make these styling examples rather than controlled comparisons."
+  },
+  {
+    "id": 7,
+    "title": "Heel Architectures: Aesthetic Signals & Application",
+    "file": "07-heel-architectures-aesthetic-signals-application.png",
+    "collection": "Heels",
+    "note": "Distinguish spool from Louis heels and make the Cuban example clearer. Interpret the mood progression as editorial styling, not a technical scale."
+  },
+  {
+    "id": 8,
+    "title": "Soles, Platforms & Wedges — Application",
+    "file": "08-soles-platforms-wedges-application.png",
+    "collection": "Soles & wedges",
+    "note": "Platform and flatform overlap; sole thickness and heel-to-toe rise need separate fields. Espadrille, sandal and mule can all combine with a wedge. All-day comfort, stability and level-platform claims need qualification."
+  },
+  {
+    "id": 9,
+    "title": "Heel Architectures in Real Life",
+    "file": "09-heel-architectures-real-life.png",
+    "collection": "Heels",
+    "note": "Keep spool and Louis distinct. Replace kitten heels common in pointed flats with pointed-toe low-heeled shoes. Minimal heel lift is compatible with flat footwear. Villa roles and comfort claims are interpretive, not technical guarantees."
+  },
+  {
+    "id": 10,
+    "title": "Sole Architectures",
+    "file": "10-sole-architectures.png",
+    "collection": "Soles & wedges",
+    "note": "Several anatomy leaders point to the wrong regions. Show split forefoot/heel outsole patches with a clearly uncovered waist. Platform versus flatform, materials, tread, rocker and cushioning are different attributes; outsole appearance cannot prove internal cushioning or sound."
+  },
+  {
+    "id": 11,
+    "title": "Straps & Fastening Systems",
+    "file": "11-straps-fastening-systems.png",
+    "collection": "Straps",
+    "note": "Slip-on, instep-strap, buckle and heel-cup rows have mismatched views. A heel cup is back structure rather than a closure. Show elastic inserts and closure hardware clearly; qualify security, posture and all-day comfort statements."
+  },
+  {
+    "id": 12,
+    "title": "Straps in Real Life",
+    "file": "12-straps-real-life.png",
+    "collection": "Straps",
+    "note": "The visual examples are clearer, but Mary Jane overlaps instep strap and wrap/tie can overlap lacing. Buckle is closure hardware rather than strap position. Higher straps do not universally mean greater security or formality."
+  },
+  {
+    "id": 13,
+    "title": "Flats in Real Life",
+    "file": "13-flats-real-life.png",
+    "collection": "Flats",
+    "note": "The list combines families, toe outlines, fastening/cut, material and use. Separate mesh from jelly. Comfort, quietness and Villa character signals are not universal. Check slingback and d’Orsay examples for clearly visible defining features."
+  },
+  {
+    "id": 14,
+    "title": "Flats — Controlled Taxonomy",
+    "file": "14-flats-controlled-taxonomy.png",
+    "collection": "Flats",
+    "note": "Slingback, d’Orsay and flat-mule top views do not clearly preserve the defining open back or cutaway. Moccasin/driving examples need distinguishing evidence. Separate upper material from construction and replace the implied support ranking with construction-dependent notes."
+  },
+  {
+    "id": 15,
+    "title": "Sandals — Controlled Taxonomy",
+    "file": "15-sandals-controlled-taxonomy.png",
+    "collection": "Sandals",
+    "note": "Change Kitty Heel to Kitten Heel. Its side and top views use different strap arrangements; a T-strap does not always require a toe post. Preserve strap paths and open backs across views. Separate platform from the narrower flatform profile and qualify material, support and construction claims."
+  },
+  {
+    "id": 16,
+    "title": "Sandals in Real Life",
+    "file": "16-sandals-real-life.png",
+    "collection": "Sandals",
+    "note": "Some slingback examples are pumps rather than sandals. Use Kitten Heel, retain overlapping strap/sole/heel attributes, and label these generated scenes as illustrative styling examples. Comfort and security cannot be inferred from style alone."
+  },
+  {
+    "id": 17,
+    "title": "Sandals: Types & Construction",
+    "file": "17-sandals-types-construction.png",
+    "collection": "Sandals",
+    "note": "The last Top View is actually a side profile, and several top views do not preserve their defining strap layouts. The slingback example reads as a pump. Correct Kitty Heel to Kitten Heel and distinguish toe posts, T-straps, platforms and flatforms."
+  },
+  {
+    "id": 18,
+    "title": "Mules & Slides — Controlled Taxonomy",
+    "file": "18-mules-slides-controlled-taxonomy.png",
+    "collection": "Mules & slides",
+    "note": "Mules do not require a heel or a closed toe; slides can also be heeled, and clogs need not be wooden or backless. Make rear insets show the empty heel seat clearly, particularly for the flat mule and backless loafer. These are overlapping descriptors."
+  },
+  {
+    "id": 19,
+    "title": "Mules & Slides in Real Life",
+    "file": "19-mules-slides-real-life.png",
+    "collection": "Mules & slides",
+    "note": "The black Heeled Mule examples include rear retaining straps and should be relabeled or replaced with genuinely backless shoes. Separate upper family, heel and platform attributes; qualify all-day comfort, support and stability claims."
+  },
+  {
+    "id": 20,
+    "title": "Slippers & House Shoes in Real Life",
+    "file": "20-slippers-house-shoes-real-life.png",
+    "collection": "House shoes",
+    "note": "Use Ballet-style house slipper to distinguish the fashion example from a dance shoe. Scuff, mule, open-toe, plush and satin labels overlap. Quick-dry, breathable, quiet, durable and supportive claims need actual material or product evidence."
+  },
+  {
+    "id": 21,
+    "title": "Slippers & House Shoes — Controlled Taxonomy",
+    "file": "21-slippers-house-shoes-controlled-taxonomy.png",
+    "collection": "House shoes",
+    "note": "The comparison table restricts mule to closed toe, although mules can also be open-toe. Indoor use does not require one sole, firmness or material. Satin is a fabric structure, plush a surface/texture; neither establishes performance. Keep house and dance ballet terms distinct."
+  },
+  {
+    "id": 22,
+    "title": "Mary Janes & Strapped Closed Shoes in Real Life",
+    "file": "22-mary-janes-real-life.png",
+    "collection": "Mary Janes",
+    "note": "Classic, single-strap, heeled, platform and pointed labels overlap. The scenes can guide styling. Fit, retention and all-day comfort need evidence from the actual shoe."
+  },
+  {
+    "id": 23,
+    "title": "Mary Janes & Strapped Closed Shoes",
+    "file": "23-mary-janes-controlled-taxonomy.png",
+    "collection": "Mary Janes",
+    "note": "Bar shoe overlaps with Mary Jane and has no required forward strap position. Include the pointed example in the base comparison and record forefoot platform separately from heel form."
+  },
+  {
+    "id": 24,
+    "title": "Loafers — Construction & Examples",
+    "file": "24-loafers-construction-and-examples.png",
+    "collection": "Loafers",
+    "note": "The Belgian examples need clearer identifying cues and the backless diagram should expose the heel seat. Visible apron stitching and sole edges cannot establish moccasin construction or a structural welt."
+  },
+  {
+    "id": 25,
+    "title": "Feminine Loafers — Focused Styles",
+    "file": "25-feminine-loafers-focused-styles.png",
+    "collection": "Loafers",
+    "note": "Heel, platform, horsebit and open back describe separate attributes. The slim horsebit is a styling variation. Check forefoot platform thickness independently from lug tread and heel rise."
+  },
+  {
+    "id": 26,
+    "title": "Tailored Shoes in Real Life",
+    "file": "26-tailored-shoes-real-life.png",
+    "collection": "Tailored shoes",
+    "note": "Identify Oxford and Derby from the attachment of the lacing facings. Perforation, wing-shaped cap seams and contrasting panels can coexist. Support and breathability claims depend on construction and fit."
+  },
+  {
+    "id": 27,
+    "title": "Tailored Shoes — Controlled Taxonomy",
+    "file": "27-tailored-shoes-controlled-taxonomy.png",
+    "collection": "Tailored shoes",
+    "note": "The Cutout Oxford illustration does not clearly establish closed lacing. Use Cutout lace-up until verified. Treat broguing, wingtip seams and cap toes as distinct details."
+  },
+  {
+    "id": 28,
+    "title": "Boot Heights & Core Silhouettes",
+    "file": "28-boot-heights-and-core-silhouettes.png",
+    "collection": "Boots",
+    "note": "The Chelsea pull-tab leader points to the instep instead of the rear loop. Compare shaft heights from a common baseline and distinguish shaft height from Chelsea, riding, sock and lace-up styles."
+  },
+  {
+    "id": 29,
+    "title": "Boot Heel & Sole Constructions",
+    "file": "29-boot-heel-and-sole-constructions.png",
+    "collection": "Boots",
+    "note": "The flat example has slight heel lift. The sole comparison combines bottom and side views. Platform, material, thickness, tread and heel shape describe different features. Verify grip, balance, durability and true stacked construction on the actual shoe."
+  },
+  {
+    "id": 30,
+    "title": "Specialized Boot Styles — Taxonomy",
+    "file": "30-specialized-boots-taxonomy.png",
+    "collection": "Boots",
+    "note": "Identify harness and engineer cues separately. Cap seams, rugged soles and buckles show styling; reinforcement, weather protection and riding certification need product documentation."
+  },
+  {
+    "id": 31,
+    "title": "Specialized Boot Styles — Real-Life Examples",
+    "file": "31-specialized-boots-real-life.png",
+    "collection": "Boots",
+    "note": "Treat the scenes as outfit illustrations. Footwear protection, insulation and wet-surface grip require product evidence; Western toe shapes and heel profiles vary."
+  },
+  {
+    "id": 32,
+    "title": "Dance & Performance Footwear — Taxonomy and Examples",
+    "file": "32-dance-performance-taxonomy-examples.png",
+    "collection": "Dance & performance",
+    "note": "Separate soft ballet slippers from pointe construction. Correct the ballroom competition example and show the undersides of jazz and tap shoes before assigning a sole type."
+  },
+  {
+    "id": 33,
+    "title": "Pole Performance Heels — Styled Examples",
+    "file": "33-pole-performance-styled-examples.png",
+    "collection": "Pole performance",
+    "note": "Clear, glitter, rhinestone and patent-look finishes can occur on several silhouettes. Extreme display imagery shows visual concepts; structural suitability and movement claims need evidence."
+  },
+  {
+    "id": 34,
+    "title": "Pole Performance Heels — Core Types",
+    "file": "34-pole-performance-core-types.png",
+    "collection": "Pole performance",
+    "note": "The height brackets reach inconsistent landmarks, including the boot shaft. Record rear heel height, forefoot platform thickness and shaft height separately. Use model-specific wear guidance."
+  },
+  {
+    "id": 35,
+    "title": "Historical & Traditional Footwear",
+    "file": "35-historical-traditional-footwear.png",
+    "collection": "Historical footwear",
+    "note": "Poulaine describes toe shape and turnshoe describes construction. Replace the anachronistic chopine hybrids with documented objects and verify each artifact’s date, place and attribution."
+  },
+  {
+    "id": 36,
+    "title": "Fetish, Editorial & Extreme Footwear — Styled Examples",
+    "file": "36-editorial-extreme-footwear-examples.png",
+    "collection": "Editorial footwear",
+    "note": "The example labeled heel-less has a rear ground-contacting section. Identify visible finish, opening, fastening and support separately. The images illustrate styling."
+  },
+  {
+    "id": 37,
+    "title": "Fetish, Editorial & Extreme Footwear — Taxonomy",
+    "file": "37-editorial-extreme-footwear-taxonomy.png",
+    "collection": "Editorial footwear",
+    "note": "Distinguish ballet-inspired heels from pointe shoes, and a true heelless high-rise from a flat or a sculpted continuous sole. A clear appearance cannot identify the polymer."
+  }
+]

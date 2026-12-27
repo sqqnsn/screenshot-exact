@@ -11,11 +11,13 @@ import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/
 import type { PrivateArchiveSection } from '@/lib/private-archive';
 import { AssignReferences } from '@/components/collection-library';
 import { documentedLook, retainedPreview } from '@/lib/library';
+import { ReferenceGlossaryTags } from '@/components/footwear-glossary';
+import { footwearTermById, readGlossaryTags } from '@/lib/footwear-glossary';
 
 type Snapshot = Awaited<ReturnType<typeof getHarvester>>;
 type RecordRow = Snapshot['records'][number];
 type JobAction = 'pause' | 'retry' | 'cancel';
-type Section = Exclude<PrivateArchiveSection, 'collections'>;
+type Section = Exclude<PrivateArchiveSection, 'collections' | 'glossary'>;
 const activeStatuses = ['pending', 'running', 'paused'];
 
 function message(error: unknown, fallback: string) {
@@ -54,6 +56,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('');
   const [sourceFilter, setSourceFilter] = useState('all');
+  const [tagFilter, setTagFilter] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
 
   useEffect(() => {
@@ -224,9 +227,12 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   const sourceName = (id: string) => data?.sources.find(source => source.id === id)?.name ?? 'Unknown source';
   const visible = (data?.records ?? []).filter(record =>
     (sourceFilter === 'all' || record.source_id === sourceFilter) &&
-    [record.title, record.description, record.designer, record.attribution, record.license, sourceName(record.source_id)]
+    (!tagFilter || readGlossaryTags(record.raw_metadata).some(tag => tag.termId === tagFilter)) &&
+    [record.title, record.description, record.designer, record.attribution, record.license, sourceName(record.source_id),
+      ...readGlossaryTags(record.raw_metadata).map(tag => footwearTermById.get(tag.termId)?.name ?? '')]
       .join(' ').toLowerCase().includes(filter.trim().toLowerCase())
   );
+  const pageTagIds = [...new Set([...(data?.records ?? []).flatMap(record => readGlossaryTags(record.raw_metadata).map(tag => tag.termId)), ...(tagFilter ? [tagFilter] : [])])];
   const selectedIds = visible.filter(record => selected.includes(record.id)).map(record => record.id);
   const allSelected = visible.length > 0 && selectedIds.length === visible.length;
 
@@ -324,6 +330,9 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       <div className="harvester-filters">
         <label>Search this page<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); setSelected([]); }} placeholder="Title, designer, attribution…" /></label>
         <label>Source<select disabled={!!action} value={sourceFilter} onChange={event => { setSourceFilter(event.target.value); setSelected([]); }}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
+        <label>Footwear tag on this page<select disabled={!!action} value={tagFilter} onChange={event => { setTagFilter(event.target.value); setSelected([]); }}>
+          <option value="">All tags</option>{pageTagIds.map(id => <option key={id} value={id}>{footwearTermById.get(id)?.name ?? id}</option>)}
+        </select></label>
       </div>
       <div className="section-heading"><h2>Recent references</h2><span>{visible.length} shown · {data.recordCount} total · page {referencePage + 1}</span></div>
       <div className="harvester-actions" aria-label="Reference pages">
@@ -385,6 +394,7 @@ export function ReferenceCard({ record, source, disabled, onDelete, selected = f
       <p><strong>License:</strong> {licenseUrl ? <a className="harvester-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license || 'License details'} <ExternalLink size={12} /></a> : record.license || 'Not supplied'}</p>
       {!record.asset_id && imageIssue && <p className="harvester-notice">{imageIssue}</p>}
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
+      <ReferenceGlossaryTags referenceId={record.id} metadata={record.raw_metadata} disabled={disabled} />
       {onRemove && <details><summary>Original metadata</summary><p>{record.collection}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11 }}>{JSON.stringify(record.raw_metadata, null, 2)}</pre></details>}
       <div className="harvester-actions">
         {!record.asset_id && imageLink && <a className="secondary-button" href={imageLink} target="_blank" rel="noopener noreferrer">Image link <ExternalLink size={13} /></a>}

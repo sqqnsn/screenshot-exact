@@ -1,0 +1,422 @@
+[
+  {
+    "id": "shoe-parts",
+    "title": "Shoe parts — shoemaking component guide",
+    "publisher": "Shoemaking Courses Online",
+    "url": "https://www.shoemakingcoursesonline.com/how-to-make-shoes/shoe-parts/?preview=true",
+    "scope": "Component distinctions, including structural insole, sock lining, counter, toe puff and shank."
+  },
+  {
+    "id": "satra-heels",
+    "title": "Heel styles used on women’s footwear",
+    "publisher": "SATRA",
+    "url": "https://www.satra.com/bulletin/article.php?id=3421",
+    "scope": "Heel vocabulary; specifically spool/Louis/Cuban distinctions and heel form versus sole platform. Cone terminology differs from this database’s stated fashion convention."
+  },
+  {
+    "id": "jimmy-choo-mules",
+    "title": "Designer flats — guide to backless slip-on mules",
+    "publisher": "Jimmy Choo",
+    "url": "https://us.jimmychoo.com/en/women/shoes/flats/",
+    "scope": "Mule defined by its backless slip-on profile."
+  },
+  {
+    "id": "clarks-flatform",
+    "title": "Flatform sandals — product-category guide",
+    "publisher": "Clarks",
+    "url": "https://clarks.in/collections/flatform-sandals-women",
+    "scope": "Uniform raised sole distinguished from high separate heel plus forefoot platform."
+  },
+  {
+    "id": "crockett-welt",
+    "title": "Goodyear Welted Construction",
+    "publisher": "Crockett & Jones",
+    "url": "https://www.crockettandjones.com/blogs/the-article/goodyear-welted-construction",
+    "scope": "Two-stage welt connection between upper/insole assembly and outsole."
+  },
+  {
+    "id": "sweeney-construction",
+    "title": "Shoe Constructions",
+    "publisher": "Oliver Sweeney",
+    "url": "https://www.oliversweeney.com/pages/shoe-constructions",
+    "scope": "Blake stitching distinguished from welted construction."
+  },
+  {
+    "id": "london-turnshoe",
+    "title": "Shoe — collection object A24105",
+    "publisher": "London Museum",
+    "url": "https://www.londonmuseum.org.uk/collections/v/object-75360/shoe/",
+    "scope": "Turnshoe sewn inside out and turned right side out."
+  },
+  {
+    "id": "carmina-chisel",
+    "title": "Soft-chiselled Rain last — monk strap shoes",
+    "publisher": "Carmina Shoemaker",
+    "url": "https://www.carminashoemaker.com/en/monk-strap-shoes-suede-80378",
+    "scope": "A soft-chiselled toe can be subtly squared off; precise last geometry varies."
+  },
+  {
+    "id": "carmina-oxford",
+    "title": "The Definitive Guide: The English Oxford",
+    "publisher": "Crockett & Jones",
+    "url": "https://www.crockettandjones.com/blogs/the-article/definitive-guide-the-english-oxford",
+    "scope": "Closed lacing distinguishes an Oxford upper from open-laced shoes."
+  },
+  {
+    "id": "clarks-boots",
+    "title": "The Ultimate Guide to Buying Boots",
+    "publisher": "Clarks",
+    "url": "https://www.clarks.com/en-us/editorial/guide-to-buying-boots",
+    "scope": "Chelsea ankle boot defined by elastic side panels."
+  },
+  {
+    "id": "satra-cemented",
+    "title": "Improved sole bonding with SATRAFoil",
+    "publisher": "SATRA",
+    "url": "https://satra.com/bulletin/article.php?id=2008",
+    "scope": "Adhesive sole bonding in cemented construction."
+  },
+  {
+    "id": "quoddy-moccasin",
+    "title": "About — moccasin cradle construction",
+    "publisher": "Quoddy",
+    "url": "https://www.quoddy.com/pages/about",
+    "scope": "Wrap-around moccasin construction rather than a decorative moc-toe seam alone."
+  },
+  {
+    "id": "omero-gommino",
+    "title": "Gommino — design collection object",
+    "publisher": "Museo Tattile Statale Omero",
+    "url": "https://museoomero.it/en/opere/gommino/",
+    "scope": "A specific driving-inspired moccasin with rubber studs and a sole extending up the rear heel; not a universal specification for all drivers."
+  },
+  {
+    "id": "castaner-atelier",
+    "title": "Atelier — history and manufacture of espadrilles",
+    "publisher": "Castañer",
+    "url": "https://castaner.com/en-eu/pages/atelier",
+    "scope": "A maker example of braided jute sole manufacture with a rubber ground-contact layer."
+  },
+  {
+    "id": "bloch-split",
+    "title": "FAQ — Jazz shoes",
+    "publisher": "Bloch",
+    "url": "https://www.bloch.com.au/blogs/faqs/faq-jazz-shoes",
+    "scope": "Dance-shoe split soles use separate heel and forefoot outsole areas."
+  },
+  {
+    "id": "hoka-rocker",
+    "title": "Which Clifton suits you?",
+    "publisher": "HOKA",
+    "url": "https://au.hoka.com/blog/which-clifton-suits-you",
+    "scope": "Manufacturer explanation of rocker geometry and rolling transition; not a medical suitability claim."
+  },
+  {
+    "id": "sanita-wood",
+    "title": "Kristel clog — construction example",
+    "publisher": "Sanita",
+    "url": "https://www.sanita.com/products/kristel-womens-black",
+    "scope": "A product example distinguishing a structural wooden base from its separate wear layer."
+  },
+  {
+    "id": "birkenstock-thong",
+    "title": "Thong sandals — toe-post and toe-loop examples",
+    "publisher": "Birkenstock",
+    "url": "https://www.birkenstock.com/sg/women/sandals/thong/",
+    "scope": "Maker examples distinguish a toe post between toes from other front strap arrangements."
+  },
+  {
+    "id": "birkenstock-tokio",
+    "title": "Tokio — clogs with a retaining back strap",
+    "publisher": "Birkenstock",
+    "url": "https://www.birkenstock.com/gb/models/tokio/",
+    "scope": "A clog counterexample to universal backless or wooden-base definitions; this model uses a back strap and a cork/latex footbed."
+  },
+  {
+    "id": "bloch-ballet-guide",
+    "title": "Ballet Shoe Guide",
+    "publisher": "BLOCH",
+    "url": "https://us.blochworld.com/blogs/advice-and-education/ballet-shoe-guide",
+    "scope": "Purpose-built ballet footwear has dance-specific construction and use; a ballet-inspired house silhouette alone does not establish that identity."
+  },
+  {
+    "id": "stuart-weitzman-slides",
+    "title": "Slides — sandal catalogue",
+    "publisher": "Stuart Weitzman",
+    "url": "https://www.stuartweitzman.com/browse/shoes/womens/sandals/slides",
+    "scope": "The maker includes heeled slides, demonstrating that slide is not a flat-only category."
+  },
+  {
+    "id": "ugg-scuffette",
+    "title": "Scuffette II — slipper construction example",
+    "publisher": "UGG",
+    "url": "https://www.ugg.com/uk/scuffette-ii-slipper/1106872AA.html",
+    "scope": "A particular scuff slipper has a molded rubber outsole; category name alone does not establish a soft suede sole."
+  },
+  {
+    "id": "cottonworks-satin",
+    "title": "Satin — textile encyclopedia",
+    "publisher": "CottonWorks / Cotton Incorporated",
+    "url": "https://cottonworks.com/encyclopedia-item/satin/",
+    "scope": "Satin names a weave structure rather than a single fibre."
+  },
+  {
+    "id": "getty-mary-jane",
+    "title": "Mary Janes (shoes)",
+    "publisher": "Getty Research Institute",
+    "url": "https://www.getty.edu/vow/AATFullDisplay?subjectid=300411689",
+    "scope": "A traditional closed-toe, low-heeled form with one or more retaining straps."
+  },
+  {
+    "id": "bass-loafer-guide",
+    "title": "Loafer Guide",
+    "publisher": "G.H. Bass",
+    "url": "https://www.ghbass.com/pages/loafer-guide",
+    "scope": "Penny slots, bit hardware, tassels and kiltie fringes identify examples in the maker’s range."
+  },
+  {
+    "id": "belgian-artisanal",
+    "title": "Artisanal Craftmanship",
+    "publisher": "Belgian Shoes",
+    "url": "https://belgianshoes.com/artisanal-craftmanship/",
+    "scope": "The maker’s signature vamp bow and hand-turned construction."
+  },
+  {
+    "id": "cj-derby-guide",
+    "title": "The Derby, the Unsung Hero of Footwear",
+    "publisher": "Crockett & Jones",
+    "url": "https://www.crockettandjones.com/blogs/the-article/the-derby-the-unsung-hero-of-footwear",
+    "scope": "Derby open lacing and compatible wingtip, brogue and cap-toe treatments."
+  },
+  {
+    "id": "cj-closing",
+    "title": "Closing",
+    "publisher": "Crockett & Jones",
+    "url": "https://row.crockettandjones.com/pages/in-the-making-closing",
+    "scope": "Punching brogue decoration in the upper as a separate manufacturing operation."
+  },
+  {
+    "id": "cj-monk-guide",
+    "title": "His & Hers… Lowndes & Ruby",
+    "publisher": "Crockett & Jones",
+    "url": "https://eu.crockettandjones.com/blogs/the-article/his-hers-lowndes-ruby",
+    "scope": "A maker example of monk shoes with single or double buckles."
+  },
+  {
+    "id": "met-spectator",
+    "title": "Thomas, Shoes, ca. 1928",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/158835",
+    "scope": "Spectator contrast appears in several cuts, including closed-laced and open-laced shoes and pumps."
+  },
+  {
+    "id": "met-saddle",
+    "title": "Hurd Shoe Co., Shoes, 1930–39",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/156244",
+    "scope": "A separate midfoot saddle defines the style, including this same-color example."
+  },
+  {
+    "id": "ariat-tall-fit",
+    "title": "How to Fit Tall Riding Boots",
+    "publisher": "Ariat",
+    "url": "https://www.ariat.com/nl/en/ariat-life/how-tos/how-to-fit-tall-riding-boots",
+    "scope": "Actual riding footwear requires fit checks for shaft height and calf circumference."
+  },
+  {
+    "id": "satra-friction",
+    "title": "TM144. Friction (slip resistance) of footwear and floorings",
+    "publisher": "SATRA",
+    "url": "https://www.satra.com/test_methods/detail.php?id=107",
+    "scope": "Footwear friction depends on the test surface and conditions."
+  },
+  {
+    "id": "ariat-western",
+    "title": "A Guide to Cowboy Boot Styles",
+    "publisher": "Ariat",
+    "url": "https://www.ariat.com/nl/en/ariat-life/how-tos/guide-to-western-boots",
+    "scope": "Western heel, shaft and toe variants, including ropers and round, square and snip toes."
+  },
+  {
+    "id": "tcx-certifications",
+    "title": "Certifications",
+    "publisher": "TCX",
+    "url": "https://www.tcxboots.com/ie/en/certifications.html",
+    "scope": "Motorcycle protection claims rely on the model’s certification and test markings."
+  },
+  {
+    "id": "hunter-original",
+    "title": "Women’s Original Tall Rain Boots",
+    "publisher": "Hunter",
+    "url": "https://hunterboots.com/products/womens-original-tall-rain-boots-in-black-wft1000rma-hbl01",
+    "scope": "A waterproof Wellington model built from multiple natural rubber parts."
+  },
+  {
+    "id": "sorel-caribou",
+    "title": "Caribou Women’s Winter Boot",
+    "publisher": "SOREL",
+    "url": "https://www.sorel.com/p/caribou-womens-winter-boot-1003812.html",
+    "scope": "One winter boot model with seam-sealed construction and a removable liner."
+  },
+  {
+    "id": "met-laced-boots",
+    "title": "Boots, probably American, 1865–75",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/156193",
+    "scope": "Dated cloth walking boots with side lacing and historical notes about front lacing."
+  },
+  {
+    "id": "met-button-boots",
+    "title": "Boots, American, 1865–75",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/156138",
+    "scope": "Dated examples of button closure and decorated wool walking boots."
+  },
+  {
+    "id": "bloch-soft-ballet",
+    "title": "Ballet Shoe Guide",
+    "publisher": "BLOCH",
+    "url": "https://us.blochworld.com/blogs/advice-and-education/ballet-shoe-guide",
+    "scope": "Soft ballet shoe sole layouts, including continuous soles and separated sole pads."
+  },
+  {
+    "id": "bloch-pointe",
+    "title": "Pointe Shoe Guide",
+    "publisher": "BLOCH",
+    "url": "https://www.bloch.com.au/pages/pointe-shoe-guide",
+    "scope": "Maker-specific variation in box, toe-end platform, shank and outsole configurations."
+  },
+  {
+    "id": "bloch-character",
+    "title": "Adult Character Shoes",
+    "publisher": "BLOCH",
+    "url": "https://us.blochworld.com/collections/adults-dance-shoes-character",
+    "scope": "Theatrical dance shoe examples across heel and upper styles."
+  },
+  {
+    "id": "ids-catalogue",
+    "title": "Dance Sport Collection",
+    "publisher": "International Dance Shoes",
+    "url": "https://www.internationaldanceshoes.com/content/catalogue/2024_Brochure_Online.pdf",
+    "scope": "Examples of Standard ballroom, Latin and practice styles, with sole and heel details."
+  },
+  {
+    "id": "ids-heel-types",
+    "title": "Heel Types",
+    "publisher": "International Dance Shoes",
+    "url": "https://internationaldanceshoes.com/pages/heel-types",
+    "scope": "Dance heel shapes and heights by model, including shared use across ballroom, Latin and social lines."
+  },
+  {
+    "id": "bloch-jazz",
+    "title": "Jazz Shoe Guide",
+    "publisher": "BLOCH",
+    "url": "https://uk.blochworld.com/blogs/advice-and-education/jazz-shoe-guide",
+    "scope": "Full-sole and split-sole jazz shoes, slip-ons, lace-ups and booties."
+  },
+  {
+    "id": "bloch-tap",
+    "title": "Tap Shoe Guide",
+    "publisher": "BLOCH",
+    "url": "https://us.blochworld.com/blogs/advice-and-education/tap-shoe-guide",
+    "scope": "Tap shoes with varied styles, closures and full- or split-sole builds."
+  },
+  {
+    "id": "bloch-dance-sneaker",
+    "title": "Dance Sneaker Guide",
+    "publisher": "BLOCH",
+    "url": "https://us.blochworld.com/blogs/advice-and-education/dance-sneaker-guide",
+    "scope": "Dance sneaker outsole forms and pivot spots documented in the maker’s range."
+  },
+  {
+    "id": "pleaser-heights",
+    "title": "Sizing, Heights, and Styles",
+    "publisher": "Pleaser",
+    "url": "https://pleasershoes.com/blogs/guides/how-to-choose-the-right-pleaser-shoes-for-you",
+    "scope": "Examples of separate rear heel and forefoot platform dimensions for specific model lines."
+  },
+  {
+    "id": "pleaser-tall-platform",
+    "title": "Flamingo-3028",
+    "publisher": "Pleaser",
+    "url": "https://pleasershoes.com/collections/8-inch-collection/products/flamingo-3028bm",
+    "scope": "A tall-shaft example with an eight-inch heel, four-inch platform and separate zip entry."
+  },
+  {
+    "id": "met-cypriot-sandal",
+    "title": "Right foot, Late Hellenistic, Cypriot",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/241017",
+    "scope": "A dated modeled depiction of a sandal."
+  },
+  {
+    "id": "english-heritage-caliga",
+    "title": "Roman socks and sandals",
+    "publisher": "English Heritage",
+    "url": "https://production.english-heritage.org.uk/visit/inspire-me/socks-and-sandals/",
+    "scope": "Caligae openwork and hobnails in the context of Roman footwear evidence."
+  },
+  {
+    "id": "london-poulaine",
+    "title": "Shoe, pointed medieval poulaine",
+    "publisher": "London Museum",
+    "url": "https://www.londonmuseum.org.uk/collections/v/object-311107/shoe/",
+    "scope": "A documented long-toed medieval shoe from London."
+  },
+  {
+    "id": "met-chopine-object",
+    "title": "Chopines, Italian, ca. 1600",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/82448",
+    "scope": "Surviving Venetian platform form with documented leather, silk and wood."
+  },
+  {
+    "id": "met-latchet-shoe",
+    "title": "Shoes, probably British, 1730–55",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/156125",
+    "scope": "Documented eighteenth-century latchets, side seams and textile decoration."
+  },
+  {
+    "id": "met-carpet-slippers",
+    "title": "Carpet Slippers",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://blog.metmuseum.org/blogmode/2008/02/15/carpet-slippers/",
+    "scope": "Nineteenth-century slipper examples with varied forms and decorative techniques."
+  },
+  {
+    "id": "smithsonian-geta",
+    "title": "Rainy day sandal, geta, Japan, 1908",
+    "publisher": "National Museum of American History",
+    "url": "https://americanhistory.si.edu/collections/object/nmah_876839",
+    "scope": "An attributed Japanese wooden raised sandal with provenance."
+  },
+  {
+    "id": "met-hammam-shoe",
+    "title": "Hammam Shoes, attributed to Istanbul",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/81722",
+    "scope": "A dated Ottoman example of raised wooden bath shoes with inlay."
+  },
+  {
+    "id": "bata-punjabi-jutti",
+    "title": "Collected in the Field",
+    "publisher": "Bata Shoe Museum",
+    "url": "https://batashoemuseum.ca/collectedinthefield/",
+    "scope": "Documented Punjabi juttis with regional chainstitch embroidery."
+  },
+  {
+    "id": "met-bindalli-shoes",
+    "title": "Pair of Ankle Shoes, attributed to Istanbul",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/88855",
+    "scope": "Ottoman bindallı embroidery and the construction of a matched dress-and-shoe context."
+  },
+  {
+    "id": "met-lady-bloom",
+    "title": "Lady Bloom, Noritaka Tatehana, 2013",
+    "publisher": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/172904",
+    "scope": "A documented raised heelless design related to geta and exaggerated Western heels."
+  }
+]

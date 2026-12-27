@@ -1,0 +1,4429 @@
+[
+  {
+    "collection": "flats",
+    "termId": "shoe:ballet-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=ballet-flat",
+    "record": {
+      "id": "ballet-flat",
+      "name": "Ballet flat",
+      "group": "Families and silhouettes",
+      "definition": "A low-cut flat with ballet-slipper influence.",
+      "recognize": "A shallow upper; rounded toes, binding and bows are common.",
+      "caution": "Neither a bow nor a round toe is mandatory, and this is not a performance ballet shoe.",
+      "related": [
+        "ballet-flat",
+        "flat-heel",
+        "round-toe"
+      ],
+      "diagramKey": "ballet-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare round, almond and pointed ballet-flat variants.",
+        "Study topline depth, binding and toe-box volume.",
+        "Compare soft and structured construction."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:pointed-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=pointed-flat",
+    "record": {
+      "id": "pointed-flat",
+      "name": "Pointed flat",
+      "group": "Toe variations",
+      "definition": "A flat shoe with a pointed toe outline.",
+      "recognize": "The front tapers toward a distinct apex.",
+      "caution": "Pointed is an outline that can combine with a slingback, Mary Jane or other upper.",
+      "related": [
+        "pointed-toe",
+        "flat-heel",
+        "toe-box"
+      ],
+      "diagramKey": "pointed-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare point length, width and toe-box volume.",
+        "Compare closed-back and slingback versions.",
+        "Study how the last differs from the visible extended tip."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:almond-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=almond-flat",
+    "record": {
+      "id": "almond-flat",
+      "name": "Almond-toe flat",
+      "group": "Toe variations",
+      "definition": "A flat shoe with a softly tapered almond toe.",
+      "recognize": "An elongated rounded tip without a sharp apex.",
+      "caution": "The outline alone does not establish fit for most feet.",
+      "related": [
+        "almond-toe",
+        "flat-heel",
+        "toe-box"
+      ],
+      "diagramKey": "almond-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare almond and round front outlines.",
+        "Study toe depth and the taper of the last.",
+        "Compare ballet-flat and loafer uppers using the same outline."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:mary-jane-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=mary-jane-flat",
+    "record": {
+      "id": "mary-jane-flat",
+      "name": "Mary Jane flat",
+      "group": "Fastening and cut variations",
+      "definition": "A flat using one or more straps across the instep.",
+      "recognize": "A bar strap crosses the upper foot, often with a working closure.",
+      "caution": "This may also be a ballet flat or have a pointed toe; the labels overlap.",
+      "related": [
+        "mary-jane",
+        "instep-strap",
+        "buckle-fastening",
+        "flat-heel"
+      ],
+      "diagramKey": "mary-jane-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare single, double and multiple instep straps.",
+        "Study strap placement, width and adjustability.",
+        "Compare working buckles, elastic and hidden closures."
+      ],
+      "sourceIds": [
+        "getty-mary-jane"
+      ]
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:slingback-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=slingback-flat",
+    "record": {
+      "id": "slingback-flat",
+      "name": "Slingback flat",
+      "group": "Fastening and cut variations",
+      "definition": "A flat with an open heel retained by a strap behind the heel.",
+      "recognize": "A free rear heel area and visible retaining back strap.",
+      "caution": "A top view must preserve the open heel rather than turn it into a closed-backed shoe.",
+      "related": [
+        "slingback",
+        "flat-heel",
+        "elastic-gore"
+      ],
+      "diagramKey": "slingback-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare buckle and elastic back straps.",
+        "Study strap height and the heel opening.",
+        "Compare pointed, almond and rounded toe variants."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:dorsay-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=dorsay-flat",
+    "record": {
+      "id": "dorsay-flat",
+      "name": "D’Orsay flat",
+      "group": "Fastening and cut variations",
+      "definition": "A flat upper cut away at one or both sides between forefoot and heel.",
+      "recognize": "A side opening exposes the arch region.",
+      "caution": "D’Orsay describes the side cut, not a type of rear fastening.",
+      "related": [
+        "dorsay",
+        "flat-heel",
+        "quarters"
+      ],
+      "diagramKey": "dorsay-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare one-sided and two-sided cutaways.",
+        "Study the connection between vamp and heel enclosure.",
+        "Compare side and top views of the same cut."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:loafer-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=loafer-flat",
+    "record": {
+      "id": "loafer-flat",
+      "name": "Loafer flat",
+      "group": "Families and silhouettes",
+      "definition": "A low-heeled slip-on using a loafer-style vamp and enclosed back.",
+      "recognize": "A relatively extended vamp with optional apron, saddle or ornament.",
+      "caution": "Horsebit, penny and tassel variants are potential later branches, not universal requirements.",
+      "related": [
+        "loafer-flat",
+        "slip-on",
+        "moccasin"
+      ],
+      "diagramKey": "loafer-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Break down penny, tassel, horsebit and plain-vamp variants.",
+        "Compare moccasin and other constructions.",
+        "Study vamp height, apron shape and heel lift."
+      ],
+      "sourceIds": [
+        "quoddy-moccasin"
+      ]
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:smoking-slipper",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=smoking-slipper",
+    "record": {
+      "id": "smoking-slipper",
+      "name": "Smoking slipper",
+      "group": "Families and silhouettes",
+      "definition": "A dress-slipper silhouette with an extended vamp and low heel.",
+      "recognize": "An enclosed back and often bound or embroidered upper.",
+      "caution": "A dress slipper is not necessarily soft, unstructured or suitable only for indoor use.",
+      "related": [
+        "smoking-slipper",
+        "house-flat",
+        "slip-on"
+      ],
+      "diagramKey": "smoking-slipper",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare vamp shapes, piping and embroidery.",
+        "Study dress versus indoor sole specifications.",
+        "Compare structured and soft uppers."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:moccasin",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=moccasin",
+    "record": {
+      "id": "moccasin",
+      "name": "Moccasin",
+      "group": "Families and silhouettes",
+      "definition": "A family associated with wrap-around upper construction and an apron or plug seam.",
+      "recognize": "A characteristic upper seam and an underfoot wrap in genuine construction.",
+      "caution": "A visible moc-toe seam or bow does not by itself prove moccasin construction.",
+      "related": [
+        "moccasin",
+        "loafer-flat",
+        "driving-shoe"
+      ],
+      "diagramKey": "moccasin",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare true moccasin construction with moc-toe styling.",
+        "Study apron/plug seams and collar treatments.",
+        "Compare soft, rubber and other outsole options."
+      ],
+      "sourceIds": [
+        "quoddy-moccasin",
+        "omero-gommino"
+      ]
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:driving-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=driving-shoe",
+    "record": {
+      "id": "driving-shoe",
+      "name": "Driving shoe",
+      "group": "Families and silhouettes",
+      "definition": "A low-profile driving-inspired shoe, often with a moccasin-style upper.",
+      "recognize": "Rubber wear elements commonly continue under the sole and up the rear heel.",
+      "caution": "Not every moccasin is a driver; document the bottom and rear rather than relying on the upper alone.",
+      "related": [
+        "driving-shoe",
+        "moccasin",
+        "outsole"
+      ],
+      "diagramKey": "driving-shoe",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare pebble, pad and continuous outsole layouts.",
+        "Study rear-heel rubber coverage.",
+        "Compare driver construction with city-sole variations."
+      ],
+      "sourceIds": [
+        "omero-gommino",
+        "quoddy-moccasin"
+      ]
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:flat-mule",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=flat-mule",
+    "record": {
+      "id": "flat-mule",
+      "name": "Flat mule",
+      "group": "Fastening and cut variations",
+      "definition": "A backless slip-on with minimal heel lift.",
+      "recognize": "The heel remains free without a rear or ankle-retaining strap.",
+      "caution": "The top and rear views must remain genuinely open at the heel.",
+      "related": [
+        "mule",
+        "flat-heel",
+        "slip-on"
+      ],
+      "diagramKey": "flat-mule",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare closed-toe and open-toe mules.",
+        "Study vamp coverage and foot retention.",
+        "Compare loafer-inspired and plain-vamp versions."
+      ],
+      "sourceIds": [
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:espadrille-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=espadrille-flat",
+    "record": {
+      "id": "espadrille-flat",
+      "name": "Espadrille flat",
+      "group": "Materials and indoor use",
+      "definition": "A low-heeled espadrille with braided fibre-associated sole construction or treatment.",
+      "recognize": "A flat base with a braided edge; fabric uppers are common.",
+      "caution": "Jute may be structural or decorative, and a rope appearance does not guarantee flexibility.",
+      "related": [
+        "espadrille-flat",
+        "espadrille-treatment",
+        "flat-heel"
+      ],
+      "diagramKey": "espadrille-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare structural jute soles with decorative wraps.",
+        "Study fabric, leather and other upper choices.",
+        "Compare slip-on, tie and strap versions."
+      ],
+      "sourceIds": [
+        "castaner-atelier"
+      ]
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:house-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=house-flat",
+    "record": {
+      "id": "house-flat",
+      "name": "Soft house flat",
+      "group": "Materials and indoor use",
+      "definition": "A low-profile indoor shoe with a soft upper.",
+      "recognize": "Soft materials and an indoor-oriented sole specification.",
+      "caution": "Quietness, non-marking behavior and grip require material information or testing.",
+      "related": [
+        "house-flat",
+        "slip-on",
+        "flat-heel"
+      ],
+      "diagramKey": "house-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare enclosed-back and open-back slippers.",
+        "Study lining, sole material and intended surfaces.",
+        "Compare soft and lightly structured uppers."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:mesh-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=mesh-flat",
+    "record": {
+      "id": "mesh-flat",
+      "name": "Mesh flat",
+      "group": "Materials and indoor use",
+      "definition": "A flat whose upper uses an open network, commonly formed from textile yarns.",
+      "recognize": "A visible mesh structure across all or part of the upper.",
+      "caution": "Mesh is a structure attribute and can combine with other styling; distinguish textile mesh from a mesh-like molded plastic.",
+      "related": [
+        "mesh-upper",
+        "mary-jane",
+        "ballet-flat"
+      ],
+      "diagramKey": "mesh-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare woven, knitted and other mesh structures.",
+        "Study edge binding and reinforcement.",
+        "Compare lined and unlined sections."
+      ],
+      "sourceIds": [
+        "getty-mary-jane"
+      ]
+    }
+  },
+  {
+    "collection": "flats",
+    "termId": "shoe:jelly-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/flats/#type=jelly-flat",
+    "record": {
+      "id": "jelly-flat",
+      "name": "Jelly flat",
+      "group": "Materials and indoor use",
+      "definition": "A flat with a molded flexible-plastic upper.",
+      "recognize": "A continuous molded, often perforated or translucent structure.",
+      "caution": "It is distinct from textile mesh; the exact polymer and flexibility cannot be read from appearance alone.",
+      "related": [
+        "jelly-material",
+        "upper",
+        "flat-heel"
+      ],
+      "diagramKey": "jelly-flat",
+      "plateIds": [
+        13,
+        14
+      ],
+      "breakdown": [
+        "Compare molded cages and enclosed molded uppers.",
+        "Study perforation pattern and ground-contact sole.",
+        "Document polymer and closure specifications when known."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:thong-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=thong-sandal",
+    "record": {
+      "id": "thong-sandal",
+      "name": "Thong sandal",
+      "group": "Front retention",
+      "definition": "A sandal with a thong or post passing between the toes.",
+      "recognize": "Front retention passes between adjacent toes, rather than only over them.",
+      "caution": "A rear strap or heel can be added; thong is not a synonym for every T-strap.",
+      "related": [
+        "thong-sandal",
+        "toe-post",
+        "sandal"
+      ],
+      "diagramKey": "thong-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare toe-post and toe-loop arrangements.",
+        "Study post placement, attachment and visible strap path.",
+        "Compare flat, heeled and rear-strapped versions."
+      ],
+      "sourceIds": [
+        "birkenstock-thong"
+      ]
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:t-strap-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=t-strap-sandal",
+    "record": {
+      "id": "t-strap-sandal",
+      "name": "T-strap sandal",
+      "group": "Strap arrangements",
+      "definition": "A sandal using a central lengthwise bar joined to a cross or ankle strap.",
+      "recognize": "The straps form a T over the foot.",
+      "caution": "A T-bar need not end in a toe post; it may join a forefoot band.",
+      "related": [
+        "t-strap",
+        "sandal",
+        "ankle-strap",
+        "toe-post"
+      ],
+      "diagramKey": "t-strap-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare toe-post and forefoot-band T-bars.",
+        "Study central bar width and transverse strap position.",
+        "Preserve the same strap arrangement across side, top and rear views."
+      ],
+      "sourceIds": [
+        "birkenstock-thong"
+      ]
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:ankle-strap-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=ankle-strap-sandal",
+    "record": {
+      "id": "ankle-strap-sandal",
+      "name": "Ankle-strap sandal",
+      "group": "Strap arrangements",
+      "definition": "A sandal retained in part by a strap around the ankle.",
+      "recognize": "A complete ankle band joins the rest of the upper.",
+      "caution": "Ankle placement alone does not guarantee security or suitability for long wear.",
+      "related": [
+        "ankle-strap",
+        "sandal",
+        "buckle-fastening"
+      ],
+      "diagramKey": "ankle-strap-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare buckle, tie and elastic closures.",
+        "Study connection points between ankle and forefoot.",
+        "Compare open heels and rear enclosures."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:minimal-strappy-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=minimal-strappy-sandal",
+    "record": {
+      "id": "minimal-strappy-sandal",
+      "name": "Minimal strappy sandal",
+      "group": "Strap arrangements",
+      "definition": "An open sandal with a restrained arrangement of narrow straps.",
+      "recognize": "Relatively little upper coverage across the foot.",
+      "caution": "Minimal is a visual descriptor, not a measured support or comfort rating.",
+      "related": [
+        "sandal",
+        "ankle-strap",
+        "open-toe"
+      ],
+      "diagramKey": "minimal-strappy-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare number, width and placement of straps.",
+        "Study whether each strap is retaining or decorative.",
+        "Compare forefoot shape, heel forms and toe openings."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:gladiator-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=gladiator-sandal",
+    "record": {
+      "id": "gladiator-sandal",
+      "name": "Gladiator-style sandal",
+      "group": "Strap arrangements",
+      "definition": "A sandal with repeated linked straps, often extending above the ankle.",
+      "recognize": "Multiple bands connected by vertical straps or lacing.",
+      "caution": "Gladiator and caged can overlap; strap height and closure are independent.",
+      "related": [
+        "gladiator-upper",
+        "caged-upper",
+        "lace-up",
+        "sandal"
+      ],
+      "diagramKey": "gladiator-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare ankle-height and taller shaft arrangements.",
+        "Study back zippers, ties and buckled openings.",
+        "Compare repeated bands with intersecting cage layouts."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:slingback-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=slingback-sandal",
+    "record": {
+      "id": "slingback-sandal",
+      "name": "Slingback sandal",
+      "group": "Back configurations",
+      "definition": "A sandal with an open heel retained by a strap behind it.",
+      "recognize": "The retaining strap crosses the rear of the heel rather than enclosing it.",
+      "caution": "A slingback pump also has a heel strap; classify the overall upper, not the strap alone.",
+      "related": [
+        "slingback",
+        "sandal",
+        "classic-pump"
+      ],
+      "diagramKey": "slingback-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare rear strap and ankle strap placement.",
+        "Study buckle and elastic adjustment.",
+        "Compare sandal uppers with closed-toe pump uppers."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:espadrille-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=espadrille-sandal",
+    "record": {
+      "id": "espadrille-sandal",
+      "name": "Espadrille sandal",
+      "group": "Sole and material combinations",
+      "definition": "A sandal combined with espadrille-associated braided-fibre sole construction or treatment.",
+      "recognize": "Braiding appears at the sole edge beneath an open upper.",
+      "caution": "Visible rope wrapping does not prove structural jute, hand stitching or a flexible sole.",
+      "related": [
+        "espadrille-treatment",
+        "sandal",
+        "wedge-heel"
+      ],
+      "diagramKey": "espadrille-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Separate structural braid from decorative wrapping.",
+        "Compare leather, textile and other strap materials.",
+        "Study flat, flatform and wedge versions."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:slide-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=slide-sandal",
+    "record": {
+      "id": "slide-sandal",
+      "name": "Slide sandal",
+      "group": "Back configurations",
+      "definition": "A backless slip-on sandal retained by forefoot bands without a toe post.",
+      "recognize": "An open rear and a foot-entry path beneath one or more bands.",
+      "caution": "Slides can be flat, heeled or raised on a platform; not every open sandal is a slide.",
+      "related": [
+        "slide",
+        "slip-on",
+        "toe-post"
+      ],
+      "diagramKey": "slide-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare single, crossed and multiple bands.",
+        "Study vamp coverage and entry opening.",
+        "Compare flat, platform and heeled bases."
+      ],
+      "sourceIds": [
+        "stuart-weitzman-slides",
+        "birkenstock-thong"
+      ]
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:caged-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=caged-sandal",
+    "record": {
+      "id": "caged-sandal",
+      "name": "Caged strap sandal",
+      "group": "Strap arrangements",
+      "definition": "A sandal with a network of straps or cutouts forming a cage around the foot.",
+      "recognize": "Linked or intersecting bands provide substantial patterned coverage.",
+      "caution": "It overlaps gladiator styling and does not identify the sole attachment method.",
+      "related": [
+        "caged-upper",
+        "gladiator-upper",
+        "sandal"
+      ],
+      "diagramKey": "caged-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare parallel, intersecting and cutout structures.",
+        "Study functional openings and closure points.",
+        "Keep side and top strap paths consistent."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:wedge-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=wedge-sandal",
+    "record": {
+      "id": "wedge-sandal",
+      "name": "Wedge sandal",
+      "group": "Sole and heel combinations",
+      "definition": "A sandal upper combined with a continuous wedge profile beneath the rear and waist.",
+      "recognize": "The raised rear connects toward the forefoot without a separate heel gap.",
+      "caution": "Wedge, platform and espadrille attributes can occur together; none guarantees comfort.",
+      "related": [
+        "wedge-heel",
+        "sandal",
+        "platform"
+      ],
+      "diagramKey": "wedge-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare heel-to-forefoot rise and front platform thickness.",
+        "Study carved, wrapped and composite wedge bodies.",
+        "Compare retaining strap arrangements."
+      ],
+      "sourceIds": [
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:platform-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=platform-sandal",
+    "record": {
+      "id": "platform-sandal",
+      "name": "Platform sandal",
+      "group": "Sole and heel combinations",
+      "definition": "A sandal with added sole thickness beneath the forefoot.",
+      "recognize": "A visibly raised front sole beneath the upper.",
+      "caution": "Uniform rear-to-front elevation describes a flatform subtype; a platform may accompany a much higher heel.",
+      "related": [
+        "platform",
+        "flatform",
+        "sandal"
+      ],
+      "diagramKey": "platform-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Separate forefoot thickness from rear heel height.",
+        "Compare level platforms and high-heeled platform sandals.",
+        "Document sole layering and visible material treatment."
+      ],
+      "sourceIds": [
+        "satra-heels",
+        "clarks-flatform"
+      ]
+    }
+  },
+  {
+    "collection": "sandals",
+    "termId": "shoe:kitten-heel-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/sandals/#type=kitten-heel-sandal",
+    "record": {
+      "id": "kitten-heel-sandal",
+      "name": "Kitten-heel sandal",
+      "group": "Sole and heel combinations",
+      "definition": "A sandal upper combined with a short slender heel.",
+      "recognize": "A low narrow rear support, often with a slight curve.",
+      "caution": "Use kitten rather than kitty; approximate height language is not a universal standard.",
+      "related": [
+        "kitten-heel",
+        "sandal",
+        "heel-tip"
+      ],
+      "diagramKey": "kitten-heel-sandal",
+      "plateIds": [
+        15,
+        16,
+        17
+      ],
+      "breakdown": [
+        "Compare heel profiles and attachment proportions.",
+        "Study forefoot thickness and heel-to-toe rise.",
+        "Compare slingback, ankle and slip-on retention."
+      ],
+      "sourceIds": [
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "mules-slides",
+    "termId": "shoe:classic-mule",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mules-slides/#type=classic-mule",
+    "record": {
+      "id": "classic-mule",
+      "name": "Classic mule",
+      "group": "Core silhouettes",
+      "definition": "A backless slip-on using a simple forefoot-holding upper.",
+      "recognize": "The heel remains free and entry is from the rear.",
+      "caution": "Classic is editorial shorthand; a mule does not require a defined heel, rigid sole or closed toe.",
+      "related": [
+        "mule",
+        "slip-on"
+      ],
+      "diagramKey": "classic-mule",
+      "plateIds": [
+        18,
+        19
+      ],
+      "breakdown": [
+        "Compare closed and open toes.",
+        "Study vamp coverage and topline shape.",
+        "Compare flat and raised heels using the same upper."
+      ],
+      "sourceIds": [
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "mules-slides",
+    "termId": "shoe:heeled-mule",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mules-slides/#type=heeled-mule",
+    "record": {
+      "id": "heeled-mule",
+      "name": "Heeled mule",
+      "group": "Heel and sole combinations",
+      "definition": "A mule with a distinct raised heel.",
+      "recognize": "An open back above a separate or sculpted heel.",
+      "caution": "A visible retaining heel strap makes the illustrated shoe a slingback rather than a pure backless mule.",
+      "related": [
+        "mule",
+        "heel",
+        "slingback"
+      ],
+      "diagramKey": "heeled-mule",
+      "plateIds": [
+        18,
+        19
+      ],
+      "breakdown": [
+        "Compare stiletto, block and kitten heels.",
+        "Study the heel seat and forefoot pitch.",
+        "Keep the open back visible in every view."
+      ],
+      "sourceIds": [
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "mules-slides",
+    "termId": "shoe:flat-mule",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mules-slides/#type=flat-mule",
+    "record": {
+      "id": "flat-mule",
+      "name": "Flat mule",
+      "group": "Heel and sole combinations",
+      "definition": "A mule with minimal rear heel lift.",
+      "recognize": "A backless upper over a nearly level sole profile.",
+      "caution": "Flat can include a small heel component and does not establish flexibility.",
+      "related": [
+        "mule",
+        "flat-heel",
+        "slip-on"
+      ],
+      "diagramKey": "flat-mule",
+      "plateIds": [
+        18,
+        19
+      ],
+      "breakdown": [
+        "Compare plain, loafer-inspired and other vamps.",
+        "Study enclosed and open toes.",
+        "Document sole thickness and rear lift separately."
+      ],
+      "sourceIds": [
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "mules-slides",
+    "termId": "shoe:slide",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mules-slides/#type=slide",
+    "record": {
+      "id": "slide",
+      "name": "Slide",
+      "group": "Core silhouettes",
+      "definition": "An open-toed backless slip-on retained by upper bands.",
+      "recognize": "The foot enters beneath one or more bands across the forefoot.",
+      "caution": "Slide and mule usage can overlap; a slide does not universally have a flat sole.",
+      "related": [
+        "slide",
+        "mule",
+        "sandal"
+      ],
+      "diagramKey": "slide",
+      "plateIds": [
+        18,
+        19
+      ],
+      "breakdown": [
+        "Compare single, crossed and multiple bands.",
+        "Study open toe outline and forefoot coverage.",
+        "Compare flat and heeled bases."
+      ],
+      "sourceIds": [
+        "stuart-weitzman-slides",
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "mules-slides",
+    "termId": "shoe:platform-slide",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mules-slides/#type=platform-slide",
+    "record": {
+      "id": "platform-slide",
+      "name": "Platform slide",
+      "group": "Heel and sole combinations",
+      "definition": "A slide upper combined with an elevated forefoot platform.",
+      "recognize": "A raised sole beneath open-toed upper bands.",
+      "caution": "If the raised base is nearly level, flatform is an additional applicable term.",
+      "related": [
+        "slide",
+        "platform",
+        "flatform"
+      ],
+      "diagramKey": "platform-slide",
+      "plateIds": [
+        18,
+        19
+      ],
+      "breakdown": [
+        "Compare front thickness and rear rise.",
+        "Study band width, placement and openings.",
+        "Compare molded, wrapped and layered soles."
+      ],
+      "sourceIds": [
+        "stuart-weitzman-slides",
+        "satra-heels",
+        "clarks-flatform"
+      ]
+    }
+  },
+  {
+    "collection": "mules-slides",
+    "termId": "shoe:clog",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mules-slides/#type=clog",
+    "record": {
+      "id": "clog",
+      "name": "Clog",
+      "group": "Core silhouettes",
+      "definition": "A clog-family shoe, often with a pronounced base and enclosed forefoot.",
+      "recognize": "A substantial base and characteristic enclosing upper.",
+      "caution": "Backless wood-base clogs are one subtype; other clogs have back straps, enclosed backs or nonwood bases.",
+      "related": [
+        "clog",
+        "wooden-sole",
+        "mule"
+      ],
+      "diagramKey": "clog",
+      "plateIds": [
+        18,
+        19
+      ],
+      "breakdown": [
+        "Compare wood, cork and molded bases.",
+        "Study studded and other upper-to-base joins.",
+        "Compare open backs, rear straps and enclosed backs."
+      ],
+      "sourceIds": [
+        "birkenstock-tokio",
+        "sanita-wood",
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "mules-slides",
+    "termId": "shoe:backless-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mules-slides/#type=backless-loafer",
+    "record": {
+      "id": "backless-loafer",
+      "name": "Backless loafer",
+      "group": "Upper and use combinations",
+      "definition": "A loafer-style vamp combined with an open heel.",
+      "recognize": "Loafer apron, saddle or ornament above a genuinely free rear heel.",
+      "caution": "It is also a mule; a closed-back rear inset would contradict this configuration.",
+      "related": [
+        "backless-loafer",
+        "loafer-flat",
+        "mule"
+      ],
+      "diagramKey": "backless-loafer",
+      "plateIds": [
+        18,
+        19
+      ],
+      "breakdown": [
+        "Compare penny, horsebit, tassel and plain variants.",
+        "Study rear opening and foot-entry path.",
+        "Compare flat and raised heels."
+      ],
+      "sourceIds": [
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "mules-slides",
+    "termId": "shoe:slipper-mule",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mules-slides/#type=slipper-mule",
+    "record": {
+      "id": "slipper-mule",
+      "name": "Slipper mule",
+      "group": "Upper and use combinations",
+      "definition": "An indoor-oriented slipper with a backless mule configuration.",
+      "recognize": "A free heel behind a house-slipper upper.",
+      "caution": "Softness, warmth, support and indoor/outdoor suitability need actual material and sole information.",
+      "related": [
+        "slipper-mule",
+        "house-flat",
+        "plush-upper"
+      ],
+      "diagramKey": "slipper-mule",
+      "plateIds": [
+        18,
+        19
+      ],
+      "breakdown": [
+        "Compare plush, leather and textile uppers.",
+        "Study lining and sole specifications.",
+        "Compare scuffs, shaped vamps and open-toed slides."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "house-shoes",
+    "termId": "shoe:ballet-style-house-slipper",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/house-shoes/#type=ballet-style-house-slipper",
+    "record": {
+      "id": "ballet-style-house-slipper",
+      "name": "Ballet-style house slipper",
+      "group": "Enclosed house silhouettes",
+      "definition": "An indoor slipper with a low-cut ballet-inspired upper.",
+      "recognize": "A shallow enclosed silhouette, sometimes with binding or a bow.",
+      "caution": "The styling does not establish performance ballet construction or suitability for dance.",
+      "related": [
+        "ballet-style-house-slipper",
+        "ballet-flat",
+        "house-flat"
+      ],
+      "diagramKey": "ballet-style-house-slipper",
+      "plateIds": [
+        20,
+        21
+      ],
+      "breakdown": [
+        "Compare toe outlines and opening depth.",
+        "Study interior lining and sole attachment.",
+        "Separate fashion/house use from dance specifications."
+      ],
+      "sourceIds": [
+        "bloch-ballet-guide"
+      ]
+    }
+  },
+  {
+    "collection": "house-shoes",
+    "termId": "shoe:soft-house-flat",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/house-shoes/#type=soft-house-flat",
+    "record": {
+      "id": "soft-house-flat",
+      "name": "Soft house flat",
+      "group": "Enclosed house silhouettes",
+      "definition": "A low-profile enclosed-back house shoe with a soft upper.",
+      "recognize": "An enclosed toe and heel with an indoor-oriented sole.",
+      "caution": "Soft appearance does not prove flexibility, nonmarking behavior or grip.",
+      "related": [
+        "house-flat",
+        "heel-cup",
+        "flat-heel"
+      ],
+      "diagramKey": "soft-house-flat",
+      "plateIds": [
+        20,
+        21
+      ],
+      "breakdown": [
+        "Compare structured and unstructured rear uppers.",
+        "Study sole materials and intended surfaces.",
+        "Compare linings and upper textiles."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "house-shoes",
+    "termId": "shoe:scuff-slipper",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/house-shoes/#type=scuff-slipper",
+    "record": {
+      "id": "scuff-slipper",
+      "name": "Scuff slipper",
+      "group": "Backless house silhouettes",
+      "definition": "A backless house slipper, commonly enclosing the forefoot.",
+      "recognize": "A low open rear permits slide-in entry.",
+      "caution": "Scuff and slipper mule overlap; plush texture is common rather than mandatory.",
+      "related": [
+        "scuff-slipper",
+        "slipper-mule",
+        "house-flat"
+      ],
+      "diagramKey": "scuff-slipper",
+      "plateIds": [
+        20,
+        21
+      ],
+      "breakdown": [
+        "Compare rear opening height and vamp depth.",
+        "Study plush and nonplush uppers.",
+        "Compare thin, cushioned and molded bases."
+      ],
+      "sourceIds": [
+        "ugg-scuffette"
+      ]
+    }
+  },
+  {
+    "collection": "house-shoes",
+    "termId": "shoe:slipper-mule",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/house-shoes/#type=slipper-mule",
+    "record": {
+      "id": "slipper-mule",
+      "name": "Slipper mule",
+      "group": "Backless house silhouettes",
+      "definition": "A slipper with a shaped front upper and an open rear heel.",
+      "recognize": "The foot slides under the upper while the heel remains free.",
+      "caution": "It need not have a rigid upper or a particular heel height, and can overlap a scuff.",
+      "related": [
+        "slipper-mule",
+        "mule",
+        "scuff-slipper"
+      ],
+      "diagramKey": "slipper-mule",
+      "plateIds": [
+        20,
+        21
+      ],
+      "breakdown": [
+        "Compare high and low vamp coverage.",
+        "Study soft versus shaped upper construction.",
+        "Compare closed- and open-toed variants."
+      ],
+      "sourceIds": [
+        "jimmy-choo-mules",
+        "ugg-scuffette"
+      ]
+    }
+  },
+  {
+    "collection": "house-shoes",
+    "termId": "shoe:open-toe-slipper",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/house-shoes/#type=open-toe-slipper",
+    "record": {
+      "id": "open-toe-slipper",
+      "name": "Open-toe slipper",
+      "group": "Opening and material variations",
+      "definition": "An indoor-oriented slipper with an exposed front toe area.",
+      "recognize": "Toe tips are visible through a broad front opening.",
+      "caution": "Open toe does not prove quick drying or wet-area suitability; a textile slipper may retain water.",
+      "related": [
+        "open-toe",
+        "house-flat",
+        "slide"
+      ],
+      "diagramKey": "open-toe-slipper",
+      "plateIds": [
+        20,
+        21
+      ],
+      "breakdown": [
+        "Compare one-band, crossed-band and peep openings.",
+        "Study lining, material and drying specifications.",
+        "Compare open and retained rear heels."
+      ],
+      "sourceIds": [
+        "stuart-weitzman-slides"
+      ]
+    }
+  },
+  {
+    "collection": "house-shoes",
+    "termId": "shoe:fluffy-slide",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/house-shoes/#type=fluffy-slide",
+    "record": {
+      "id": "fluffy-slide",
+      "name": "Fluffy slide",
+      "group": "Opening and material variations",
+      "definition": "A slide configuration with a pile, faux-fur or other fluffy upper or trim.",
+      "recognize": "A backless open-toe form held by plush bands.",
+      "caution": "Texture, opening and use are separate attributes; appearance alone does not prove cushioning or warmth.",
+      "related": [
+        "slide",
+        "plush-upper",
+        "house-flat"
+      ],
+      "diagramKey": "fluffy-slide",
+      "plateIds": [
+        20,
+        21
+      ],
+      "breakdown": [
+        "Compare trim placement and pile depth.",
+        "Study lining, footbed and outsole separately.",
+        "Compare indoor-only and specified indoor/outdoor versions."
+      ],
+      "sourceIds": [
+        "stuart-weitzman-slides"
+      ]
+    }
+  },
+  {
+    "collection": "house-shoes",
+    "termId": "shoe:moccasin-slipper",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/house-shoes/#type=moccasin-slipper",
+    "record": {
+      "id": "moccasin-slipper",
+      "name": "Moccasin slipper",
+      "group": "Enclosed house silhouettes",
+      "definition": "A house slipper using moccasin construction or moccasin-inspired upper styling.",
+      "recognize": "A characteristic apron seam and an enclosing rear upper are common.",
+      "caution": "An exterior moc-toe seam alone does not establish true wrap-around construction.",
+      "related": [
+        "moccasin",
+        "house-flat",
+        "lining"
+      ],
+      "diagramKey": "moccasin-slipper",
+      "plateIds": [
+        20,
+        21
+      ],
+      "breakdown": [
+        "Compare actual wrap-around construction with moc-toe styling.",
+        "Study apron, collar and lining treatments.",
+        "Compare soft soles and separate wear layers."
+      ],
+      "sourceIds": [
+        "quoddy-moccasin",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "house-shoes",
+    "termId": "shoe:satin-bedroom-slipper",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/house-shoes/#type=satin-bedroom-slipper",
+    "record": {
+      "id": "satin-bedroom-slipper",
+      "name": "Satin bedroom slipper",
+      "group": "Opening and material variations",
+      "definition": "A bedroom-oriented slipper with a satin-faced upper.",
+      "recognize": "A smooth lustrous textile face on a slipper silhouette.",
+      "caution": "Satin is a textile attribute; toe and back configuration, fibre and sole construction remain separate.",
+      "related": [
+        "satin-upper",
+        "house-flat",
+        "slip-on"
+      ],
+      "diagramKey": "satin-bedroom-slipper",
+      "plateIds": [
+        20,
+        21
+      ],
+      "breakdown": [
+        "Compare closed-back and mule silhouettes.",
+        "Study satin fibre, lining and edge finish.",
+        "Document sole specification rather than assuming quietness."
+      ],
+      "sourceIds": [
+        "cottonworks-satin"
+      ]
+    }
+  },
+  {
+    "collection": "mary-janes",
+    "termId": "shoe:classic-mary-jane",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mary-janes/#type=classic-mary-jane",
+    "record": {
+      "id": "classic-mary-jane",
+      "name": "Classic Mary Jane",
+      "group": "Traditional forms",
+      "definition": "The familiar closed-toe Mary Jane with a retaining strap across the instep, often on a low base.",
+      "recognize": "Look for the low-cut opening interrupted by a bar strap across the foot.",
+      "caution": "The rounded low-heeled version is common. Other heel heights, toe outlines and strap arrangements occur.",
+      "related": [
+        "mary-jane",
+        "instep-strap",
+        "closed-toe"
+      ],
+      "diagramKey": "classic-mary-jane",
+      "plateIds": [
+        22,
+        23
+      ],
+      "breakdown": [
+        "Study round and almond toe outlines on the same upper.",
+        "Compare buckle, hook-and-loop and elastic-assisted straps."
+      ],
+      "sourceIds": [
+        "getty-mary-jane"
+      ]
+    }
+  },
+  {
+    "collection": "mary-janes",
+    "termId": "shoe:single-strap-mary-jane",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mary-janes/#type=single-strap-mary-jane",
+    "record": {
+      "id": "single-strap-mary-jane",
+      "name": "Single-strap flat Mary Jane",
+      "group": "Strap arrangements",
+      "definition": "A minimally elevated Mary Jane with one strap across the instep.",
+      "recognize": "One strap crosses the opening. The heel sits close to the forefoot level.",
+      "caution": "The classic and single-strap flat descriptions often apply to the same shoe.",
+      "related": [
+        "mary-jane",
+        "instep-strap",
+        "flat-heel"
+      ],
+      "diagramKey": "single-strap-mary-jane",
+      "plateIds": [
+        22,
+        23
+      ],
+      "breakdown": [
+        "Compare strap width, height and attachment points.",
+        "Record heel lift relative to forefoot thickness."
+      ],
+      "sourceIds": [
+        "getty-mary-jane"
+      ]
+    }
+  },
+  {
+    "collection": "mary-janes",
+    "termId": "shoe:double-strap-mary-jane",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mary-janes/#type=double-strap-mary-jane",
+    "record": {
+      "id": "double-strap-mary-jane",
+      "name": "Double-strap Mary Jane",
+      "group": "Strap arrangements",
+      "definition": "A Mary Jane with two straps crossing the instep.",
+      "recognize": "Two distinct cross straps are visible from the top.",
+      "caution": "Check which straps adjust and which serve as decoration. Assess retention on the actual foot.",
+      "related": [
+        "mary-jane",
+        "instep-strap",
+        "buckle-fastening"
+      ],
+      "diagramKey": "double-strap-mary-jane",
+      "plateIds": [
+        22,
+        23
+      ],
+      "breakdown": [
+        "Compare parallel straps and staggered placements.",
+        "Track the adjustability of each strap independently."
+      ],
+      "sourceIds": [
+        "getty-mary-jane"
+      ]
+    }
+  },
+  {
+    "collection": "mary-janes",
+    "termId": "shoe:t-strap-closed-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mary-janes/#type=t-strap-closed-shoe",
+    "record": {
+      "id": "t-strap-closed-shoe",
+      "name": "T-strap closed shoe",
+      "group": "Strap arrangements",
+      "definition": "A closed-toe shoe with a lengthwise strap joining a transverse strap.",
+      "recognize": "The top view shows the two sections meeting in a T.",
+      "caution": "The transverse strap may cross the instep or sit nearer the ankle. The lengthwise strap can join the vamp.",
+      "related": [
+        "t-strap",
+        "closed-toe",
+        "vamp"
+      ],
+      "diagramKey": "t-strap-closed-shoe",
+      "plateIds": [
+        22,
+        23
+      ],
+      "breakdown": [
+        "Compare T junctions and cross-strap placement.",
+        "Keep the front, side and top drawings consistent."
+      ],
+      "sourceIds": [
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "mary-janes",
+    "termId": "shoe:bar-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mary-janes/#type=bar-shoe",
+    "record": {
+      "id": "bar-shoe",
+      "name": "Bar shoe",
+      "group": "Traditional forms",
+      "definition": "A shoe with a strap or bar across the instep. In common usage the name overlaps Mary Jane.",
+      "recognize": "The bar crosses the opening between the two sides of the upper.",
+      "caution": "Strap position varies by maker. The plate gives one example of bar placement.",
+      "related": [
+        "mary-jane",
+        "instep-strap"
+      ],
+      "diagramKey": "bar-shoe",
+      "plateIds": [
+        22,
+        23
+      ],
+      "breakdown": [
+        "Compare regional names against the physical strap arrangement.",
+        "Compare forward and rearward bar placements on the same upper."
+      ],
+      "sourceIds": [
+        "getty-mary-jane"
+      ]
+    }
+  },
+  {
+    "collection": "mary-janes",
+    "termId": "shoe:heeled-mary-jane",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mary-janes/#type=heeled-mary-jane",
+    "record": {
+      "id": "heeled-mary-jane",
+      "name": "Heeled Mary Jane",
+      "group": "Base and toe variations",
+      "definition": "A Mary Jane upper combined with a raised heel.",
+      "recognize": "The instep strap remains visible over a shoe with distinct rear elevation.",
+      "caution": "Record the heel form and height separately from the upper and strap.",
+      "related": [
+        "mary-jane",
+        "heel",
+        "block-heel"
+      ],
+      "diagramKey": "heeled-mary-jane",
+      "plateIds": [
+        22,
+        23
+      ],
+      "breakdown": [
+        "Compare block, kitten and slender heels under the same upper.",
+        "Measure heel height and sole thickness separately."
+      ],
+      "sourceIds": [
+        "getty-mary-jane"
+      ]
+    }
+  },
+  {
+    "collection": "mary-janes",
+    "termId": "shoe:platform-mary-jane",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mary-janes/#type=platform-mary-jane",
+    "record": {
+      "id": "platform-mary-jane",
+      "name": "Platform Mary Jane",
+      "group": "Base and toe variations",
+      "definition": "A Mary Jane upper with added sole thickness under the forefoot.",
+      "recognize": "A raised front sole sits beneath the closed strapped upper.",
+      "caution": "The platform can pair with a low pitch or a higher rear heel. Tread depth is a separate variable.",
+      "related": [
+        "mary-jane",
+        "platform",
+        "flatform",
+        "lug-sole"
+      ],
+      "diagramKey": "platform-mary-jane",
+      "plateIds": [
+        22,
+        23
+      ],
+      "breakdown": [
+        "Compare nearly level and raised-heel versions.",
+        "Separate forefoot stack, heel rise and tread profile."
+      ],
+      "sourceIds": [
+        "getty-mary-jane",
+        "satra-heels",
+        "clarks-flatform"
+      ]
+    }
+  },
+  {
+    "collection": "mary-janes",
+    "termId": "shoe:pointed-mary-jane",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/mary-janes/#type=pointed-mary-jane",
+    "record": {
+      "id": "pointed-mary-jane",
+      "name": "Pointed Mary Jane",
+      "group": "Base and toe variations",
+      "definition": "A Mary Jane with a toe outline tapering to a point.",
+      "recognize": "The top view shows the pointed outline and a retaining instep strap.",
+      "caution": "Check toe-box dimensions and fit on the actual shoe. Point length and usable toe space can differ.",
+      "related": [
+        "mary-jane",
+        "pointed-toe",
+        "toe-box"
+      ],
+      "diagramKey": "pointed-mary-jane",
+      "plateIds": [
+        22,
+        23
+      ],
+      "breakdown": [
+        "Compare sharply tapered and softened points.",
+        "Study how strap placement changes on different lasts."
+      ],
+      "sourceIds": [
+        "getty-mary-jane",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:penny-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=penny-loafer",
+    "record": {
+      "id": "penny-loafer",
+      "name": "Penny loafer",
+      "group": "Vamp details",
+      "definition": "A loafer with a slotted saddle strap over the vamp.",
+      "recognize": "Identify the strap and its narrow slot.",
+      "caution": "The slot detail can combine with a raised heel, platform or backless cut.",
+      "related": [
+        "penny-loafer",
+        "vamp",
+        "loafer-flat"
+      ],
+      "diagramKey": "penny-loafer",
+      "plateIds": [
+        24,
+        25
+      ],
+      "breakdown": [
+        "Compare strap ends, slot shapes and apron seams.",
+        "Compare sole profiles with the same penny upper."
+      ],
+      "sourceIds": [
+        "bass-loafer-guide",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:horsebit-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=horsebit-loafer",
+    "record": {
+      "id": "horsebit-loafer",
+      "name": "Horsebit loafer",
+      "group": "Vamp details",
+      "definition": "A loafer with bit-inspired metal trim over the vamp.",
+      "recognize": "Look for the linked hardware crossing the front of the upper.",
+      "caution": "Bit trim appears on soft, structured, flat, raised and backless loafers. Check hardware function separately.",
+      "related": [
+        "horsebit-loafer",
+        "loafer-flat",
+        "backless-loafer"
+      ],
+      "diagramKey": "horsebit-loafer",
+      "plateIds": [
+        24,
+        25
+      ],
+      "breakdown": [
+        "Compare full and compact bits.",
+        "Study saddle shape and hardware attachment."
+      ],
+      "sourceIds": [
+        "bass-loafer-guide",
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:tassel-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=tassel-loafer",
+    "record": {
+      "id": "tassel-loafer",
+      "name": "Tassel loafer",
+      "group": "Vamp details",
+      "definition": "A slip-on loafer with tassels over the vamp.",
+      "recognize": "Tassel ends hang over the front of the upper.",
+      "caution": "Many tassel arrangements are decorative. The shoe may also carry a fringed kiltie.",
+      "related": [
+        "tassel-loafer",
+        "kiltie-loafer",
+        "slip-on"
+      ],
+      "diagramKey": "tassel-loafer",
+      "plateIds": [
+        24
+      ],
+      "breakdown": [
+        "Compare tassel lengths, mounts and movement.",
+        "Compare tassels over plain vamps and fringed panels."
+      ],
+      "sourceIds": [
+        "bass-loafer-guide"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:kiltie-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=kiltie-loafer",
+    "record": {
+      "id": "kiltie-loafer",
+      "name": "Kiltie loafer",
+      "group": "Vamp details",
+      "definition": "A loafer with a fringed flap laid over its vamp.",
+      "recognize": "Look for the fringe edge underneath or alongside other trim.",
+      "caution": "The fringe can combine with a bit, a strap or tassels.",
+      "related": [
+        "kiltie-loafer",
+        "tassel-loafer",
+        "horsebit-loafer"
+      ],
+      "diagramKey": "kiltie-loafer",
+      "plateIds": [
+        24
+      ],
+      "breakdown": [
+        "Compare fixed and removable fringed panels.",
+        "Study the layered thickness above the instep."
+      ],
+      "sourceIds": [
+        "bass-loafer-guide"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:belgian-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=belgian-loafer",
+    "record": {
+      "id": "belgian-loafer",
+      "name": "Belgian-style loafer",
+      "group": "Slipper and moccasin forms",
+      "definition": "A low slipper-like loafer associated with the Belgian Shoes signature silhouette.",
+      "recognize": "A small centered bow is a strong cue in the maker’s signature styles.",
+      "caution": "The supplied generic bowless examples do not establish a Belgian Shoes model or its production method.",
+      "related": [
+        "belgian-loafer",
+        "smoking-slipper",
+        "turned-construction"
+      ],
+      "diagramKey": "belgian-loafer",
+      "plateIds": [
+        24
+      ],
+      "breakdown": [
+        "Compare the maker’s bow, topline and side profile.",
+        "Use a construction section to study the turned assembly."
+      ],
+      "sourceIds": [
+        "belgian-artisanal",
+        "london-turnshoe"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:smoking-slipper",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=smoking-slipper",
+    "record": {
+      "id": "smoking-slipper",
+      "name": "Smoking slipper / smoking loafer",
+      "group": "Slipper and moccasin forms",
+      "definition": "An indoor or dress slipper silhouette with an extended, often plain or decorated vamp.",
+      "recognize": "The low-profile slip-on has a slipper-like opening and may use velvet or another fabric.",
+      "caution": "Occasion and textile are styling choices. The outsole and intended use require product details.",
+      "related": [
+        "smoking-slipper",
+        "house-flat",
+        "satin-upper"
+      ],
+      "diagramKey": "smoking-slipper",
+      "plateIds": [
+        24
+      ],
+      "breakdown": [
+        "Compare velvet, leather and satin faces.",
+        "Record vamp shape and indoor or outdoor construction."
+      ],
+      "sourceIds": [
+        "cottonworks-satin"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:moccasin-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=moccasin-loafer",
+    "record": {
+      "id": "moccasin-loafer",
+      "name": "Moccasin loafer",
+      "group": "Slipper and moccasin forms",
+      "definition": "A loafer made with a moccasin construction or styled with a moc-toe apron.",
+      "recognize": "A curved apron seam is visible. A true moccasin has material wrapping beneath the foot.",
+      "caution": "Confirm the underfoot construction from maker details. Exterior apron stitching may also occur on other constructions.",
+      "related": [
+        "moccasin",
+        "apron-seam",
+        "loafer-flat"
+      ],
+      "diagramKey": "moccasin-loafer",
+      "plateIds": [
+        24
+      ],
+      "breakdown": [
+        "Compare apron seam styles with cutaways of the underfoot wrap.",
+        "Compare driver outsoles and separate sole components."
+      ],
+      "sourceIds": [
+        "quoddy-moccasin"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:platform-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=platform-loafer",
+    "record": {
+      "id": "platform-loafer",
+      "name": "Platform loafer",
+      "group": "Base and back variations",
+      "definition": "A loafer upper with a visibly raised forefoot sole.",
+      "recognize": "The front outsole under the vamp has added thickness.",
+      "caution": "Lug describes the tread. Platform describes the raised forefoot. These attributes can combine.",
+      "related": [
+        "loafer-flat",
+        "platform",
+        "lug-sole"
+      ],
+      "diagramKey": "platform-loafer",
+      "plateIds": [
+        24,
+        25
+      ],
+      "breakdown": [
+        "Compare smooth and lugged platforms.",
+        "Study forefoot thickness and heel-to-forefoot rise."
+      ],
+      "spotlight": true,
+      "sourceIds": [
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:heeled-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=heeled-loafer",
+    "record": {
+      "id": "heeled-loafer",
+      "name": "Heeled loafer",
+      "group": "Base and back variations",
+      "definition": "A loafer upper on a raised heel.",
+      "recognize": "The apron or saddle remains visible above the raised heel.",
+      "caution": "Several heel shapes and what is sold as a heeled loafer can vary by maker. A block heel alone gives no fit assessment.",
+      "related": [
+        "heeled-loafer",
+        "heel",
+        "block-heel"
+      ],
+      "diagramKey": "heeled-loafer",
+      "plateIds": [
+        24,
+        25
+      ],
+      "breakdown": [
+        "Compare heel profiles on a common upper.",
+        "Record heel height and forefoot sole thickness."
+      ],
+      "spotlight": true,
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:backless-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=backless-loafer",
+    "record": {
+      "id": "backless-loafer",
+      "name": "Backless loafer",
+      "group": "Base and back variations",
+      "definition": "A loafer-style upper on a mule with an open heel.",
+      "recognize": "The apron, saddle or bit appears ahead of a free heel seat.",
+      "caution": "Check the rear opening in every view. This descriptor also belongs in the mules study.",
+      "related": [
+        "backless-loafer",
+        "mule",
+        "loafer-flat"
+      ],
+      "diagramKey": "backless-loafer",
+      "plateIds": [
+        24,
+        25
+      ],
+      "breakdown": [
+        "Compare penny, bit and plain backless vamps.",
+        "Show the open heel seat in the top and rear views."
+      ],
+      "spotlight": true,
+      "sourceIds": [
+        "jimmy-choo-mules"
+      ]
+    }
+  },
+  {
+    "collection": "loafers",
+    "termId": "shoe:slim-horsebit-loafer",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/loafers/#type=slim-horsebit-loafer",
+    "record": {
+      "id": "slim-horsebit-loafer",
+      "name": "Slim horsebit loafer",
+      "group": "Vamp details",
+      "definition": "A horsebit loafer with a low visual profile and slim sole edge.",
+      "recognize": "A compact bit and lightly built profile appear in the featured plate.",
+      "caution": "Slim describes proportions. Compare width, stack and heel height independently when assessing fit.",
+      "related": [
+        "horsebit-loafer",
+        "thin-sole",
+        "loafer-flat"
+      ],
+      "diagramKey": "slim-horsebit-loafer",
+      "plateIds": [
+        25
+      ],
+      "breakdown": [
+        "Compare compact bits and different vamp depths.",
+        "Study slim and chunky sole proportions from matching views."
+      ],
+      "spotlight": true,
+      "sourceIds": [
+        "bass-loafer-guide"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:oxford",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=oxford",
+    "record": {
+      "id": "oxford",
+      "name": "Oxford",
+      "group": "Fastening systems",
+      "definition": "A lace-up shoe with closed lacing and eyelet facings attached under the vamp.",
+      "recognize": "Look for the closed lower junction of the facing pieces.",
+      "caution": "The feminine styling of the plate leaves the lacing definition the same. Check the facings closely in illustrations.",
+      "related": [
+        "oxford",
+        "derby",
+        "lace-up"
+      ],
+      "diagramKey": "oxford",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare the attachment of Oxford and Derby facings.",
+        "Study toe-cap, plain and brogued Oxford uppers."
+      ],
+      "sourceIds": [
+        "carmina-oxford",
+        "cj-derby-guide"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:derby",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=derby",
+    "record": {
+      "id": "derby",
+      "name": "Derby",
+      "group": "Fastening systems",
+      "definition": "A lace-up with open eyelet facings attached over the vamp.",
+      "recognize": "The facing pieces can lift at the lower ends.",
+      "caution": "Fit and room depend on the last, facings and adjustment. Different toe treatments can use the same lacing.",
+      "related": [
+        "derby",
+        "oxford",
+        "lace-up"
+      ],
+      "diagramKey": "derby",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Draw a clear throat close-up to show how facings attach.",
+        "Compare plain, wingtip and cap-toe variants."
+      ],
+      "sourceIds": [
+        "cj-derby-guide",
+        "carmina-oxford"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:brogue",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=brogue",
+    "record": {
+      "id": "brogue",
+      "name": "Brogue",
+      "group": "Upper details",
+      "definition": "A shoe with decorative punching on the upper.",
+      "recognize": "Rows of perforations follow panels or form a toe medallion.",
+      "caution": "Record the lace system, cap shape and punching independently. Determine breathability from the actual upper and lining.",
+      "related": [
+        "brogue",
+        "wingtip",
+        "cap-toe"
+      ],
+      "diagramKey": "brogue",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare quarter, semi and full brogue coverage.",
+        "Compare punched edge decoration with a medallion."
+      ],
+      "sourceIds": [
+        "cj-closing",
+        "cj-derby-guide"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:wingtip",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=wingtip",
+    "record": {
+      "id": "wingtip",
+      "name": "Wingtip",
+      "group": "Upper details",
+      "definition": "A toe-cap pattern whose side wings extend rearward from a pointed front shape.",
+      "recognize": "Follow the seam around the central peak and along each side.",
+      "caution": "Broguing may follow the wingtip seam. Its presence is a separate observation.",
+      "related": [
+        "wingtip",
+        "brogue",
+        "cap-toe"
+      ],
+      "diagramKey": "wingtip",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare a plain wing cap with a perforated example.",
+        "Compare short-wing and longwing layouts."
+      ],
+      "sourceIds": [
+        "cj-derby-guide",
+        "cj-closing"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:spectator-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=spectator-shoe",
+    "record": {
+      "id": "spectator-shoe",
+      "name": "Spectator shoe",
+      "group": "Panel and color treatments",
+      "definition": "A shoe with deliberately contrasting upper panels.",
+      "recognize": "Two colors, materials or finishes define different parts of the upper.",
+      "caution": "Contrast can appear on several shoe cuts, including wingtips. Describe the underlying pattern and closure too.",
+      "related": [
+        "spectator-shoe",
+        "wingtip",
+        "oxford"
+      ],
+      "diagramKey": "spectator-shoe",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare contrast at the toe, quarters and saddle.",
+        "Study contrast on both closed- and open-laced shoes."
+      ],
+      "sourceIds": [
+        "met-spectator",
+        "cj-derby-guide",
+        "carmina-oxford"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:saddle-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=saddle-shoe",
+    "record": {
+      "id": "saddle-shoe",
+      "name": "Saddle shoe",
+      "group": "Panel and color treatments",
+      "definition": "A lace-up with a distinct saddle-shaped midfoot overlay.",
+      "recognize": "The central panel wraps the instep and often carries the eyelets.",
+      "caution": "The saddle can match the surrounding upper. Contrasting examples may also read as spectator styling.",
+      "related": [
+        "saddle-shoe",
+        "spectator-shoe",
+        "lace-up"
+      ],
+      "diagramKey": "saddle-shoe",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare same-color and contrasting saddles.",
+        "Trace the overlay perimeter and eyelet positions."
+      ],
+      "sourceIds": [
+        "met-saddle",
+        "met-spectator"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:monk-strap-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=monk-strap-shoe",
+    "record": {
+      "id": "monk-strap-shoe",
+      "name": "Monk-strap shoe",
+      "group": "Fastening systems",
+      "definition": "A closed shoe fitted with one or more buckled straps across its instep.",
+      "recognize": "Side buckles close the strap or upper flap over the foot.",
+      "caution": "Fastening operation and fit vary. Inspect the buckle or any elastic insert for the actual entry mechanism.",
+      "related": [
+        "monk-strap-shoe",
+        "buckle-fastening",
+        "instep-strap"
+      ],
+      "diagramKey": "monk-strap-shoe",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare single- and double-monk fastening.",
+        "Study strap placement, direction and fastening adjustment."
+      ],
+      "sourceIds": [
+        "cj-monk-guide"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:heeled-oxford",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=heeled-oxford",
+    "record": {
+      "id": "heeled-oxford",
+      "name": "Heeled Oxford",
+      "group": "Heel and opening variations",
+      "definition": "A closed-laced Oxford upper combined with a raised heel.",
+      "recognize": "Identify the closed lacing and then the rear lift.",
+      "caution": "A raised heel can also occur on an open-laced shoe. Check the facing attachment before applying Oxford.",
+      "related": [
+        "oxford",
+        "derby",
+        "block-heel"
+      ],
+      "diagramKey": "heeled-oxford",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare heel shapes using a consistent closed-laced upper.",
+        "Draw the lacing junction clearly in the top view."
+      ],
+      "sourceIds": [
+        "carmina-oxford",
+        "cj-derby-guide"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:cutout-oxford",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=cutout-oxford",
+    "record": {
+      "id": "cutout-oxford",
+      "name": "Cutout lace-up",
+      "group": "Heel and opening variations",
+      "definition": "A lace-up with deliberate openings in its upper.",
+      "recognize": "Laces and larger side or vamp openings are visible together.",
+      "caution": "The source plate calls this Oxford. Its illustrated side facings read as open lacing, so an Oxford subtype requires a confirmed closed junction.",
+      "related": [
+        "cutout-upper",
+        "lace-up",
+        "oxford",
+        "derby"
+      ],
+      "diagramKey": "cutout-oxford",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare open- and closed-laced cutout uppers.",
+        "Record opening location and any lining behind it."
+      ],
+      "sourceIds": [
+        "carmina-oxford",
+        "cj-derby-guide"
+      ]
+    }
+  },
+  {
+    "collection": "tailored-shoes",
+    "termId": "shoe:cap-toe-lace-up",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/tailored-shoes/#type=cap-toe-lace-up",
+    "record": {
+      "id": "cap-toe-lace-up",
+      "name": "Cap-toe lace-up",
+      "group": "Upper details",
+      "definition": "A lace-up shoe with a transverse cap panel or cap seam at the toe.",
+      "recognize": "A line across the forefoot separates the cap from the vamp.",
+      "caution": "The same detail can occur on either lacing system, with or without decorative punch holes.",
+      "related": [
+        "cap-toe",
+        "brogue",
+        "oxford",
+        "derby"
+      ],
+      "diagramKey": "cap-toe-lace-up",
+      "plateIds": [
+        26,
+        27
+      ],
+      "breakdown": [
+        "Compare plain and punched cap seams.",
+        "Compare Oxford and Derby facings with the same cap geometry."
+      ],
+      "sourceIds": [
+        "cj-derby-guide",
+        "cj-closing",
+        "carmina-oxford"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:ankle-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=ankle-boot",
+    "record": {
+      "id": "ankle-boot",
+      "name": "Ankle boot",
+      "group": "Shaft heights",
+      "definition": "A boot with a short shaft ending around or just above the ankle.",
+      "recognize": "Look for the top opening near the ankle landmark.",
+      "caution": "The ankle height can combine with several fastening systems and heel forms.",
+      "related": [
+        "ankle-boot",
+        "boot-shaft",
+        "mid-calf-boot"
+      ],
+      "diagramKey": "ankle-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare shaft height from the same datum.",
+        "Study low and high toplines on the same wearer."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:mid-calf-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=mid-calf-boot",
+    "record": {
+      "id": "mid-calf-boot",
+      "name": "Mid-calf boot",
+      "group": "Shaft heights",
+      "definition": "A boot with a shaft ending near the middle of the calf.",
+      "recognize": "The opening is visibly above the ankle and below the knee.",
+      "caution": "Exact coverage shifts with the wearer and boot size.",
+      "related": [
+        "mid-calf-boot",
+        "boot-shaft",
+        "knee-high-boot"
+      ],
+      "diagramKey": "mid-calf-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare shaft opening and ankle shaping.",
+        "Record shaft height and calf measurement independently."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:knee-high-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=knee-high-boot",
+    "record": {
+      "id": "knee-high-boot",
+      "name": "Knee-high boot",
+      "group": "Shaft heights",
+      "definition": "A tall boot ending around the knee, often just below it.",
+      "recognize": "The shaft covers most of the lower leg.",
+      "caution": "Record practical wearing height on the wearer. Toe and heel choices can vary at the same shaft height.",
+      "related": [
+        "knee-high-boot",
+        "boot-shaft",
+        "riding-boot"
+      ],
+      "diagramKey": "knee-high-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare widths and topline shaping at the knee.",
+        "Hold shaft height constant when comparing heel profiles."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:over-the-knee-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=over-the-knee-boot",
+    "record": {
+      "id": "over-the-knee-boot",
+      "name": "Over-the-knee boot",
+      "group": "Shaft heights",
+      "definition": "A boot whose shaft extends above the knee.",
+      "recognize": "The top edge passes the knee landmark.",
+      "caution": "Thigh-high coverage is one longer version of over-the-knee coverage. Use the wearer and top edge as references.",
+      "related": [
+        "over-knee-boot",
+        "thigh-high-boot",
+        "boot-shaft"
+      ],
+      "diagramKey": "over-the-knee-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare just-above-knee and longer toplines.",
+        "Document fit with standing and bent knees."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:thigh-high-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=thigh-high-boot",
+    "record": {
+      "id": "thigh-high-boot",
+      "name": "Thigh-high boot",
+      "group": "Shaft heights",
+      "definition": "A boot that reaches noticeably onto the thigh.",
+      "recognize": "The opening sits well above the knee.",
+      "caution": "The exact endpoint depends on leg length and shaft dimensions.",
+      "related": [
+        "thigh-high-boot",
+        "over-knee-boot",
+        "boot-shaft"
+      ],
+      "diagramKey": "thigh-high-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare calf, knee and thigh sections of the shaft.",
+        "Record any stretch, fastening and topline adjustments."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:chelsea-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=chelsea-boot",
+    "record": {
+      "id": "chelsea-boot",
+      "name": "Chelsea boot",
+      "group": "Core styles",
+      "definition": "A close-fitting ankle boot with elastic side panels for entry.",
+      "recognize": "Elastic goring is visible at the side. A pull tab is a common aid.",
+      "caution": "Pull tabs and sole types vary. Check the side panels to distinguish the style.",
+      "related": [
+        "chelsea-boot",
+        "elastic-gore",
+        "ankle-boot"
+      ],
+      "diagramKey": "chelsea-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare narrow and wide gores.",
+        "Show the rear pull tab and side gore with separate labels."
+      ],
+      "sourceIds": [
+        "clarks-boots"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:riding-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=riding-boot",
+    "record": {
+      "id": "riding-boot",
+      "name": "Riding-style boot",
+      "group": "Core styles",
+      "definition": "A tall close-shaft fashion boot drawing on equestrian styling.",
+      "recognize": "A clean shaft and modest heel are common. Buckles and straps may serve as trim.",
+      "caution": "Equestrian use requires suitable equipment and a fit check. The fashion image provides neither specification.",
+      "related": [
+        "riding-boot",
+        "knee-high-boot",
+        "heel"
+      ],
+      "diagramKey": "riding-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare dress, field and riding-inspired shaft treatments.",
+        "Document the maker’s intended use and fastening specifications."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:sock-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=sock-boot",
+    "record": {
+      "id": "sock-boot",
+      "name": "Sock boot",
+      "group": "Core styles",
+      "definition": "A boot with a close-fitting stretch shaft resembling a sock.",
+      "recognize": "The shaft follows the ankle or leg closely, often with a knit or stretch face.",
+      "caution": "Seams, closures and stretch recovery vary among models.",
+      "related": [
+        "sock-boot",
+        "elastic-gore",
+        "boot-shaft"
+      ],
+      "diagramKey": "sock-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare stretch knit and elasticized materials.",
+        "Study visible seams and topline tension."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:lace-up-ankle-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=lace-up-ankle-boot",
+    "record": {
+      "id": "lace-up-ankle-boot",
+      "name": "Lace-up ankle boot",
+      "group": "Core styles",
+      "definition": "A short boot using a laced front for fastening.",
+      "recognize": "Laces pass through eyelets or hooks over a tongue.",
+      "caution": "The lacing system appears on both tailored and combat-inspired styles. Inspect the whole upper and base.",
+      "related": [
+        "lace-up-ankle-boot",
+        "ankle-boot",
+        "combat-boot"
+      ],
+      "diagramKey": "lace-up-ankle-boot",
+      "plateIds": [
+        28
+      ],
+      "breakdown": [
+        "Compare eyelets and speed hooks.",
+        "Compare tongue coverage, tread and topline without changing height."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:flat-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=flat-boot",
+    "record": {
+      "id": "flat-boot",
+      "name": "Flat / minimal-lift boot",
+      "group": "Heel and lift",
+      "definition": "A boot with little difference in elevation between rear and forefoot.",
+      "recognize": "A low heel or near-level sole profile is visible against a ground line.",
+      "caution": "Some examples have a small heel component. Assess comfort from fit and intended use.",
+      "related": [
+        "flat-heel",
+        "ankle-boot",
+        "heel"
+      ],
+      "diagramKey": "flat-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare near-level profiles against a matched ground line.",
+        "Record rear and forefoot thickness."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:kitten-heel-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=kitten-heel-boot",
+    "record": {
+      "id": "kitten-heel-boot",
+      "name": "Kitten-heel boot",
+      "group": "Heel and lift",
+      "definition": "A boot with a short, slender heel.",
+      "recognize": "The rear support is low and narrow, sometimes curved.",
+      "caution": "Use actual measurements when height matters. Maker height cutoffs vary.",
+      "related": [
+        "kitten-heel",
+        "heel-tip",
+        "ankle-boot"
+      ],
+      "diagramKey": "kitten-heel-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare a low tapered and low curved heel.",
+        "Hold shaft height and toe shape fixed."
+      ],
+      "sourceIds": [
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:block-heel-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=block-heel-boot",
+    "record": {
+      "id": "block-heel-boot",
+      "name": "Block-heel boot",
+      "group": "Heel and lift",
+      "definition": "A boot with a broad, block-like heel.",
+      "recognize": "The heel has a substantial side profile and ground-contact area.",
+      "caution": "Height and ground-contact shape vary. Wearability depends on fit and use.",
+      "related": [
+        "block-heel",
+        "heel",
+        "heel-tip"
+      ],
+      "diagramKey": "block-heel-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare front, side and rear heel shapes.",
+        "Compare the same shape at several heights."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:stiletto-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=stiletto-boot",
+    "record": {
+      "id": "stiletto-boot",
+      "name": "Stiletto boot",
+      "group": "Heel and lift",
+      "definition": "A boot with a very slender heel and small heel tip.",
+      "recognize": "The heel narrows to a slim rear support beneath the seat.",
+      "caution": "Stiletto names a shape. Verify height independently.",
+      "related": [
+        "stiletto-heel",
+        "heel-tip",
+        "boot-shaft"
+      ],
+      "diagramKey": "stiletto-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare tip size and profile taper.",
+        "Hold shaft height fixed while varying heel height."
+      ],
+      "sourceIds": [
+        "satra-heels",
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:platform-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=platform-boot",
+    "record": {
+      "id": "platform-boot",
+      "name": "Platform boot",
+      "group": "Heel and lift",
+      "definition": "A boot with additional forefoot sole thickness.",
+      "recognize": "Look for a substantial raised front sole and measure the rear lift separately.",
+      "caution": "A platform can pair with a separate heel. For fixed rear height, added front thickness reduces the heel-to-forefoot difference.",
+      "related": [
+        "platform",
+        "flatform",
+        "heel"
+      ],
+      "diagramKey": "platform-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare one heel with and without a front platform.",
+        "Measure rear and front stack separately."
+      ],
+      "sourceIds": [
+        "satra-heels",
+        "clarks-flatform"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:wedge-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=wedge-boot",
+    "record": {
+      "id": "wedge-boot",
+      "name": "Wedge boot",
+      "group": "Heel and lift",
+      "definition": "A boot on a continuous raised wedge profile from the heel toward the forefoot.",
+      "recognize": "The raised rear support connects through the waist without a separate heel gap.",
+      "caution": "Wedge describes geometry. The base may contain layers or mixed materials.",
+      "related": [
+        "wedge-heel",
+        "platform",
+        "mixed-material-sole"
+      ],
+      "diagramKey": "wedge-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare subtle and pronounced wedge angles.",
+        "Distinguish a wedge body from a separate heel plus platform."
+      ],
+      "sourceIds": [
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:thin-sole-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=thin-sole-boot",
+    "record": {
+      "id": "thin-sole-boot",
+      "name": "Thin-sole boot",
+      "group": "Sole features",
+      "definition": "A boot with a slim forefoot sole profile.",
+      "recognize": "The forefoot sole edge is visibly thin in a level side view.",
+      "caution": "Thickness alone gives no sole material, heel height or durability rating.",
+      "related": [
+        "thin-sole",
+        "outsole",
+        "rubber-outsole"
+      ],
+      "diagramKey": "thin-sole-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare thin leather and thin rubber specifications.",
+        "Measure forefoot thickness independently of the heel."
+      ],
+      "sourceIds": [
+        "shoe-parts",
+        "satra-friction"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:smooth-rubber-sole-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=smooth-rubber-sole-boot",
+    "record": {
+      "id": "smooth-rubber-sole-boot",
+      "name": "Smooth rubber sole boot",
+      "group": "Sole features",
+      "definition": "A boot with a comparatively smooth rubber ground-contact surface.",
+      "recognize": "A close or outsole view shows shallow or limited tread. Specifications identify rubber.",
+      "caution": "Grip depends on compound, surface and conditions. Confirm material and tread independently.",
+      "related": [
+        "rubber-outsole",
+        "outsole",
+        "lug-sole"
+      ],
+      "diagramKey": "smooth-rubber-sole-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare smooth, fine-patterned and lugged outsoles.",
+        "Record compound and tread as separate fields."
+      ],
+      "sourceIds": [
+        "satra-friction",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:lug-sole-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=lug-sole-boot",
+    "record": {
+      "id": "lug-sole-boot",
+      "name": "Lug-sole boot",
+      "group": "Sole features",
+      "definition": "A boot with raised outsole lugs and recessed tread channels.",
+      "recognize": "The ground-contact pattern has distinct projections visible from below or along the edge.",
+      "caution": "Traction depends on the compound, pattern, surface and conditions.",
+      "related": [
+        "lug-sole",
+        "rubber-outsole",
+        "combat-boot"
+      ],
+      "diagramKey": "lug-sole-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare lug height, spacing and direction.",
+        "Use an outsole view to show the actual pattern."
+      ],
+      "sourceIds": [
+        "satra-friction"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:platform-sole-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=platform-sole-boot",
+    "record": {
+      "id": "platform-sole-boot",
+      "name": "Platform sole boot",
+      "group": "Sole features",
+      "definition": "A boot with a visibly raised sole beneath the forefoot.",
+      "recognize": "A side view shows extra material under the forefoot. This diagram shows a near-level example.",
+      "caution": "The nearly level version is often called a flatform. The source examples also show platforms with pronounced separate heels.",
+      "related": [
+        "platform",
+        "flatform",
+        "outsole"
+      ],
+      "diagramKey": "platform-sole-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare a level platform with a high-heeled platform.",
+        "Separate sole thickness from tread and heel lift."
+      ],
+      "sourceIds": [
+        "satra-heels",
+        "clarks-flatform",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:combination-sole-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=combination-sole-boot",
+    "record": {
+      "id": "combination-sole-boot",
+      "name": "Combination sole / stacked-look boot",
+      "group": "Sole features",
+      "definition": "A boot with visually distinct base components, such as a stacked-look heel and a separate outsole.",
+      "recognize": "Look for material or finish boundaries and the location of any layered heel effect.",
+      "caution": "Verify actual base materials and layer construction from a section or maker description.",
+      "related": [
+        "mixed-material-sole",
+        "stacked-heel",
+        "outsole"
+      ],
+      "diagramKey": "combination-sole-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare genuine stacked layers and an applied finish.",
+        "Label each visible component and its verified material."
+      ],
+      "sourceIds": [
+        "satra-heels",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:sculpted-sole-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=sculpted-sole-boot",
+    "record": {
+      "id": "sculpted-sole-boot",
+      "name": "Sculpted heel or sole boot",
+      "group": "Sole features",
+      "definition": "A boot with pronounced shaped geometry in its heel or sole.",
+      "recognize": "Curves, openings or recesses are visible in the base or separate heel.",
+      "caution": "Identify where the sculpting appears. A shaped heel can pair with a conventionally shaped outsole.",
+      "related": [
+        "sculpted-sole",
+        "sculptural-heel",
+        "outsole"
+      ],
+      "diagramKey": "sculpted-sole-boot",
+      "plateIds": [
+        29
+      ],
+      "breakdown": [
+        "Compare a heel cutout and a continuous molded sole.",
+        "Show side and underside views with consistent geometry."
+      ],
+      "sourceIds": [
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:combat-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=combat-boot",
+    "record": {
+      "id": "combat-boot",
+      "name": "Combat boot",
+      "group": "Utility and heritage styles",
+      "definition": "A military boot or a fashion boot based on military styling. The supplied examples show front lacing and substantial soles.",
+      "recognize": "Look for a utilitarian upper, lace facings and, on these examples, a heavy treaded sole.",
+      "caution": "Classify the illustrated examples as combat-style. Reinforcement, durability and actual equipment specifications need independent documentation.",
+      "related": [
+        "combat-boot",
+        "lace-up",
+        "ankle-boot",
+        "lace-up-ankle-boot"
+      ],
+      "diagramKey": "combat-boot",
+      "plateIds": [
+        30,
+        31
+      ],
+      "breakdown": [
+        "Compare language used for issued boots and fashion combat boots.",
+        "Compare toe-cap seams, tread and tongue coverage from matching views."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:biker-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=biker-boot",
+    "record": {
+      "id": "biker-boot",
+      "name": "Biker-style boot",
+      "group": "Utility and heritage styles",
+      "definition": "A boot using motorcycle-associated fashion details such as harness rings or engineer-style buckled straps.",
+      "recognize": "The plate’s taxonomy example combines an ankle harness ring and an upper buckle. Compare the two mechanisms separately.",
+      "caution": "Protective motorcycle footwear is a model-specific equipment designation. Check the manufacturer’s labeling, intended use and test documentation.",
+      "related": [
+        "biker-boot",
+        "buckle-fastening",
+        "mid-calf-boot",
+        "boot-shaft"
+      ],
+      "diagramKey": "biker-boot",
+      "plateIds": [
+        30,
+        31
+      ],
+      "breakdown": [
+        "Compare harness rings and engineer-style buckles as distinct layouts.",
+        "Record any actual riding certification as a model specification."
+      ],
+      "sourceIds": [
+        "tcx-certifications",
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:cowboy-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=cowboy-boot",
+    "record": {
+      "id": "cowboy-boot",
+      "name": "Cowboy / Western boot",
+      "group": "Utility and heritage styles",
+      "definition": "A boot from the Western footwear family, commonly shaped as a pull-on with a distinct shaft and heel.",
+      "recognize": "Look for a pull-on shaft, often with pull tabs, Western stitching or a scalloped topline. Shaft and toe forms vary.",
+      "caution": "Pointed, snip, round and square toes occur. Short shafts and low roper heels also exist. Visible heel layer lines can be a stacked-look finish.",
+      "related": [
+        "cowboy-boot",
+        "cuban-heel",
+        "ankle-boot",
+        "riding-boot"
+      ],
+      "diagramKey": "cowboy-boot",
+      "plateIds": [
+        30,
+        31
+      ],
+      "breakdown": [
+        "Compare slanted Western and lower roper heels.",
+        "Compare shaft openings and toe outlines on dated or maker-identified examples."
+      ],
+      "sourceIds": [
+        "ariat-western",
+        "satra-heels",
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:victorian-lace-up-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=victorian-lace-up-boot",
+    "record": {
+      "id": "victorian-lace-up-boot",
+      "name": "Victorian-style lace-up boot",
+      "group": "Fashion and period styles",
+      "definition": "A dress or fashion boot echoing nineteenth-century lace-up silhouettes.",
+      "recognize": "Closely spaced eyelets, a fitted-looking shaft and a shaped heel are cues in these illustrations.",
+      "caution": "Use a dated object for period identification. Contemporary historical examples vary in lacing position, materials, heel profile and toe shape.",
+      "related": [
+        "victorian-lace-up-boot",
+        "lace-up-ankle-boot",
+        "lace-up",
+        "victorian-button-boot"
+      ],
+      "diagramKey": "victorian-lace-up-boot",
+      "plateIds": [
+        30,
+        31
+      ],
+      "breakdown": [
+        "Compare front and side lacing against dated originals.",
+        "Separate nineteenth-century construction evidence from modern costume styling."
+      ],
+      "sourceIds": [
+        "met-laced-boots"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:slouch-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=slouch-boot",
+    "record": {
+      "id": "slouch-boot",
+      "name": "Slouch boot",
+      "group": "Fashion and period styles",
+      "definition": "A boot whose shaft is intentionally soft or arranged in folds.",
+      "recognize": "Look for persistent folds or a relaxed shaft, especially where it gathers above the ankle.",
+      "caution": "Document how the shaft is cut or gathered. Wrinkles from wear alone give weak evidence of slouch styling.",
+      "related": [
+        "slouch-boot",
+        "boot-shaft",
+        "block-heel",
+        "mid-calf-boot"
+      ],
+      "diagramKey": "slouch-boot",
+      "plateIds": [
+        30,
+        31
+      ],
+      "breakdown": [
+        "Compare soft unstructured shafts with sewn-in gathers.",
+        "Use standing and unworn views to distinguish styling from natural creasing."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:rain-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=rain-boot",
+    "record": {
+      "id": "rain-boot",
+      "name": "Rain boot",
+      "group": "Weather-oriented designs",
+      "definition": "A boot intended for wet weather. The plate illustrates the pull-on Wellington silhouette.",
+      "recognize": "A continuous-looking shell and tall open shaft suggest this example’s style. Check the model’s listed materials and water protection.",
+      "caution": "Construction can be molded or assembled from multiple parts. Visible tread gives no verified traction rating, and the top opening limits water exclusion.",
+      "related": [
+        "rain-boot",
+        "rubber-outsole",
+        "slip-on",
+        "snow-boot"
+      ],
+      "diagramKey": "rain-boot",
+      "plateIds": [
+        30,
+        31
+      ],
+      "breakdown": [
+        "Compare molded shells and assembled rubber uppers.",
+        "Record the closure, height and verified water-protection specification."
+      ],
+      "sourceIds": [
+        "hunter-original",
+        "satra-friction",
+        "sorel-caribou"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:snow-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=snow-boot",
+    "record": {
+      "id": "snow-boot",
+      "name": "Snow boot",
+      "group": "Weather-oriented designs",
+      "definition": "A boot intended for cold or snowy use, often with insulation and a substantial outsole.",
+      "recognize": "A lower shell, lined shaft and tread are possible cues. The illustrated examples use different upper builds.",
+      "caution": "The model specification determines insulation, water protection and shell construction. Deep tread gives incomplete evidence of ice grip.",
+      "related": [
+        "snow-boot",
+        "rain-boot",
+        "lug-sole",
+        "lining"
+      ],
+      "diagramKey": "snow-boot",
+      "plateIds": [
+        30,
+        31
+      ],
+      "breakdown": [
+        "Compare removable liners and fixed insulation.",
+        "Compare shell construction, outsole compound and verified surface conditions."
+      ],
+      "sourceIds": [
+        "sorel-caribou",
+        "satra-friction",
+        "hunter-original",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "boots",
+    "termId": "shoe:cutout-fashion-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/boots/#type=cutout-fashion-boot",
+    "record": {
+      "id": "cutout-fashion-boot",
+      "name": "Cutout / open-toe fashion boot",
+      "group": "Fashion and period styles",
+      "definition": "A boot with deliberate openings through one or more upper panels.",
+      "recognize": "Identify the missing side panel separately from the opening at the front. The plate’s example combines both.",
+      "caution": "Open-toe and side cutout are independent. The size and placement of openings vary, and a peep toe exposes less than a fully open front.",
+      "related": [
+        "cutout-fashion-boot",
+        "cutout-upper",
+        "peep-toe",
+        "open-toe"
+      ],
+      "diagramKey": "cutout-fashion-boot",
+      "plateIds": [
+        30,
+        31
+      ],
+      "breakdown": [
+        "Compare side windows, peep toes and fully open toes.",
+        "Draw inside and outside views to verify where the material ends."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "dance-performance",
+    "termId": "shoe:ballet-slipper",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/dance-performance/#type=ballet-slipper",
+    "record": {
+      "id": "ballet-slipper",
+      "name": "Soft ballet slipper",
+      "group": "Classical ballet and theater",
+      "definition": "A low, flexible shoe designed for ballet class, rehearsal or performance.",
+      "recognize": "A close-fitting upper, light sole and elastic retention are common. The outsole may be continuous or split into pads.",
+      "caution": "A soft slipper has a distinct construction from a pointe shoe, fashion ballet flat or ballet-style house slipper.",
+      "related": [
+        "ballet-slipper",
+        "pointe-shoe",
+        "split-sole",
+        "ballet-flat"
+      ],
+      "diagramKey": "ballet-slipper",
+      "plateIds": [
+        32
+      ],
+      "breakdown": [
+        "Compare full and split soles from below.",
+        "Compare soft ballet shoes and house flats at the heel, sole and retention."
+      ],
+      "sourceIds": [
+        "bloch-soft-ballet",
+        "bloch-pointe",
+        "bloch-split"
+      ]
+    }
+  },
+  {
+    "collection": "dance-performance",
+    "termId": "shoe:pointe-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/dance-performance/#type=pointe-shoe",
+    "record": {
+      "id": "pointe-shoe",
+      "name": "Pointe shoe",
+      "group": "Classical ballet and theater",
+      "definition": "A ballet shoe with a structured toe box, flat toe-end platform and supporting shank for work en pointe.",
+      "recognize": "The tip is visibly flattened and carries the load en pointe. Ribbons and elastics are common on fitted pairs.",
+      "caution": "Shank firmness, box and outsole construction vary. A pointe-inspired fashion heel lacks the same design purpose.",
+      "related": [
+        "pointe-shoe",
+        "ballet-slipper",
+        "shank",
+        "toe-box"
+      ],
+      "diagramKey": "pointe-shoe",
+      "plateIds": [
+        32
+      ],
+      "breakdown": [
+        "Label the toe-end platform, box, vamp and internal shank.",
+        "Compare an unoccupied side view with a correctly fitted example in use."
+      ],
+      "sourceIds": [
+        "bloch-pointe",
+        "bloch-soft-ballet",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "dance-performance",
+    "termId": "shoe:character-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/dance-performance/#type=character-shoe",
+    "record": {
+      "id": "character-shoe",
+      "name": "Character shoe",
+      "group": "Classical ballet and theater",
+      "definition": "A shoe for character dance or theatrical choreography, often with an instep or T-strap and defined heel.",
+      "recognize": "This plate shows closed-toe, strapped examples. Compare the closure, dance sole and heel profile.",
+      "caution": "Materials, heels and sole constructions vary by model and use. Verify the intended discipline and whether taps are present.",
+      "related": [
+        "character-shoe",
+        "instep-strap",
+        "t-strap",
+        "tap-shoe"
+      ],
+      "diagramKey": "character-shoe",
+      "plateIds": [
+        32
+      ],
+      "breakdown": [
+        "Compare buckle, instep strap and T-strap examples.",
+        "Confirm the intended discipline and sole in maker records."
+      ],
+      "sourceIds": [
+        "bloch-character",
+        "bloch-tap"
+      ]
+    }
+  },
+  {
+    "collection": "dance-performance",
+    "termId": "shoe:ballroom-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/dance-performance/#type=ballroom-shoe",
+    "record": {
+      "id": "ballroom-shoe",
+      "name": "Ballroom dance shoe",
+      "group": "Partner dance",
+      "definition": "Footwear designed for ballroom dancing. Closed-toe court shoes and lace-ups are common examples in Standard and Smooth.",
+      "recognize": "Pair a view of the upper with an outsole view or model details to identify dance construction. Heel shapes vary.",
+      "caution": "The plate’s open-toe competition example could fit a related dance category. Confirm the maker’s intended style before labeling it Standard.",
+      "related": [
+        "ballroom-shoe",
+        "latin-dance-shoe",
+        "classic-pump",
+        "outsole"
+      ],
+      "diagramKey": "ballroom-shoe",
+      "plateIds": [
+        32
+      ],
+      "breakdown": [
+        "Compare verified Standard and Smooth examples with the plate’s ambiguous open-toe image.",
+        "Show the rear heel, underside and instep from consistent views."
+      ],
+      "sourceIds": [
+        "ids-catalogue",
+        "ids-heel-types",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "dance-performance",
+    "termId": "shoe:latin-dance-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/dance-performance/#type=latin-dance-shoe",
+    "record": {
+      "id": "latin-dance-shoe",
+      "name": "Latin dance shoe",
+      "group": "Partner dance",
+      "definition": "Footwear designed for Latin dance. Strappy open-toe heels are a familiar example.",
+      "recognize": "On a strappy model, trace toe openings and ankle or instep fastening. Other designs include closed-front lace-up dance shoes.",
+      "caution": "Toe coverage and heel height vary. An open-toe evening sandal by itself gives limited evidence of dance use or outsole material.",
+      "related": [
+        "latin-dance-shoe",
+        "ballroom-shoe",
+        "ankle-strap",
+        "open-toe"
+      ],
+      "diagramKey": "latin-dance-shoe",
+      "plateIds": [
+        32
+      ],
+      "breakdown": [
+        "Compare one strappy heel with a documented lace-up Latin shoe.",
+        "Record actual heel shape and outsole material by model."
+      ],
+      "sourceIds": [
+        "ids-catalogue",
+        "ids-heel-types"
+      ]
+    }
+  },
+  {
+    "collection": "dance-performance",
+    "termId": "shoe:jazz-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/dance-performance/#type=jazz-shoe",
+    "record": {
+      "id": "jazz-shoe",
+      "name": "Jazz shoe",
+      "group": "Jazz, tap and studio footwear",
+      "definition": "A lightweight dance shoe made for jazz dance, commonly with a low heel profile and a flexible upper.",
+      "recognize": "Look for a close-fitting slip-on, lace-up or bootie. A split outsole has separate heel and forefoot pads.",
+      "caution": "Full-sole jazz shoes also exist. The bridge under the arch remains part of the shoe, and side views can hide the sole gap.",
+      "related": [
+        "jazz-shoe",
+        "split-sole",
+        "slip-on",
+        "dance-sneaker"
+      ],
+      "diagramKey": "jazz-shoe",
+      "plateIds": [
+        32
+      ],
+      "breakdown": [
+        "Compare full soles and split pads.",
+        "Compare a slip-on with a lace-up without assuming sole flexibility from the profile."
+      ],
+      "sourceIds": [
+        "bloch-jazz",
+        "bloch-split",
+        "bloch-dance-sneaker"
+      ]
+    }
+  },
+  {
+    "collection": "dance-performance",
+    "termId": "shoe:tap-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/dance-performance/#type=tap-shoe",
+    "record": {
+      "id": "tap-shoe",
+      "name": "Tap shoe",
+      "group": "Jazz, tap and studio footwear",
+      "definition": "A dance shoe fitted with percussive metal taps, typically at the toe and heel.",
+      "recognize": "An underside view reveals the plates and attachment points. The upper may resemble a lace-up or a character shoe.",
+      "caution": "Heel height, fastening and sole layout vary. Upper styling alone cannot confirm the plates, and the floor contributes to the audible result.",
+      "related": [
+        "tap-shoe",
+        "character-shoe",
+        "outsole",
+        "split-sole"
+      ],
+      "diagramKey": "tap-shoe",
+      "plateIds": [
+        32
+      ],
+      "breakdown": [
+        "Photograph toe and heel taps from below.",
+        "Compare tap hardware across Oxford and strapped uppers."
+      ],
+      "sourceIds": [
+        "bloch-tap",
+        "bloch-character",
+        "shoe-parts",
+        "bloch-split"
+      ]
+    }
+  },
+  {
+    "collection": "dance-performance",
+    "termId": "shoe:dance-sneaker",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/dance-performance/#type=dance-sneaker",
+    "record": {
+      "id": "dance-sneaker",
+      "name": "Dance sneaker",
+      "group": "Jazz, tap and studio footwear",
+      "definition": "A sneaker designed for a specified dance use, with a construction adapted to the maker’s intended movement or surface.",
+      "recognize": "Compare the outsole, flex areas and any pivot zones. Some examples have split soles and others continuous soles.",
+      "caution": "A running-shoe silhouette alone gives limited evidence of dance design, floor compatibility, traction or arch support.",
+      "related": [
+        "dance-sneaker",
+        "jazz-shoe",
+        "split-sole",
+        "cushioned-sole"
+      ],
+      "diagramKey": "dance-sneaker",
+      "plateIds": [
+        32
+      ],
+      "breakdown": [
+        "Compare continuous, pivot-zone and split outsoles.",
+        "Document a maker-specified floor or street use."
+      ],
+      "sourceIds": [
+        "bloch-dance-sneaker",
+        "bloch-jazz",
+        "bloch-split"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:pole-platform-sandal",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=pole-platform-sandal",
+    "record": {
+      "id": "pole-platform-sandal",
+      "name": "Platform sandal",
+      "group": "Core silhouettes",
+      "definition": "An open platform shoe with a forefoot upper and usually an ankle, instep or heel strap for retention.",
+      "recognize": "The diagram uses a front band, ankle strap, forefoot platform and separate narrow heel.",
+      "caution": "Retention depends on fit and attachment. Transparent material and a strap alone give no performance rating.",
+      "related": [
+        "pole-platform",
+        "sandal",
+        "ankle-strap"
+      ],
+      "diagramKey": "pole-platform-sandal",
+      "plateIds": [
+        34
+      ],
+      "breakdown": [
+        "Compare toe-band coverage and ankle-strap attachment.",
+        "Use multiple angles to verify that the rear strap paths match."
+      ],
+      "sourceIds": [
+        "pleaser-heights"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:pole-platform-pump",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=pole-platform-pump",
+    "record": {
+      "id": "pole-platform-pump",
+      "name": "Platform pump",
+      "group": "Core silhouettes",
+      "definition": "A pump upper on a raised forefoot platform and a separate high heel in the illustrated style.",
+      "recognize": "A closed toe and pump opening sit above deep forefoot stack. The original’s side and angled uppers vary.",
+      "caution": "Fit and retention depend on the last and opening. Confirm the instep and side coverage across views.",
+      "related": [
+        "pole-platform",
+        "classic-pump",
+        "platform"
+      ],
+      "diagramKey": "pole-platform-pump",
+      "plateIds": [
+        34
+      ],
+      "breakdown": [
+        "Compare a continuous topline with a d’Orsay or cutaway profile.",
+        "Measure forefoot platform and rear heel independently."
+      ],
+      "sourceIds": [
+        "pleaser-heights",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:pole-platform-slide",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=pole-platform-slide",
+    "record": {
+      "id": "pole-platform-slide",
+      "name": "Platform slide / mule",
+      "group": "Core silhouettes",
+      "definition": "A backless platform shoe. The displayed open-toe, single-band upper is a slide.",
+      "recognize": "Look for an exposed heel seat and a band crossing the front of the foot.",
+      "caution": "A backless form lacks rear strap or shaft retention. Ease of entry gives no evidence of secure fit during movement.",
+      "related": [
+        "pole-platform",
+        "mule",
+        "slide"
+      ],
+      "diagramKey": "pole-platform-slide",
+      "plateIds": [
+        34
+      ],
+      "breakdown": [
+        "Show the open back and band width in top view.",
+        "Compare the open-toe slide with a closed-toe platform mule."
+      ],
+      "sourceIds": [
+        "pleaser-heights",
+        "jimmy-choo-mules",
+        "stuart-weitzman-slides"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:pole-platform-ankle-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=pole-platform-ankle-boot",
+    "record": {
+      "id": "pole-platform-ankle-boot",
+      "name": "Platform ankle boot",
+      "group": "Core silhouettes",
+      "definition": "A platform boot with a shaft ending around or just above the ankle.",
+      "recognize": "A short shaft closes around the ankle above a raised forefoot and separate rear heel.",
+      "caution": "Shaft coverage alone gives limited evidence of support. Confirm actual lacing, zip entry and materials.",
+      "related": [
+        "pole-platform",
+        "ankle-boot",
+        "lace-up",
+        "zipper-fastening"
+      ],
+      "diagramKey": "pole-platform-ankle-boot",
+      "plateIds": [
+        34
+      ],
+      "breakdown": [
+        "Compare laced adjustment and zip entry on the same design.",
+        "Use level side views to record platform shape and shaft height."
+      ],
+      "sourceIds": [
+        "pleaser-heights"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:pole-platform-tall-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=pole-platform-tall-boot",
+    "record": {
+      "id": "pole-platform-tall-boot",
+      "name": "Tall-shaft platform boot",
+      "group": "Core silhouettes",
+      "definition": "A high-platform boot with shaft coverage extending up the leg.",
+      "recognize": "The example has a continuous tall shaft over a separate heel and raised forefoot. Confirm the endpoint on the wearer.",
+      "caution": "A tall shaft gives coverage. Material, fastening and fit determine how it moves. Track its height separately from heel or platform dimensions.",
+      "related": [
+        "pole-platform",
+        "knee-high-boot",
+        "thigh-high-boot",
+        "boot-shaft"
+      ],
+      "diagramKey": "pole-platform-tall-boot",
+      "plateIds": [
+        34
+      ],
+      "breakdown": [
+        "Compare knee-high, over-the-knee and thigh-high versions on the wearer.",
+        "Separate heel height, front stack and shaft height on the measurement drawing."
+      ],
+      "sourceIds": [
+        "pleaser-tall-platform"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:pole-platform-cutout-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=pole-platform-cutout-boot",
+    "record": {
+      "id": "pole-platform-cutout-boot",
+      "name": "Cutout / open-toe platform boot",
+      "group": "Core silhouettes",
+      "definition": "A platform boot with deliberate upper openings. The plate’s example combines side cutouts and a toe opening.",
+      "recognize": "Trace the exposed side panels, toe edge, laces and joining straps separately.",
+      "caution": "The openings describe the upper. Actual flexibility, ventilation and use depend on the finished model.",
+      "related": [
+        "pole-platform",
+        "cutout-fashion-boot",
+        "cutout-upper",
+        "open-toe"
+      ],
+      "diagramKey": "pole-platform-cutout-boot",
+      "plateIds": [
+        34
+      ],
+      "breakdown": [
+        "Compare side cutouts and front toe openings independently.",
+        "Check that the lacing and open side remain consistent from front, back and side."
+      ],
+      "sourceIds": [
+        "pleaser-heights"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:heel-to-forefoot-rise",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=heel-to-forefoot-rise",
+    "record": {
+      "id": "heel-to-forefoot-rise",
+      "name": "Heel-to-forefoot rise",
+      "group": "Measurement",
+      "definition": "The rear-to-front height difference when rear heel height and forefoot stack use comparable reference points.",
+      "recognize": "In a side view, measure rear height to the heel seat and forefoot platform height under the ball area independently from a shared ground line.",
+      "caution": "The difference is an approximate vertical rise. Foot angle also depends on horizontal distance, footbed geometry and size. Use the maker’s stated measurement convention.",
+      "related": [
+        "heel-to-forefoot-rise",
+        "heel-seat",
+        "platform",
+        "forepart"
+      ],
+      "diagramKey": "heel-to-forefoot-rise",
+      "plateIds": [
+        33,
+        34
+      ],
+      "breakdown": [
+        "Draw rear and front measurements on one level side view.",
+        "Compare models with the same rear height and different forefoot stack."
+      ],
+      "sourceIds": [
+        "pleaser-heights",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:clear-club-platform",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=clear-club-platform",
+    "record": {
+      "id": "clear-club-platform",
+      "name": "Clear club platform",
+      "group": "Styling examples",
+      "definition": "A platform style emphasizing transparent components and limited visible trim.",
+      "recognize": "Look for see-through straps, a clear heel, a clear platform or a combination.",
+      "caution": "The image confirms an appearance. Confirm each component’s actual material individually.",
+      "related": [
+        "pole-platform",
+        "transparent-footwear",
+        "ankle-strap"
+      ],
+      "diagramKey": "clear-club-platform",
+      "plateIds": [
+        33
+      ],
+      "breakdown": [
+        "Separate upper transparency from heel and platform transparency.",
+        "Compare side, top and underside views to document each material."
+      ],
+      "sourceIds": [
+        "pleaser-heights"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:glitter-platform",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=glitter-platform",
+    "record": {
+      "id": "glitter-platform",
+      "name": "Glitter platform",
+      "group": "Styling examples",
+      "definition": "A platform shoe using glitter or a glitter-look finish across the upper, heel or platform.",
+      "recognize": "The illustration depicts a field of fine sparkles rather than a clearly readable pattern of separate stones.",
+      "caution": "Reflective edits and lighting can exaggerate texture. Verify actual finish and attachment from details or maker specifications.",
+      "related": [
+        "pole-platform",
+        "platform",
+        "sandal"
+      ],
+      "diagramKey": "glitter-platform",
+      "plateIds": [
+        33
+      ],
+      "breakdown": [
+        "Compare glitter-coated bases, glitter textiles and reflective trims.",
+        "Use detail views to distinguish a coating from separate stones."
+      ],
+      "sourceIds": [
+        "pleaser-heights",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:patent-look-platform",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=patent-look-platform",
+    "record": {
+      "id": "patent-look-platform",
+      "name": "Patent-look platform",
+      "group": "Styling examples",
+      "definition": "A high-platform style with a glossy, patent-like surface.",
+      "recognize": "Check for strong specular highlights, such as on the red and black examples.",
+      "caution": "A shiny finish can be applied to several substrates. Confirm material before calling it patent leather.",
+      "related": [
+        "pole-platform",
+        "platform",
+        "ankle-strap"
+      ],
+      "diagramKey": "patent-look-platform",
+      "plateIds": [
+        33
+      ],
+      "breakdown": [
+        "Compare gloss on uppers and molded bases separately.",
+        "Track whether the ankle strap attaches to a heel cup or an open back."
+      ],
+      "sourceIds": [
+        "pleaser-heights",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:rhinestone-platform",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=rhinestone-platform",
+    "record": {
+      "id": "rhinestone-platform",
+      "name": "Rhinestone platform",
+      "group": "Styling examples",
+      "definition": "A platform shoe with rhinestone-like embellishment.",
+      "recognize": "Look for individually outlined reflective elements or organized rows of stones.",
+      "caution": "Verify any description of crystals, setting or adhesive from close detail. The effect overlaps the glitter styling entry.",
+      "related": [
+        "pole-platform",
+        "ankle-strap",
+        "platform"
+      ],
+      "diagramKey": "rhinestone-platform",
+      "plateIds": [
+        33
+      ],
+      "breakdown": [
+        "Compare separate reflective stones with glitter inclusions.",
+        "Document where decorative elements appear on straps, heel or platform."
+      ],
+      "sourceIds": [
+        "pleaser-heights",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:pastel-platform",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=pastel-platform",
+    "record": {
+      "id": "pastel-platform",
+      "name": "Pastel platform",
+      "group": "Styling examples",
+      "definition": "A light-colored platform styling example, sometimes paired with coordinating hosiery.",
+      "recognize": "The illustrated color treatment uses pink or lavender. The visible ruffles belong to socks or accessories.",
+      "caution": "Color and styling do not alter the physical category by themselves. Record the actual strap pattern and sole geometry separately.",
+      "related": [
+        "pole-platform",
+        "platform",
+        "open-toe"
+      ],
+      "diagramKey": "pastel-platform",
+      "plateIds": [
+        33
+      ],
+      "breakdown": [
+        "Compare color and surface gloss on the same upper.",
+        "Identify hosiery and accessories separately from the shoe."
+      ],
+      "sourceIds": [
+        "pleaser-heights",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:dark-hardware-platform-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=dark-hardware-platform-boot",
+    "record": {
+      "id": "dark-hardware-platform-boot",
+      "name": "Dark lace-up or hardware platform boot",
+      "group": "Styling examples",
+      "definition": "A black or dark platform boot styled with laces, buckles, studs or contrasting hardware.",
+      "recognize": "The two examples emphasize different details. One uses front lacing and the other uses dense external hardware.",
+      "caution": "Decoration and real fastenings may coexist. An image gives no specification for shaft stiffness or movement.",
+      "related": [
+        "pole-platform",
+        "lace-up",
+        "buckle-fastening",
+        "corset-laced-footwear"
+      ],
+      "diagramKey": "dark-hardware-platform-boot",
+      "plateIds": [
+        33
+      ],
+      "breakdown": [
+        "Compare lacing, contrasting eyelets, buckles and decorative studs.",
+        "Show the closure path in an undecorated front view."
+      ],
+      "sourceIds": [
+        "pleaser-heights"
+      ]
+    }
+  },
+  {
+    "collection": "pole-performance",
+    "termId": "shoe:sculptural-display-platform",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/pole-performance/#type=sculptural-display-platform",
+    "record": {
+      "id": "sculptural-display-platform",
+      "name": "Sculptural display platform",
+      "group": "Styling examples",
+      "definition": "A platform shoe styled with oversized sculptural shapes for a visual display.",
+      "recognize": "Look for projecting shapes around the rear heel and platform perimeter. The plate exaggerates these elements.",
+      "caution": "The examples are visual concepts pending attribution and physical verification. Record the load path and actual floor contacts separately.",
+      "related": [
+        "pole-platform",
+        "sculptural-heel",
+        "extreme-platform-pump"
+      ],
+      "diagramKey": "sculptural-heel",
+      "plateIds": [
+        33
+      ],
+      "breakdown": [
+        "Distinguish the load-bearing rear contact point from protruding trim.",
+        "Show a verified contact view before treating a concept as a wearable object."
+      ],
+      "sourceIds": [
+        "pleaser-heights"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:ancient-sandals",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=ancient-sandals",
+    "record": {
+      "id": "ancient-sandals",
+      "name": "Ancient Mediterranean sandals",
+      "group": "Ancient Mediterranean",
+      "definition": "A study group for dated sandals and depictions from distinct ancient Mediterranean contexts.",
+      "recognize": "Sculptural evidence can show strap paths and toe openings. Excavated shoes can reveal components hidden in a front view.",
+      "caution": "Greek and Roman material spans many regions and centuries. Treat the plate’s tall strapped examples as modern interpretations.",
+      "related": [
+        "sandal",
+        "caliga",
+        "gladiator-upper"
+      ],
+      "diagramKey": "ancient-sandals",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare a dated sculptural depiction with an archaeological footwear fragment.",
+        "Track location, date, strap routing and sole evidence before naming a style."
+      ],
+      "sourceIds": [
+        "met-cypriot-sandal",
+        "english-heritage-caliga"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:caliga",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=caliga",
+    "record": {
+      "id": "caliga",
+      "name": "Roman caliga",
+      "group": "Ancient Mediterranean",
+      "definition": "An openwork Roman military sandal-boot, documented with a substantial hobnailed sole.",
+      "recognize": "Look for open leatherwork, a lacing path and underside evidence of hobnails.",
+      "caution": "Date and provenance matter. A modern tall strappy sandal can reference the look without sharing its material, construction or context.",
+      "related": [
+        "caliga",
+        "sandal",
+        "gladiator-upper",
+        "outsole"
+      ],
+      "diagramKey": "caliga",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Document openwork and lace routing.",
+        "Show an excavated hobnailed sole alongside an attributed reconstruction."
+      ],
+      "sourceIds": [
+        "english-heritage-caliga",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:poulaine",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=poulaine",
+    "record": {
+      "id": "poulaine",
+      "name": "Poulaine",
+      "group": "Medieval and early modern Europe",
+      "definition": "A medieval shoe defined by an extended pointed toe.",
+      "recognize": "The long toe projects ahead of the foot in the surviving museum example. Its degree of extension varies.",
+      "caution": "The term describes the silhouette. Turnshoe describes a method. Neither an exaggerated upturned point nor a particular fastening is required.",
+      "related": [
+        "poulaine",
+        "turned-construction",
+        "pointed-toe"
+      ],
+      "diagramKey": "poulaine",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare length and shape of the point with dated examples.",
+        "Keep visible toe profile and confirmed construction in separate fields."
+      ],
+      "sourceIds": [
+        "london-poulaine",
+        "london-turnshoe"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:turned-construction",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=turned-construction",
+    "record": {
+      "id": "turned-construction",
+      "name": "Medieval turnshoe construction",
+      "group": "Medieval and early modern Europe",
+      "definition": "A method of sewing the upper and sole from the inside and turning the shoe right side out.",
+      "recognize": "A cross-section or surviving object record can establish the seam. Toe shape alone is insufficient.",
+      "caution": "Turnshoe construction applies to many toe outlines. A poulaine is identified by its elongated point.",
+      "related": [
+        "turned-construction",
+        "poulaine",
+        "outsole"
+      ],
+      "diagramKey": "turned-construction",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Use a section or object record to show the turned seam.",
+        "Compare similarly shaped shoes with different constructions."
+      ],
+      "sourceIds": [
+        "london-turnshoe",
+        "london-poulaine",
+        "shoe-parts"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:chopine",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=chopine",
+    "record": {
+      "id": "chopine",
+      "name": "Chopine",
+      "group": "Medieval and early modern Europe",
+      "definition": "A historic elevated platform shoe or clog especially associated with Renaissance Venice.",
+      "recognize": "Dated examples show a substantial raised base supporting the foot, sometimes covered with decorated textile.",
+      "caution": "The historical form varies by place and period. The source plate’s separate stiletto-like heels, laced uppers and pronounced platform shapes read as modern interpretations.",
+      "related": [
+        "chopine",
+        "wooden-sole",
+        "clog",
+        "platform"
+      ],
+      "diagramKey": "chopine",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare the grounded outline in a dated Venetian object with the plate’s sculptural fashion platforms.",
+        "Record material and height from the museum object record."
+      ],
+      "sourceIds": [
+        "met-chopine-object",
+        "sanita-wood",
+        "birkenstock-tokio",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:historical-buckle-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=historical-buckle-shoe",
+    "record": {
+      "id": "historical-buckle-shoe",
+      "name": "Historical latchet and buckle shoe",
+      "group": "Medieval and early modern Europe",
+      "definition": "A documented historical shoe with straps across the instep that can be secured with a buckle.",
+      "recognize": "Locate the latchets in the opening and show how they attach. Heel materials and shapes varied over the period.",
+      "caution": "A modern pump with a buckle gives limited dating evidence. Cite the actual object and the documented construction before assigning a date.",
+      "related": [
+        "historical-buckle-shoe",
+        "buckle-fastening",
+        "heel",
+        "classic-pump"
+      ],
+      "diagramKey": "historical-buckle-shoe",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare latchet, tie and buckle closures from dated object records.",
+        "Keep heel form, trim and closure as separate observations."
+      ],
+      "sourceIds": [
+        "met-latchet-shoe"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:victorian-button-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=victorian-button-boot",
+    "record": {
+      "id": "victorian-button-boot",
+      "name": "Victorian-era button boot",
+      "group": "Nineteenth-century boots",
+      "definition": "A nineteenth-century boot style that closes with buttons along an overlapping flap.",
+      "recognize": "The documented walking boot has buttons and a shaped closure edge. Decoration and textile choice varied by pair.",
+      "caution": "Use date, maker and object data when assigning a period. A front lace-up and an overlapping button closure are distinct details.",
+      "related": [
+        "victorian-button-boot",
+        "victorian-lace-up-boot",
+        "boot-shaft",
+        "ankle-boot"
+      ],
+      "diagramKey": "victorian-button-boot",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare a button flap with a lace facing at the same shaft height.",
+        "Record upper material and heel profile from dated objects."
+      ],
+      "sourceIds": [
+        "met-button-boots",
+        "met-laced-boots",
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:victorian-lace-up-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=victorian-lace-up-boot",
+    "record": {
+      "id": "victorian-lace-up-boot",
+      "name": "Nineteenth-century lace-up boot",
+      "group": "Nineteenth-century boots",
+      "definition": "A dated lace-up boot study covering front and side lacing, dress and walking examples, and textile or leather uppers.",
+      "recognize": "Identify where the lace opening is located and how the cloth or leather panel is attached.",
+      "caution": "The plate’s black and ivory images serve as period-inspired styling. Exact dates and historical build require an identified object.",
+      "related": [
+        "victorian-lace-up-boot",
+        "lace-up-ankle-boot",
+        "lace-up",
+        "victorian-button-boot"
+      ],
+      "diagramKey": "victorian-lace-up-boot",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare the museum’s side-laced cloth example with verified front-laced examples.",
+        "Date each reference object independently of the costume image."
+      ],
+      "sourceIds": [
+        "met-laced-boots",
+        "met-button-boots"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:traditional-slippers-mules",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=traditional-slippers-mules",
+    "record": {
+      "id": "traditional-slippers-mules",
+      "name": "Decorated slippers and mules",
+      "group": "Regional traditions",
+      "definition": "A comparison of documented slip-on footwear forms with decoration in different traditions.",
+      "recognize": "Check heel coverage, toe coverage and the technique used to decorate the upper.",
+      "caution": "An enclosed slipper and a backless mule have different heel coverage. A richly decorated surface alone gives no cultural or ceremonial attribution.",
+      "related": [
+        "mule",
+        "smoking-slipper",
+        "slip-on"
+      ],
+      "diagramKey": "traditional-slippers-mules",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare an attributed slipper with an attributed backless mule.",
+        "Record the actual cultural name, technique, period and use."
+      ],
+      "sourceIds": [
+        "met-carpet-slippers",
+        "met-bindalli-shoes"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:geta",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=geta",
+    "record": {
+      "id": "geta",
+      "name": "Geta",
+      "group": "Regional traditions",
+      "definition": "A Japanese footwear family characterized by a raised wooden base, commonly retained by a thong strap.",
+      "recognize": "Look at the wooden footboard, how it is raised and how the upper strap attaches. Profiles vary.",
+      "caution": "Raised wood appears independently in several traditions. Attribute specific examples using documented place, date and construction.",
+      "related": [
+        "geta",
+        "wooden-sole",
+        "thong-sandal",
+        "platform"
+      ],
+      "diagramKey": "geta",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare raised wooden forms with maker or museum attribution.",
+        "Compare straps, risers and top covers on documented variants."
+      ],
+      "sourceIds": [
+        "smithsonian-geta",
+        "sanita-wood",
+        "birkenstock-thong",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:raised-wooden-bath-shoe",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=raised-wooden-bath-shoe",
+    "record": {
+      "id": "raised-wooden-bath-shoe",
+      "name": "Raised wooden bath shoe",
+      "group": "Regional traditions",
+      "definition": "A raised wooden shoe documented in bathing traditions, illustrated here as a comparison topic.",
+      "recognize": "A raised wooden board or sole and an upper strap can appear in examples such as Ottoman hammam shoes.",
+      "caution": "The reference plate groups elevated wooden shapes from several settings. Use specific dated examples for regional identification.",
+      "related": [
+        "wooden-sole",
+        "geta",
+        "clog"
+      ],
+      "diagramKey": "raised-wooden-bath-shoe",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare lugs, risers and attachment points in attributed objects.",
+        "Record the actual object use and location alongside visible construction."
+      ],
+      "sourceIds": [
+        "met-hammam-shoe"
+      ]
+    }
+  },
+  {
+    "collection": "historical-footwear",
+    "termId": "shoe:jutti",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/historical-footwear/#type=jutti",
+    "record": {
+      "id": "jutti",
+      "name": "Regional embroidery and ceremonial attribution",
+      "group": "Regional traditions",
+      "definition": "A South Asian shoe family with regional traditions, including documented embroidered Punjabi examples.",
+      "recognize": "Compare the actual upper profile, sole and regional stitching with a cataloged object. The referenced Punjabi example uses elaborate chainstitch embroidery.",
+      "caution": "Neither embroidery nor an upturned toe alone identifies a jutti. Record the named tradition and provenance, and confirm ceremonial use where it is claimed.",
+      "related": [
+        "jutti",
+        "slip-on",
+        "pointed-toe"
+      ],
+      "diagramKey": "smoking-slipper",
+      "plateIds": [
+        35
+      ],
+      "breakdown": [
+        "Compare the documented Punjabi chainstitch example with attributed shoes from other regions.",
+        "Record ceremony, date, place and materials only when the object record supports them."
+      ],
+      "sourceIds": [
+        "bata-punjabi-jutti"
+      ]
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:ballet-heel",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=ballet-heel",
+    "record": {
+      "id": "ballet-heel",
+      "name": "Ballet-inspired fashion heel",
+      "group": "Exaggerated silhouettes",
+      "definition": "A fashion silhouette combining a strongly pointed-foot pose with a high rear heel and a pointe-inspired toe end.",
+      "recognize": "An elongated forefoot, possible ribbons and a separate tall rear heel distinguish the illustrated form.",
+      "caution": "The pose and satin finish evoke ballet. A ballet heel is a fashion design with a different construction and use from fitted pointe footwear.",
+      "related": [
+        "ballet-heel",
+        "pointe-shoe",
+        "stiletto-heel",
+        "satin-upper"
+      ],
+      "diagramKey": "ballet-heel",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Compare a documented pointe shoe’s box and sole with the fashion shape.",
+        "Use ordinary side views to show toe contact and rear heel position."
+      ],
+      "sourceIds": [
+        "bloch-pointe",
+        "satra-heels",
+        "cottonworks-satin"
+      ]
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:hoof-heel",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=hoof-heel",
+    "record": {
+      "id": "hoof-heel",
+      "name": "Hoof-inspired footwear",
+      "group": "Sculptural forms",
+      "definition": "A visual motif using hoof-like heel or forefoot geometry.",
+      "recognize": "Inspect which element suggests the hoof. The two plates place the cue in different parts of the base.",
+      "caution": "Describe the visible forefoot and rear supports independently. An equestrian-inspired motif does not identify the actual heel structure.",
+      "related": [
+        "hoof-heel",
+        "sculptural-heel",
+        "platform",
+        "heel-less-platform"
+      ],
+      "diagramKey": "hoof-heel",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Compare a hoof-like forefoot block with a hoof-like rear heel.",
+        "Keep any split or cloven motif separate from ground-contact geometry."
+      ],
+      "sourceIds": [
+        "satra-heels",
+        "met-lady-bloom"
+      ]
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:padlock-trim",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=padlock-trim",
+    "record": {
+      "id": "padlock-trim",
+      "name": "Padlock and cuff styling",
+      "group": "Hardware and lacing",
+      "definition": "A fashion treatment using padlock, chain, cuff or similar hardware on the upper.",
+      "recognize": "Look for visible trim at the ankle or shaft, and use detail views to determine how the shoe opens.",
+      "caution": "Record decorative hardware separately from usable closures. The image alone does not verify operation or load-bearing function.",
+      "related": [
+        "padlock-trim",
+        "buckle-fastening",
+        "ankle-strap",
+        "corset-laced-footwear"
+      ],
+      "diagramKey": "padlock-trim",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Diagram hardware location and actual closure separately.",
+        "Use small view details to distinguish visible clasps and decorative padlocks."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:extreme-platform-pump",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=extreme-platform-pump",
+    "record": {
+      "id": "extreme-platform-pump",
+      "name": "Extreme platform pump",
+      "group": "Exaggerated silhouettes",
+      "definition": "A pump with a conspicuously deep forefoot platform and usually a very high separate rear heel.",
+      "recognize": "The side profile shows a pronounced stack under the ball and a pump topline above it.",
+      "caution": "Extreme describes visual proportion and has no universal cutoff. Measure front and rear heights separately. The generated examples give no verified dimensions.",
+      "related": [
+        "extreme-platform-pump",
+        "classic-pump",
+        "platform",
+        "heel-to-forefoot-rise"
+      ],
+      "diagramKey": "extreme-platform-pump",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Compare pump upper proportions on more than one front-platform height.",
+        "Record rear and forefoot heights from the same ground line."
+      ],
+      "sourceIds": [
+        "satra-heels",
+        "pleaser-heights"
+      ]
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:sculptural-heel",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=sculptural-heel",
+    "record": {
+      "id": "sculptural-heel",
+      "name": "Sculptural / architectural heel",
+      "group": "Sculptural forms",
+      "definition": "A heel whose conspicuous modeled geometry helps define the design.",
+      "recognize": "The supplied plates show looped and open geometric forms. Examine which surfaces carry through to the floor.",
+      "caution": "A decorative shape and a load-bearing part can overlap. A photo-style example gives limited evidence of engineering or overall wearable strength.",
+      "related": [
+        "sculptural-heel",
+        "heel",
+        "flare-heel",
+        "hoof-heel"
+      ],
+      "diagramKey": "sculptural-heel",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Mark actual ground contact separately from the open or ornamental regions.",
+        "Compare independent rear heels and integrated shaped platforms."
+      ],
+      "sourceIds": []
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:heel-less-platform",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=heel-less-platform",
+    "record": {
+      "id": "heel-less-platform",
+      "name": "Heelless raised shoe",
+      "group": "Sculptural forms",
+      "definition": "A raised shoe profile in which the elevated rear has no separate heel making ground contact.",
+      "recognize": "Look for a clear side view showing an elevated rear, a forward ground-contact region and the space below the rear.",
+      "caution": "A level flat and a continuous ground-contacting wedge use other geometries. The plate’s two images do not clearly establish a matching elevated heelless structure.",
+      "related": [
+        "heel-less-platform",
+        "platform",
+        "sculptural-heel",
+        "flat-heel"
+      ],
+      "diagramKey": "heel-less-platform",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Compare a documented elevated heelless form, a continuous wedge and a low flat.",
+        "Use one true side view with the actual contact points and clearance marked."
+      ],
+      "sourceIds": [
+        "met-lady-bloom",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:hardware-heavy-platform-boot",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=hardware-heavy-platform-boot",
+    "record": {
+      "id": "hardware-heavy-platform-boot",
+      "name": "Hardware-heavy platform boot",
+      "group": "Hardware and lacing",
+      "definition": "A boot with deliberate visual bulk from hardware, panels or deep sole components.",
+      "recognize": "Look at the shaft, hardware and sole independently. One supplied plate shows a lug platform and the other shows a high narrow heel.",
+      "caution": "Apparent bulk and a rugged look give no evidence of protective certification. Verify actual structure from a product or object record.",
+      "related": [
+        "platform",
+        "combat-boot",
+        "padlock-trim",
+        "corset-laced-footwear"
+      ],
+      "diagramKey": "pole-platform-tall-boot",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Compare a lugged boot against a tall stiletto platform boot.",
+        "Label which buckles and laces function and which are trim."
+      ],
+      "sourceIds": [
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:transparent-footwear",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=transparent-footwear",
+    "record": {
+      "id": "transparent-footwear",
+      "name": "Transparent heel and platform",
+      "group": "Materials and themes",
+      "definition": "Transparent or translucent elements in a shoe’s upper, heel or sole assembly.",
+      "recognize": "Identify each see-through component separately. A clear upper and a clear molded base can use different materials.",
+      "caution": "Transparency gives visual evidence. Use verified specifications to identify the polymer, and use Lucite only when the specific material is documented.",
+      "related": [
+        "transparent-footwear",
+        "upper",
+        "platform",
+        "jelly-material"
+      ],
+      "diagramKey": "clear-club-platform",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Compare a clear molded platform with a flexible clear upper.",
+        "Verify the polymer or branded material through a source record."
+      ],
+      "sourceIds": [
+        "shoe-parts",
+        "satra-heels"
+      ]
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:corset-laced-footwear",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=corset-laced-footwear",
+    "record": {
+      "id": "corset-laced-footwear",
+      "name": "Corset-laced footwear",
+      "group": "Hardware and lacing",
+      "definition": "Footwear using an extended crisscross lace layout that visually echoes corsetry.",
+      "recognize": "Long rows of eyelets or loops and ribbon or cord may frame a wide front or side opening.",
+      "caution": "Lacing can be functional or decorative. A busk is a distinct rigid corset element, and cutouts or laces alone do not establish one.",
+      "related": [
+        "corset-laced-footwear",
+        "lace-up",
+        "boot-shaft",
+        "cutout-upper"
+      ],
+      "diagramKey": "pole-platform-cutout-boot",
+      "plateIds": [
+        36,
+        37
+      ],
+      "breakdown": [
+        "Compare ordinary front lacing with long ribbon cross-lacing.",
+        "Look for separate entry and record any structural parts raised in the caption."
+      ],
+      "sourceIds": [
+        "ariat-tall-fit"
+      ]
+    }
+  },
+  {
+    "collection": "editorial-footwear",
+    "termId": "shoe:fantasy-sculptural-heel",
+    "sourceUrl": "https://vespre-shoe-reference.dkqmsj7wng.chatgpt.site/editorial-footwear/#type=fantasy-sculptural-heel",
+    "record": {
+      "id": "fantasy-sculptural-heel",
+      "name": "Fantasy-themed sculptural shoe",
+      "group": "Materials and themes",
+      "definition": "A shoe using figurative or fantastical forms, such as the source plate’s unicorn motif.",
+      "recognize": "Locate applied thematic forms relative to the underlying upper, platform and heel.",
+      "caution": "The illustration shows a creative concept. Materials, attachment, clearance and wearability require an identified object or prototype.",
+      "related": [
+        "sculptural-heel",
+        "platform",
+        "extreme-platform-pump"
+      ],
+      "diagramKey": "sculptural-heel",
+      "plateIds": [
+        37
+      ],
+      "breakdown": [
+        "Distinguish the sculptural upper or trim from the rear and forward ground contacts.",
+        "Record provenance before labeling a concept as an existing product."
+      ],
+      "sourceIds": [
+        "satra-heels"
+      ]
+    }
+  }
+]

@@ -1,0 +1,124 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { useQueryClient } from '@tanstack/react-query';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { footwearTerms, footwearTermById, readGlossaryTags, searchFootwearTerms, type GlossaryTag } from '@/lib/footwear-glossary';
+import { saveReferenceGlossaryTags } from '@/lib/footwear-glossary.functions';
+import type { Json } from '@/integrations/supabase/types';
+import studies from '@/data/footwear/studies.json';
+import sources from '@/data/footwear/sources.json';
+import plates from '@/data/footwear/plates.json';
+import manifest from '@/data/footwear/manifest.json';
+
+const categories = [...new Set(footwearTerms.map(term => term.category))].sort();
+const sourceById = new Map(sources.map(source => [source.id, source]));
+const plateById = new Map(plates.map(plate => [plate.id, plate]));
+const studiesByTerm = new Map<string, typeof studies>();
+for (const study of studies) {
+  studiesByTerm.set(study.termId, [...(studiesByTerm.get(study.termId) ?? []), study]);
+}
+
+export function FootwearGlossary() {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
+  const [limit, setLimit] = useState(40);
+  const matches = useMemo(() => searchFootwearTerms(query, category), [query, category]);
+  return <section>
+    <div className="page-heading"><div><div className="eyebrow">REFERENCE LIBRARY</div>
+      <h1>Footwear glossary</h1><p>Browse the vocabulary used to classify footwear in The Eye.</p></div></div>
+    <p><a className="harvester-link" href={manifest.origin} target="_blank" rel="noopener noreferrer">VESPRÉ Shoe Reference</a>
+      {' · '}{manifest.glossaryEntries} glossary entries · {manifest.studies} studies · {manifest.plates} plates</p>
+    <div className="archive-form">
+      <label>Search terms<input value={query} onChange={e => { setQuery(e.target.value); setLimit(40); }} placeholder="Try stiletto, slingback or toe" /></label>
+      <label>Category<select value={category} onChange={e => { setCategory(e.target.value); setLimit(40); }}>
+        <option value="">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}
+      </select></label>
+    </div>
+    <p aria-live="polite">{matches.length} matching terms</p>
+    <div className="harvester-panel">{matches.slice(0, limit).map(term => <details key={term.id} style={{ padding: '0.75rem 0' }}>
+      <summary><strong>{term.name}</strong> · {term.category}</summary>
+      <p>{term.definition}</p>
+      {term.recognize && <p><strong>Recognize</strong> {term.recognize}</p>}
+      {term.caution && <p><strong>Distinction</strong> {term.caution}</p>}
+      {!!term.aliases.length && <p><strong>Also called</strong> {term.aliases.join(', ')}</p>}
+      {!!term.related.length && <p><strong>Related</strong> {term.related.map(id => footwearTermById.get(id)?.name).filter(Boolean).join(' · ')}</p>}
+      {!!term.plateIds.length && <p><strong>Plates</strong> {term.plateIds.map(id => plateById.get(id)?.title).filter(Boolean).join(' · ')}</p>}
+      {(studiesByTerm.get(term.id) ?? []).map(study => <details key={study.collection + ':' + study.record.id}>
+        <summary>Study · {study.collection} · {study.record.name}</summary>
+        <p>{study.record.definition}</p><p>{study.record.recognize}</p><p>{study.record.caution}</p>
+        <ul>{(study.record.breakdown ?? []).map(topic => <li key={topic}>{topic}</li>)}</ul>
+        <a className="harvester-link" href={study.sourceUrl} target="_blank" rel="noopener noreferrer">Open original study</a>
+      </details>)}
+      {term.sourceIds.map(id => { const source = sourceById.get(id); return source ? <p key={id}>
+        <a className="harvester-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.publisher} · {source.title}</a>
+      </p> : null; })}
+      <a className="harvester-link" href={term.sourceUrl} target="_blank" rel="noopener noreferrer">Open original reference</a>
+    </details>)}</div>
+    {limit < matches.length && <button className="secondary-button" onClick={() => setLimit(n => n + 40)}>Show more</button>}
+  </section>;
+}
+
+export function ReferenceGlossaryTags({ referenceId, metadata, disabled }: {
+  referenceId: string; metadata: Json; disabled: boolean;
+}) {
+  const [saved, setSaved] = useState(() => readGlossaryTags(metadata));
+  const [tags, setTags] = useState<GlossaryTag[]>([]);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const save = useServerFn(saveReferenceGlossaryTags);
+  const client = useQueryClient();
+  useEffect(() => { setSaved(readGlossaryTags(metadata)); }, [metadata]);
+  const matches = useMemo(() => query.trim() ? searchFootwearTerms(query).slice(0, 30) : [], [query]);
+  function start() {
+    setTags(saved.map(tag => ({ ...tag }))); setQuery(''); setError(''); setOpen(true);
+  }
+  function toggle(id: string) {
+    setTags(previous => previous.some(t => t.termId === id) ? previous.filter(t => t.termId !== id)
+      : previous.length < 40 ? [...previous, { termId: id, status: 'observed', evidence: '' }] : previous);
+  }
+  function change(id: string, patch: Partial<GlossaryTag>) {
+    setTags(previous => previous.map(tag => tag.termId === id ? { ...tag, ...patch } : tag));
+  }
+  async function submit() {
+    setSaving(true); setError('');
+    try {
+      await save({ data: { referenceId, tags, expectedTags: saved } });
+      setSaved(tags); setOpen(false);
+      await Promise.all(['harvester', 'collection-references', 'imported-collection'].map(key =>
+        client.invalidateQueries({ queryKey: [key] })));
+    } catch (e) { setError(e instanceof Error ? e.message : 'Tags could not be saved.'); }
+    finally { setSaving(false); }
+  }
+  return <div>
+    {!!saved.length && <p><strong>Footwear tags</strong> {saved.map(tag => footwearTermById.get(tag.termId)?.name).filter(Boolean).join(' · ')}</p>}
+    <button type="button" className="secondary-button" disabled={disabled} onClick={start}>Edit footwear tags</button>
+    <Dialog open={open} onOpenChange={value => { if (!saving) setOpen(value); }}>
+      <DialogContent className="archive-dialog" style={{ maxHeight: '85vh', overflowY: 'auto' }}>
+        <DialogTitle>Tag reference</DialogTitle>
+        <DialogDescription>Choose terms for the visible footwear in this reference. Record evidence or uncertainty for each tag.</DialogDescription>
+        <div className="archive-form">
+          <label>Find a footwear term<input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search names, aliases or definitions" /></label>
+          {query.trim() && <div style={{ maxHeight: 180, overflowY: 'auto' }}>
+            {!matches.length && <p>No matching terms.</p>}
+            {matches.map(term => <label key={term.id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <input type="checkbox" checked={tags.some(t => t.termId === term.id)} onChange={() => toggle(term.id)} />
+              {term.name} · {term.category}
+            </label>)}
+          </div>}
+          {tags.map(tag => <div key={tag.termId}>
+            <strong>{footwearTermById.get(tag.termId)?.name}</strong>{' '}
+            <button type="button" className="secondary-button" onClick={() => toggle(tag.termId)}>Remove</button>
+            <label>Evidence status<select value={tag.status} onChange={e => change(tag.termId, { status: e.target.value as GlossaryTag['status'] })}>
+              <option value="observed">Observed</option><option value="documented">Documented</option><option value="inferred">Inferred</option>
+            </select></label>
+            <label>Evidence note<input maxLength={500} value={tag.evidence} onChange={e => change(tag.termId, { evidence: e.target.value })} /></label>
+          </div>)}
+          {error && <p role="alert">{error}</p>}
+          <button type="button" className="primary-button" disabled={saving} onClick={() => void submit()}>{saving ? 'Saving…' : 'Save tags'}</button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </div>;
+}
