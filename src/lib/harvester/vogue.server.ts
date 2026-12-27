@@ -1,20 +1,18 @@
 /**
  * SRC-001 — Vogue Runway collection HTML retrieval.
  *
- * Transports one approved page's HTML to the existing browser parser.
+ * Transports a Vogue collection page's HTML to the existing browser parser.
  * It does not parse, extract, download images, or persist anything.
- *
- * The approved URL list is server-owned and starts EMPTY: automated
- * acquisition scope is not yet confirmed. Until it is, this module
- * performs no network access at all.
  */
+
+import { MAX_HTML_BYTES } from './html-limits';
 
 export type VogueHtmlResult =
   | { ok: true; pageUrl: string; html: string }
   | { ok: false; code: string; message: string; retryAfter?: string };
 
 const MAX_INPUT_CHARS = 4096;
-const MAX_BODY_BYTES = 2_000_000;
+const MAX_BODY_BYTES = MAX_HTML_BYTES;
 const TIMEOUT_MS = 15_000;
 const APPROVED_HOST = 'www.vogue.com';
 

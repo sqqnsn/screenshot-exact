@@ -1,22 +1,8 @@
-/**
- * SRC-002 — authorized image download.
- *
- * Downloads one explicitly authorized image into bounded bytes for the existing
- * private storage flow (retainImage). It does not upload, persist, deduplicate,
- * retry, crawl or follow redirects.
- *
- * `policy` MUST come from trusted server-side configuration together with rights
- * verified for this specific image — never from browser input.
- */
+// Download one image from a server-allowlisted host into bounded bytes.
+// Retention is controlled by the caller's save-images setting.
+export type ImageDownloadPolicy = { readonly allowedHosts: readonly string[] };
 
-export type ImageRights = 'authorized' | 'restricted' | 'unconfirmed';
-
-export type ImageDownloadPolicy = {
-  readonly rights: ImageRights;
-  readonly allowedHosts: readonly string[];
-};
-
-export type AuthorizedImageResult =
+export type ImageDownloadResult =
   | { ok: true; bytes: Uint8Array; mime: string; hash: string; size: number }
   | { ok: false; code: string; message: string; retryAfter?: string };
 
@@ -25,7 +11,7 @@ const MAX_IMAGE_BYTES = 20 * 1024 * 1024; // 20 MiB
 const TIMEOUT_MS = 15_000;
 const SIGNATURE_HEAD = 12;
 
-const USER_AGENT = 'TheEyeHarvester/1.0 (permission-respecting fashion research)';
+const USER_AGENT = 'TheEyeHarvester/1.0 (fashion research)';
 
 type AcceptedMime = 'image/jpeg' | 'image/png' | 'image/webp';
 
@@ -70,7 +56,7 @@ function isAcceptedMime(value: string): value is AcceptedMime {
   return value === 'image/jpeg' || value === 'image/png' || value === 'image/webp';
 }
 
-function failure(code: string, message: string, retryAfter?: string): AuthorizedImageResult {
+function failure(code: string, message: string, retryAfter?: string): ImageDownloadResult {
   return retryAfter === undefined
     ? { ok: false, code, message }
     : { ok: false, code, message, retryAfter };
@@ -105,20 +91,13 @@ function toHex(buffer: ArrayBuffer): string {
   return hex;
 }
 
-export async function downloadAuthorizedImage(
+export async function downloadImage(
   url: string,
   policy: ImageDownloadPolicy,
   fetchImpl: typeof fetch = fetch,
-): Promise<AuthorizedImageResult> {
-  // --- 1. Policy gate, before anything else ------------------------------
-  if (policy === null || policy === undefined || policy.rights !== 'authorized') {
-    return failure(
-      'RIGHTS_NOT_AUTHORIZED',
-      'Rights for this image are not verified as authorized; nothing was requested.',
-    );
-  }
-
-  const allowedHosts = Array.isArray(policy.allowedHosts) ? policy.allowedHosts : [];
+): Promise<ImageDownloadResult> {
+  // The host list is supplied by server code.
+  const allowedHosts = Array.isArray(policy?.allowedHosts) ? policy.allowedHosts : [];
   if (allowedHosts.length === 0) {
     return failure(
       'NO_ALLOWED_HOSTS',

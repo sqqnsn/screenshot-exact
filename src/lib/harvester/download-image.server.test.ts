@@ -1,13 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  downloadAuthorizedImage,
+  downloadImage,
   type ImageDownloadPolicy,
 } from './download-image.server';
 
 // Synthetic host only. No Vogue media host is asserted or assumed here.
 const IMAGE_URL = 'https://images.example-approved.test/collection/look-01.png';
 const POLICY: ImageDownloadPolicy = {
-  rights: 'authorized',
   allowedHosts: ['images.example-approved.test'],
 };
 
@@ -56,18 +55,18 @@ function mockFetch(respond: () => Response) {
   return { impl, calls };
 }
 
-describe('downloadAuthorizedImage', () => {
+describe('downloadImage', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('returns bytes, mime, lowercase sha-256 hash and size for an authorized PNG', async () => {
+  it('returns bytes, mime, lowercase sha-256 hash and size for a PNG', async () => {
     const png = samplePng();
     const { impl, calls } = mockFetch(
       () => new Response(png, { status: 200, headers: { 'content-type': 'image/png' } }),
     );
 
-    const result = await downloadAuthorizedImage(IMAGE_URL, POLICY, impl);
+    const result = await downloadImage(IMAGE_URL, POLICY, impl);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -87,9 +86,7 @@ describe('downloadAuthorizedImage', () => {
   });
 
   const rejections: Array<[string, ImageDownloadPolicy, string]> = [
-    [IMAGE_URL, { rights: 'unconfirmed', allowedHosts: POLICY.allowedHosts }, 'RIGHTS_NOT_AUTHORIZED'],
-    [IMAGE_URL, { rights: 'restricted', allowedHosts: POLICY.allowedHosts }, 'RIGHTS_NOT_AUTHORIZED'],
-    [IMAGE_URL, { rights: 'authorized', allowedHosts: [] }, 'NO_ALLOWED_HOSTS'],
+    [IMAGE_URL, { allowedHosts: [] }, 'NO_ALLOWED_HOSTS'],
     ['https://cdn.vogue.com/photos/one.jpg', POLICY, 'HOST_NOT_ALLOWED'],
     ['https://images.example-approved.test.evil.test/look-01.png', POLICY, 'HOST_NOT_ALLOWED'],
     ['http://images.example-approved.test/look-01.png', POLICY, 'URL_NOT_HTTPS'],
@@ -104,7 +101,7 @@ describe('downloadAuthorizedImage', () => {
       () => new Response(samplePng(), { status: 200, headers: { 'content-type': 'image/png' } }),
     );
 
-    const result = await downloadAuthorizedImage(url, policy, impl);
+    const result = await downloadImage(url, policy, impl);
 
     expect(result).toMatchObject({ ok: false, code });
     expect(calls).toHaveLength(0);
@@ -119,7 +116,7 @@ describe('downloadAuthorizedImage', () => {
         }),
     );
 
-    const result = await downloadAuthorizedImage(IMAGE_URL, POLICY, impl);
+    const result = await downloadImage(IMAGE_URL, POLICY, impl);
 
     expect(result).toMatchObject({ ok: false, code: 'REDIRECT_NOT_FOLLOWED' });
     expect(calls).toHaveLength(1);
@@ -130,7 +127,7 @@ describe('downloadAuthorizedImage', () => {
     const unauthorised = mockFetch(
       () => new Response('nope', { status: 401, headers: { 'content-type': 'text/plain' } }),
     );
-    expect(await downloadAuthorizedImage(IMAGE_URL, POLICY, unauthorised.impl)).toMatchObject({
+    expect(await downloadImage(IMAGE_URL, POLICY, unauthorised.impl)).toMatchObject({
       ok: false,
       code: 'ACCESS_UNAUTHORIZED',
     });
@@ -138,7 +135,7 @@ describe('downloadAuthorizedImage', () => {
     const forbidden = mockFetch(
       () => new Response('nope', { status: 403, headers: { 'content-type': 'text/plain' } }),
     );
-    expect(await downloadAuthorizedImage(IMAGE_URL, POLICY, forbidden.impl)).toMatchObject({
+    expect(await downloadImage(IMAGE_URL, POLICY, forbidden.impl)).toMatchObject({
       ok: false,
       code: 'ACCESS_FORBIDDEN',
     });
@@ -150,7 +147,7 @@ describe('downloadAuthorizedImage', () => {
           headers: { 'content-type': 'text/plain', 'retry-after': '90' },
         }),
     );
-    expect(await downloadAuthorizedImage(IMAGE_URL, POLICY, limited.impl)).toMatchObject({
+    expect(await downloadImage(IMAGE_URL, POLICY, limited.impl)).toMatchObject({
       ok: false,
       code: 'RATE_LIMITED',
       retryAfter: '90',
@@ -161,7 +158,7 @@ describe('downloadAuthorizedImage', () => {
     const jpegAsPng = mockFetch(
       () => new Response(sampleJpeg(), { status: 200, headers: { 'content-type': 'image/png' } }),
     );
-    expect(await downloadAuthorizedImage(IMAGE_URL, POLICY, jpegAsPng.impl)).toMatchObject({
+    expect(await downloadImage(IMAGE_URL, POLICY, jpegAsPng.impl)).toMatchObject({
       ok: false,
       code: 'SIGNATURE_MISMATCH',
     });
@@ -170,7 +167,7 @@ describe('downloadAuthorizedImage', () => {
     const webp = mockFetch(
       () => new Response(fakeWebp, { status: 200, headers: { 'content-type': 'image/webp' } }),
     );
-    expect(await downloadAuthorizedImage(IMAGE_URL, POLICY, webp.impl)).toMatchObject({
+    expect(await downloadImage(IMAGE_URL, POLICY, webp.impl)).toMatchObject({
       ok: false,
       code: 'SIGNATURE_MISMATCH',
     });
@@ -184,7 +181,7 @@ describe('downloadAuthorizedImage', () => {
           headers: { 'content-type': 'image/gif' },
         }),
     );
-    expect(await downloadAuthorizedImage(IMAGE_URL, POLICY, gif.impl)).toMatchObject({
+    expect(await downloadImage(IMAGE_URL, POLICY, gif.impl)).toMatchObject({
       ok: false,
       code: 'UNSUPPORTED_MEDIA_TYPE',
     });
@@ -192,7 +189,7 @@ describe('downloadAuthorizedImage', () => {
     const empty = mockFetch(
       () => new Response(new Uint8Array(0), { status: 200, headers: { 'content-type': 'image/png' } }),
     );
-    expect(await downloadAuthorizedImage(IMAGE_URL, POLICY, empty.impl)).toMatchObject({
+    expect(await downloadImage(IMAGE_URL, POLICY, empty.impl)).toMatchObject({
       ok: false,
       code: 'EMPTY_RESPONSE',
     });
@@ -218,7 +215,7 @@ describe('downloadAuthorizedImage', () => {
       () => new Response(stream, { status: 200, headers: { 'content-type': 'image/png' } }),
     );
 
-    const result = await downloadAuthorizedImage(IMAGE_URL, POLICY, impl);
+    const result = await downloadImage(IMAGE_URL, POLICY, impl);
 
     // 20 chunks fill the limit exactly; the 21st pushes past it.
     expect(result).toMatchObject({ ok: false, code: 'IMAGE_TOO_LARGE' });
@@ -239,7 +236,7 @@ describe('downloadAuthorizedImage', () => {
       });
     };
 
-    const pending = downloadAuthorizedImage(IMAGE_URL, POLICY, hanging);
+    const pending = downloadImage(IMAGE_URL, POLICY, hanging);
     await vi.advanceTimersByTimeAsync(15_000);
 
     expect(await pending).toMatchObject({ ok: false, code: 'TIMEOUT' });
@@ -260,7 +257,7 @@ describe('downloadAuthorizedImage', () => {
       return new Response(stream, { status: 200, headers: { 'content-type': 'image/png' } });
     };
 
-    const pending = downloadAuthorizedImage(IMAGE_URL, POLICY, impl);
+    const pending = downloadImage(IMAGE_URL, POLICY, impl);
     await vi.advanceTimersByTimeAsync(15_000);
 
     expect(await pending).toMatchObject({ ok: false, code: 'TIMEOUT' });

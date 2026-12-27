@@ -31,7 +31,7 @@ describe('saved HTML extractor', () => {
     expect(on.images[0]!.caption).toBe('Look seven caption');
     expect(on.excerpts).toEqual(['Source excerpt']);
   });
-  it('keeps a saved HTML package link-only and stores candidate metadata outside the DB row', async () => {
+  it('keeps unconfirmed metadata and supports optional image storage', async () => {
     const { images, ...page } = extractPage(html, url);
     const img = images[0]!;
     const source = sourceInput.parse({ name:'Example', adapter:'package', query:'Example', schedule:'manual', interval_seconds:2,
@@ -44,6 +44,6 @@ describe('saved HTML extractor', () => {
     expect(candidate!.rights).toBe('unconfirmed');
     expect(candidate!.raw_metadata['extraction']).toMatchObject({ width: 2000 });
     expect(candidate).not.toHaveProperty('extraction');
-    expect(sourceInput.safeParse({ ...source, retain_images:true }).success).toBe(false);
+    expect(sourceInput.safeParse({ ...source, retain_images:true }).success).toBe(true);
   });
 });

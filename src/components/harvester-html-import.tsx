@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { importVoguePage } from '@/lib/vogue-import.functions';
+import { MAX_HTML_BYTES } from '@/lib/harvester/html-limits';
 import { extractPage, type ExtractedPage } from '@/lib/harvester/extract-page';
 import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
 
@@ -16,6 +17,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [pageUrl, setPageUrl] = useState('');
   const [html, setHtml] = useState('');
   const [retainText, setRetainText] = useState(false);
+  const [retainImages, setRetainImages] = useState(false);
   const [result, setResult] = useState<ExtractedPage | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
@@ -67,33 +69,35 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       })));
       const source = sourceInput.parse({
         name: label, adapter: 'package', query: label, schedule: 'manual', interval_seconds: 2,
-        retain_images: false, require_attribution: true, enabled: true,
+        retain_images: retainImages, require_attribution: true, enabled: true,
         rules: { max_items: records.length, manual_html: page, package_records: records },
       });
       await onSave(source);
-      setHtml(''); setPageUrl(''); setRetainText(false); reset();
+      setHtml(''); setPageUrl(''); setRetainText(false); setRetainImages(false); reset();
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save the extracted source.'); }
     finally { setBusy(false); }
   }
 
   return <div className="archive-form harvester-panel">
     <h2>Import collection page</h2>
-    <p>Retrieve a Vogue collection URL or provide saved HTML. Extraction creates link-only references without downloading images.</p>
+    <p>Retrieve a Vogue collection URL or provide saved HTML. Choose whether to save image files in private storage.</p>
     <label>Collection page URL<input type="url" value={pageUrl} maxLength={4096} disabled={busy}
       placeholder="https://example.com/collection" onChange={e => { setPageUrl(e.target.value); reset(); }} /></label>
     <button type="button" className="secondary-button"
       disabled={disabled || busy || !pageUrl.trim()} onClick={() => void retrieveVogue()}>
       {busy ? 'Working…' : 'Retrieve Vogue page'}
     </button>
-    <label>Saved HTML<textarea rows={5} maxLength={2_000_000} value={html} disabled={busy}
+    <label>Saved HTML<textarea rows={5} maxLength={MAX_HTML_BYTES} value={html} disabled={busy}
       placeholder="Paste the HTML, or choose a saved file below." onChange={e => { setHtml(e.target.value); reset(); }} /></label>
     <label>HTML file<input type="file" accept=".html,.htm,text/html" disabled={busy} onChange={async e => {
       const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
-      reset(); if (file.size > 2_000_000) { setError('HTML exceeds the 2 MB pilot limit.'); return; }
+      reset(); if (file.size > MAX_HTML_BYTES) { setError('HTML exceeds the 40 MB limit.'); return; }
       try { setHtml(await file.text()); } catch { setError('Could not read the file.'); }
     }} /></label>
     <label className="harvester-check"><input type="checkbox" checked={retainText} disabled={busy}
       onChange={e => { setRetainText(e.target.checked); reset(); }} />Retain permitted captions and short source excerpts</label>
+    <label className="harvester-check"><input type="checkbox" checked={retainImages} disabled={busy}
+      onChange={e => setRetainImages(e.target.checked)} />Save image files to private storage (Vogue and Wikimedia image hosts)</label>
     <button type="button" className="secondary-button" disabled={disabled || busy || !pageUrl.trim() || !html.trim()} onClick={() => showExtraction(html, pageUrl.trim())}>Extract references</button>
     {error && <p className="harvester-error" role="alert">{error}</p>}
     {result && <div className="harvester-list">

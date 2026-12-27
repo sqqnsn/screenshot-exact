@@ -1,3 +1,5 @@
+import { MAX_HTML_BYTES } from './html-limits';
+
 // Offline extraction of user-supplied HTML. Never attach parsed nodes to the live DOM.
 type Role = 'runway' | 'detail' | 'backstage' | 'editorial' | 'unknown';
 type Variant = { url: string; width: number | null; density: number | null };
@@ -73,7 +75,7 @@ function contextualRole(img: Element, look: number | null): Role {
 export function extractPage(html: string, pageUrl: string, allowTextRetention = false): ExtractedPage {
   const base = safeUrl(pageUrl);
   if (!base || !base.startsWith('https://')) throw new Error('Enter a public HTTPS source URL without access tokens.');
-  if (html.length > 2_000_000) throw new Error('HTML exceeds the 2 MB pilot limit.');
+  if (html.length > MAX_HTML_BYTES || new TextEncoder().encode(html).byteLength > MAX_HTML_BYTES) throw new Error('HTML exceeds the 40 MB limit.');
   if (!html.trim()) throw new Error('Paste the saved page HTML first.');
   // Template contents are inert, including image, frame and script nodes.
   const template = document.createElement('template');

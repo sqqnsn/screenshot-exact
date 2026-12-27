@@ -145,7 +145,7 @@ describe('fetchVogueHtml', () => {
     });
   });
 
-  it('cancels a stream that exceeds the 2,000,000 byte limit', async () => {
+  it('cancels a stream that exceeds the 40,000,000 byte limit', async () => {
     const chunk = new Uint8Array(500_000).fill(0x61);
     let pulled = 0;
     let cancelled = false;
@@ -168,8 +168,8 @@ describe('fetchVogueHtml', () => {
 
     expect(result).toMatchObject({ ok: false, code: 'RESPONSE_TOO_LARGE' });
     expect(cancelled).toBe(true);
-    expect(pulled).toBeGreaterThanOrEqual(5);
-    expect(pulled).toBeLessThanOrEqual(6);
+    expect(pulled).toBeGreaterThanOrEqual(81);
+    expect(pulled).toBeLessThanOrEqual(82);
   });
 
   it('times out after 15 seconds while waiting for headers', async () => {
