@@ -1,0 +1,11 @@
+services:
+  browser:
+    build:
+      context: .
+    restart: unless-stopped
+    env_file:
+      - ${VOGUE_ENV_FILE:?Run bash setup-pi.sh first}
+    ports:
+      - "127.0.0.1:8080:8080"
+    init: true
+    shm_size: "256mb"
