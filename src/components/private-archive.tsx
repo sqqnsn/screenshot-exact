@@ -9,7 +9,7 @@ import { blankCollection, collectionInput, privateCollectionsKey, type Collectio
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { HarvesterWorkspace } from '@/components/harvester-workspace';
-import { CollectionGallery } from '@/components/collection-library';
+import { CollectionGallery, CollectionLibrary, ImportedCollectionGallery, ManualCollectionGallery, type ImportedCollectionSummary } from '@/components/collection-library';
 const api = getRouteApi('/_authenticated/archive');
 const sections: { value: PrivateArchiveSection; label: string }[] = [
  { value: 'collections', label: 'Collections' }, { value: 'sources', label: 'Sources & imports' },
@@ -43,18 +43,27 @@ function PrivateCollections() {
  const fetchRows = useServerFn(listPrivateCollections);
  const { data } = useSuspenseQuery(queryOptions({ queryKey: privateCollectionsKey(user.id, page), queryFn: () => fetchRows({ data: { page } }) }));
  const [open, setOpen] = useState(false); const [id, setId] = useState<string>();
+ const [active, setActive] = useState<{ kind: 'manual'; id: string } | { kind: 'imported'; summary: ImportedCollectionSummary } | null>(null);
  const [record, setRecord] = useState<CollectionInput>(blankCollection); const [looks, setLooks] = useState(''); const [error, setError] = useState('');
  const save = useServerFn(savePrivateCollection);
  const mutation = useMutation({ mutationFn: save, onSuccess: async () => { await client.invalidateQueries({ queryKey: ['private-collections', user.id] }); setOpen(false); }, onError: () => setError('Your collection could not be saved. Please try again.') });
  const field = (key: keyof CollectionInput, value: string) => setRecord(prev => ({ ...prev, [key]: key === 'year' ? Number(value) : value }));
+ const activeRow = active?.kind === 'manual' ? data.rows.find(row => row.id === active.id) : undefined;
+ const editCollection = () => {
+  if (!activeRow) return;
+  setId(activeRow.id);
+  setRecord({ ...activeRow, rights: collectionInput.shape.rights.parse(activeRow.rights) });
+  setLooks(activeRow.looks.join('\n'));
+  setError('');
+  setOpen(true);
+ };
  return <>
- <div className="page-heading"><div><div className="eyebrow">YOUR PRIVATE RESEARCH SPACE</div><h1>My archive</h1><p>Manual collection records, provenance and personal notes.</p></div><button className="primary-button" onClick={() => { setId(undefined); setRecord({ ...blankCollection }); setLooks(''); setError(''); setOpen(true); }}><Plus size={16} />Add collection</button></div>
- <div className="configuration-note"><LockKeyhole size={16} /><div><strong>Private to your account.</strong> These records are saved in Lovable Cloud, separate from the fictional demo. No profile data is collected by The Eye. Use Sources & imports for manual image acquisition. Boards and automated worker features are not yet available.</div></div>
+ {!active && <div className="page-heading"><div><div className="eyebrow">YOUR PRIVATE RESEARCH SPACE</div><h1>My archive</h1><p>Collections and saved references.</p></div><button className="primary-button" onClick={() => { setId(undefined); setRecord({ ...blankCollection }); setLooks(''); setError(''); setOpen(true); }}><Plus size={16} />Add collection</button></div>}
+ {!active && <div className="configuration-note"><LockKeyhole size={16} /><div><strong>Private to your account.</strong> These records are saved in Lovable Cloud, separate from the fictional demo. No profile data is collected by The Eye. Use Sources & imports for manual image acquisition. Boards and automated worker features are not yet available.</div></div>}
  {error && !open && <p role="alert">{error}</p>}
- <div className="section-heading"><h2>Saved collections</h2><span>{data.count} total</span></div>
- {!data.count && <div className="empty-state"><h2>No collections yet</h2><p>Add your first collection with its source, credits and evidence. Images can follow later.</p></div>}
- <div className="private-records">{data.rows.map(row => <button className="private-record" key={row.id} onClick={() => { setId(row.id); setRecord({ ...row, rights: collectionInput.shape.rights.parse(row.rights) }); setLooks(row.looks.join('\n')); setError(''); setOpen(true); }}><span className="eyebrow">{row.house || 'HOUSE UNRECORDED'} / {row.rights}</span><h2>{row.title}</h2><p>{row.season} {row.year} · {row.looks.length} looks</p><span>Edit record & notes →</span></button>)}</div>
- <div className="private-pagination"><button className="secondary-button" disabled={page === 0} onClick={() => void navigate({ to: '/archive', search: { page: page - 1 } })}>Previous</button><span>Page {page + 1}</span><button className="secondary-button" disabled={(page + 1) * 20 >= data.count} onClick={() => void navigate({ to: '/archive', search: { page: page + 1 } })}>Next</button></div>
+ {!active && <CollectionLibrary userId={user.id} collections={data.rows} total={data.count} page={page} onPage={next => void navigate({ to: '/archive', search: { section: 'collections', page: next } })} onOpen={setActive} />}
+ {active?.kind === 'imported' && <ImportedCollectionGallery key={active.summary.key} collectionKey={active.summary.key} summary={active.summary} userId={user.id} onBack={() => setActive(null)} />}
+ {active?.kind === 'manual' && (activeRow ? <ManualCollectionGallery collection={activeRow} userId={user.id} onBack={() => setActive(null)} onEdit={editCollection} /> : <div><p>Collection is unavailable.</p><button className="secondary-button" onClick={() => setActive(null)}>Back to library</button></div>)}
  <Dialog open={open} onOpenChange={v => { if (!mutation.isPending) setOpen(v); }}><DialogContent className="archive-dialog"><DialogTitle>{id ? 'Edit collection' : 'Add collection'}</DialogTitle><DialogDescription>Record only what you can support. Unknown details may stay blank; no automated analysis is performed.</DialogDescription>
  {id && <CollectionGallery key={id} collectionId={id} userId={user.id} />}
  <form className="archive-form" onSubmit={e => { e.preventDefault(); const parsed = collectionInput.safeParse({ ...record, looks: looks.split('\n').map(v => v.trim()).filter(Boolean) }); if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Check your record.'); return; } setError(''); mutation.mutate({ data: { ...(id ? { id } : {}), record: parsed.data } }); }}>
@@ -66,3 +75,4 @@ function PrivateCollections() {
  {error && <p role="alert">{error}</p>}<button className="primary-button" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save collection'}</button>
  </form></DialogContent></Dialog></>;
 }
+
