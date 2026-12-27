@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { importVoguePage } from '@/lib/vogue-import.functions';
 import { extractPage, type ExtractedPage } from '@/lib/harvester/extract-page';
 import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
 
@@ -10,6 +12,7 @@ async function stableId(value: string) {
 export function HarvesterHtmlImport({ onSave, disabled }: {
   onSave: (source: SourceInput) => Promise<void>; disabled: boolean;
 }) {
+  const fetchVogue = useServerFn(importVoguePage);
   const [pageUrl, setPageUrl] = useState('');
   const [html, setHtml] = useState('');
   const [retainText, setRetainText] = useState(false);
@@ -19,14 +22,29 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [error, setError] = useState('');
 
   function reset() { setResult(null); setSelected([]); setError(''); }
-  function extract() {
+  function showExtraction(inputHtml: string, inputUrl: string) {
     reset();
     try {
-      const page = extractPage(html, pageUrl.trim(), retainText);
+      const page = extractPage(inputHtml, inputUrl, retainText);
       setResult(page);
       setSelected(page.images.filter(img => (img.role === 'runway' || img.role === 'detail') && !img.ambiguous)
         .slice(0, 50).map(img => img.sourceOrder));
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to read this HTML.'); }
+  }
+  async function retrieveVogue() {
+    if (disabled || busy || !pageUrl.trim()) return;
+    setBusy(true); reset();
+    try {
+      const response = await fetchVogue({ data: { pageUrl: pageUrl.trim() } });
+      if (!response.ok) {
+        setError(response.message + (response.retryAfter ? ' Retry-After: ' + response.retryAfter : ''));
+        return;
+      }
+      setHtml(response.html);
+      showExtraction(response.html, response.pageUrl);
+    } catch {
+      setError('Could not retrieve the Vogue page. Try the saved HTML import.');
+    } finally { setBusy(false); }
   }
   async function save() {
     if (!result || !selected.length || selected.length > 50 || busy) return;
@@ -59,10 +77,14 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   }
 
   return <div className="archive-form harvester-panel">
-    <h2>Extract a saved HTML page</h2>
-    <p>Paste HTML you are permitted to use. Extraction runs locally without fetching the page, downloading images or using AI. Saved references are link-only.</p>
+    <h2>Import collection page</h2>
+    <p>Retrieve an approved Vogue collection URL or provide saved HTML. Extraction creates link-only references without downloading images.</p>
     <label>Collection page URL<input type="url" value={pageUrl} maxLength={4096} disabled={busy}
       placeholder="https://example.com/collection" onChange={e => { setPageUrl(e.target.value); reset(); }} /></label>
+    <button type="button" className="secondary-button"
+      disabled={disabled || busy || !pageUrl.trim()} onClick={() => void retrieveVogue()}>
+      {busy ? 'Working…' : 'Retrieve approved Vogue page'}
+    </button>
     <label>Saved HTML<textarea rows={5} maxLength={2_000_000} value={html} disabled={busy}
       placeholder="Paste the HTML, or choose a saved file below." onChange={e => { setHtml(e.target.value); reset(); }} /></label>
     <label>HTML file<input type="file" accept=".html,.htm,text/html" disabled={busy} onChange={async e => {
@@ -72,7 +94,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     }} /></label>
     <label className="harvester-check"><input type="checkbox" checked={retainText} disabled={busy}
       onChange={e => { setRetainText(e.target.checked); reset(); }} />Retain permitted captions and short source excerpts</label>
-    <button type="button" className="secondary-button" disabled={disabled || busy || !pageUrl.trim() || !html.trim()} onClick={extract}>Extract references</button>
+    <button type="button" className="secondary-button" disabled={disabled || busy || !pageUrl.trim() || !html.trim()} onClick={() => showExtraction(html, pageUrl.trim())}>Extract references</button>
     {error && <p className="harvester-error" role="alert">{error}</p>}
     {result && <div className="harvester-list">
       <strong>{result.title || 'Untitled page'}</strong>
