@@ -3,11 +3,26 @@ import { useServerFn } from '@tanstack/react-start';
 import { importVoguePage } from '@/lib/vogue-import.functions';
 import { MAX_HTML_BYTES } from '@/lib/harvester/html-limits';
 import { extractPage, type ExtractedPage } from '@/lib/harvester/extract-page';
-import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
+import { sourceInput, allowedMediaUrl, allowedVogueMediaUrl, type SourceInput } from '@/lib/harvester/contracts';
 
 async function stableId(value: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function CandidatePreview({ image, pageUrl }: {
+  image: ExtractedPage['images'][number]; pageUrl: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const supported = (url: string) => allowedMediaUrl(url) || allowedVogueMediaUrl(url, pageUrl);
+  const previewUrl = [...image.alternativeUrls, image.url].find(supported);
+  const label = image.lookNumber ? 'Look ' + image.lookNumber : 'Image ' + image.sourceOrder;
+  if (!previewUrl || failed) return <span className="image-pending">{label} · Preview unavailable</span>;
+  return <a href={image.url} target="_blank" rel="noopener noreferrer">
+    <img src={previewUrl} alt={label} loading="lazy" referrerPolicy="no-referrer"
+      onError={() => setFailed(true)} style={{width:'100%',aspectRatio:'3 / 4',objectFit:'cover',display:'block'}} />
+    <small>{label}</small>
+  </a>;
 }
 
 export function HarvesterHtmlImport({ onSave, disabled }: {
@@ -114,6 +129,10 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     {result && <div className="harvester-list">
       <strong>{result.title || 'Untitled page'}</strong>
       <p>{[result.house, result.designer, result.season, result.year, result.collection].filter(Boolean).join(' · ') || 'Collection metadata not documented'}</p>
+      {!!result.images.length && <div aria-label="Collection preview"
+        style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(90px,1fr))',gap:8}}>
+        {result.images.slice(0,6).map(img => <CandidatePreview key={img.url} image={img} pageUrl={result.pageUrl} />)}
+      </div>}
       <p>{result.images.length} candidates found · {selected.length} selected</p>
       {result.images.length > 50 && <p>Each import can save up to 50 references. Review the selection to choose which ones.</p>}
       {result.truncated && <p>The page exceeded the preview limit; some candidates may be missing.</p>}

@@ -295,7 +295,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
               <div><dt>Processed</dt><dd>{job.cursor}</dd></div>
               <div><dt>New records</dt><dd>{job.acquired}</dd></div>
               <div><dt>Duplicates</dt><dd>{job.duplicates}</dd></div>
-              <div><dt>Rights unconfirmed / restricted</dt><dd>{job.skipped}</dd></div>
+              <div><dt>Images not stored</dt><dd>{job.skipped}</dd></div>
             </dl>
             {job.error && <p className="harvester-error" role="status">{job.error}</p>}
             <div className="harvester-actions">
@@ -350,6 +350,10 @@ export function ReferenceCard({ record, source, disabled, onDelete, selected = f
   const sourceUrl = webLink(record.source_url);
   const licenseUrl = webLink(record.license_url);
   const imageLink = webLink(record.image_url);
+  const importInfo = record.raw_metadata && typeof record.raw_metadata === 'object' && !Array.isArray(record.raw_metadata)
+    ? record.raw_metadata['image_import'] : null;
+  const imageIssue = importInfo && typeof importInfo === 'object' && !Array.isArray(importInfo) &&
+    typeof importInfo['message'] === 'string' ? importInfo['message'] : null;
   return <article className="harvester-reference" data-selected={selected}>
     <div className="harvester-preview">
       {onSelect && <label className="harvester-select-card">
@@ -366,6 +370,7 @@ export function ReferenceCard({ record, source, disabled, onDelete, selected = f
       <p>{[record.designer, record.fashion_house, record.season].filter(Boolean).join(' · ')}</p>
       <p><strong>Attribution:</strong> {record.attribution || 'Not supplied'}</p>
       <p><strong>License:</strong> {licenseUrl ? <a className="harvester-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license || 'License details'} <ExternalLink size={12} /></a> : record.license || 'Not supplied'}</p>
+      {!record.asset_id && imageIssue && <p className="harvester-notice">{imageIssue}</p>}
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
       {onRemove && <details><summary>Original metadata</summary><p>{record.collection}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11 }}>{JSON.stringify(record.raw_metadata, null, 2)}</pre></details>}
       <div className="harvester-actions">
