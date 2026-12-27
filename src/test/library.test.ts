@@ -19,9 +19,11 @@ describe('Collection library preservation', () => {
       { look: 2, ids: ['two-a', 'two-b'] },
     ]);
   });
-  it('keeps restricted and unretained references link-only', () => {
-    expect(retainedPreview({ rights: 'restricted', asset_id: 'asset', preview_url: 'image' })).toBeNull();
+  it('shows retained previews regardless of the rights label', () => {
+    for (const rights of ['authorized', 'unconfirmed', 'restricted']) {
+      expect(retainedPreview({ rights, asset_id: 'asset', preview_url: 'image' })).toBe('image');
+    }
     expect(retainedPreview({ rights: 'authorized', asset_id: null, preview_url: 'image' })).toBeNull();
-    expect(retainedPreview({ rights: 'authorized', asset_id: 'asset', preview_url: 'image' })).toBe('image');
+    expect(retainedPreview({ rights: 'unconfirmed', asset_id: 'asset', preview_url: null })).toBeNull();
   });
 });

@@ -36,7 +36,7 @@ export const listCollectionReferences = createServerFn({ method: 'GET' })
       .range(data.page * 50, data.page * 50 + 49);
     if (error) throw new Error('Collection references could not be loaded.');
     const records = await Promise.all((rows ?? []).map(async row => {
-      const path = row.rights === 'authorized' && row.asset_id ? row.harvester_assets?.storage_path : null;
+      const path = row.asset_id ? row.harvester_assets?.storage_path : null;
       const signed = path ? await context.supabase.storage.from('archive-images').createSignedUrl(path, 300) : null;
       return { ...row, preview_url: signed?.data?.signedUrl ?? null };
     }));
