@@ -12,12 +12,12 @@ import type { PrivateArchiveSection } from '@/lib/private-archive';
 import { AssignReferences } from '@/components/collection-library';
 import { documentedLook, retainedPreview } from '@/lib/library';
 import { ReferenceGlossaryTags } from '@/components/footwear-glossary';
-import { footwearTermById, readGlossaryTags } from '@/lib/footwear-glossary';
+import { glossaryTermById, readGlossaryTags } from '@/lib/footwear-glossary';
 
 type Snapshot = Awaited<ReturnType<typeof getHarvester>>;
 type RecordRow = Snapshot['records'][number];
 type JobAction = 'pause' | 'retry' | 'cancel';
-type Section = Exclude<PrivateArchiveSection, 'collections' | 'glossary'>;
+type Section = Exclude<PrivateArchiveSection, 'collections' | 'glossary' | 'dresses'>;
 const activeStatuses = ['pending', 'running', 'paused'];
 
 function message(error: unknown, fallback: string) {
@@ -229,7 +229,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     (sourceFilter === 'all' || record.source_id === sourceFilter) &&
     (!tagFilter || readGlossaryTags(record.raw_metadata).some(tag => tag.termId === tagFilter)) &&
     [record.title, record.description, record.designer, record.attribution, record.license, sourceName(record.source_id),
-      ...readGlossaryTags(record.raw_metadata).map(tag => footwearTermById.get(tag.termId)?.name ?? '')]
+      ...readGlossaryTags(record.raw_metadata).map(tag => glossaryTermById.get(tag.termId)?.name ?? '')]
       .join(' ').toLowerCase().includes(filter.trim().toLowerCase())
   );
   const pageTagIds = [...new Set([...(data?.records ?? []).flatMap(record => readGlossaryTags(record.raw_metadata).map(tag => tag.termId)), ...(tagFilter ? [tagFilter] : [])])];
@@ -330,8 +330,8 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       <div className="harvester-filters">
         <label>Search this page<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); setSelected([]); }} placeholder="Title, designer, attribution…" /></label>
         <label>Source<select disabled={!!action} value={sourceFilter} onChange={event => { setSourceFilter(event.target.value); setSelected([]); }}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
-        <label>Footwear tag on this page<select disabled={!!action} value={tagFilter} onChange={event => { setTagFilter(event.target.value); setSelected([]); }}>
-          <option value="">All tags</option>{pageTagIds.map(id => <option key={id} value={id}>{footwearTermById.get(id)?.name ?? id}</option>)}
+        <label>Dress or footwear tag on this page<select disabled={!!action} value={tagFilter} onChange={event => { setTagFilter(event.target.value); setSelected([]); }}>
+          <option value="">All tags</option>{pageTagIds.map(id => <option key={id} value={id}>{glossaryTermById.get(id)?.name ?? id}</option>)}
         </select></label>
       </div>
       <div className="section-heading"><h2>Recent references</h2><span>{visible.length} shown · {data.recordCount} total · page {referencePage + 1}</span></div>

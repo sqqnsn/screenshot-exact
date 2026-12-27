@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from '@tanstack/react-query';
@@ -12,6 +12,7 @@ import { HarvesterWorkspace } from '@/components/harvester-workspace';
 import { CollectionLibrary, ImportedCollectionGallery, ManualCollectionGallery, type ImportedCollectionSummary } from '@/components/collection-library';
 import { FootwearGlossary } from '@/components/footwear-glossary';
 
+const DressAtlas = lazy(() => import('@/components/dress-atlas'));
 const api = getRouteApi('/_authenticated/archive');
 const sections: { value: PrivateArchiveSection; label: string }[] = [
   { value: 'collections', label: 'Collections' },
@@ -19,6 +20,7 @@ const sections: { value: PrivateArchiveSection; label: string }[] = [
   { value: 'jobs', label: 'Job queue' },
   { value: 'references', label: 'Acquired references' },
   { value: 'glossary', label: 'Footwear glossary' },
+  { value: 'dresses', label: 'Dress plates' },
 ];
 
 type LibraryView =
@@ -27,7 +29,7 @@ type LibraryView =
   | { kind: 'imported'; summary: ImportedCollectionSummary };
 
 export function PrivateArchive() {
-  const { section = 'collections' } = api.useSearch();
+  const { section = 'collections', plate: apiPlate = 'index' } = api.useSearch();
   const { user } = api.useRouteContext();
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -45,6 +47,9 @@ export function PrivateArchive() {
       {sections.map(item => <Link key={item.value} to="/archive" search={{ section: item.value, page: 0 }} className={section === item.value ? 'current' : ''} aria-current={section === item.value ? 'page' : undefined}>{item.label}</Link>)}
     </nav>
     {section === 'collections' ? <PrivateCollections /> : section === 'glossary' ? <FootwearGlossary /> :
+      section === 'dresses' ? <Suspense fallback={<p role="status">Opening dress plates…</p>}>
+        <DressAtlas key={apiPlate} />
+      </Suspense> :
       <HarvesterWorkspace key={user.id} section={section} userId={user.id} />}
   </main>;
 }

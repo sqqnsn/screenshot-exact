@@ -4,7 +4,11 @@ import { listPrivateCollections } from '@/lib/private-archive.functions';
 import { normalizeArchivePage, normalizePrivateSection, privateCollectionsKey, type PrivateArchiveSection } from '@/lib/private-archive';
 import { PrivateArchive } from '@/components/private-archive';
 export const Route = createFileRoute('/_authenticated/archive')({
- validateSearch: (s: Record<string, unknown>): { page?: number; section?: PrivateArchiveSection } => ({ page: normalizeArchivePage(s['page']), section: normalizePrivateSection(s['section']) }),
+ validateSearch: (s: Record<string, unknown>): { page?: number; section?: PrivateArchiveSection; plate?: string } => ({
+   page: normalizeArchivePage(s['page']), section: normalizePrivateSection(s['section']),
+   ...(s['section'] === 'dresses' && typeof s['plate'] === 'string' && /^D[0-9]{2}(?:[.][0-9]{2})?$/.test(s['plate'])
+     ? { plate: s['plate'] } : {}),
+ }),
  loaderDeps: ({ search }) => ({ page: search.page ?? 0, section: search.section ?? 'collections' }),
  loader: ({ context, deps }) => deps.section === 'collections' ? context.queryClient.ensureQueryData(queryOptions({ queryKey: privateCollectionsKey(context.user.id, deps.page), queryFn: () => listPrivateCollections({ data: { page: deps.page } }) })) : undefined,
  head: () => ({ meta: [{ title: 'Private archive — The Eye' }, { name: 'description', content: 'Your private fashion research and Harvester references.' }, { property: 'og:title', content: 'Private archive — The Eye' }, { property: 'og:description', content: 'Private research for VESPRÉ.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex, nofollow' }] }),
