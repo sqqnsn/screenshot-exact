@@ -2,19 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { adapters } from './registry.server';
 import { retainImage } from './images.server';
+import { downloadAuthorizedImage } from './download-image.server';
 import { sourceInput, allowedMediaUrl, type Candidate } from './contracts';
 type Client = SupabaseClient<Database>;
-async function boundedImage(url: string) {
- if (!allowedMediaUrl(url)) throw new Error('Image host is not verified for automated retention. Record remains link-only.');
- const response=await fetch(url,{ redirect:'error',signal:AbortSignal.timeout(15000),headers:{'User-Agent':'TheEyeHarvester/1.0 (permission-respecting fashion research)'} });
- if (!response.ok) throw new Error(`Image HTTP ${response.status}; acquisition paused.`);
- const mime=response.headers.get('content-type')?.split(';')[0] ?? ''; if (!['image/jpeg','image/png','image/webp'].includes(mime)) throw new Error('Unsupported image type.');
- const reader=response.body?.getReader(); if (!reader) throw new Error('Empty image response.'); const chunks:Uint8Array[]=[]; let size=0;
- while(true) { const { done,value }=await reader.read(); if(done)break; size+=value.byteLength; if(size>20*1024*1024) { await reader.cancel(); throw new Error('Original image exceeds the 20 MB limit.'); } chunks.push(value); }
- const bytes=new Uint8Array(size); let offset=0; for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
- const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
- return { bytes,mime,hash,size };
-}
 export async function processJob(client:Client, jobId:string) {
  const token=crypto.randomUUID(); const { data: claims,error:claimError }=await client.rpc('claim_harvester_job',{p_job_id:jobId,p_token:token}); if(claimError) throw claimError; const job=claims?.[0]; if(!job) return { done:true, note:'Job is paused, complete or already processing.' };
  let sourceLocked=false;
@@ -30,7 +20,8 @@ export async function processJob(client:Client, jobId:string) {
   const {data:existing,error:existingError}=await client.from('harvester_records').select('id').eq('user_id',job.user_id).eq('source_id',job.source_id).eq('external_id',item.external_id).maybeSingle(); if(existingError)throw existingError;
   let duplicate=Boolean(existing); let assetId:string|null=null;
   if(!existing && item.rights==='authorized' && config.retain_images && item.image_url && allowedMediaUrl(item.image_url)) {
-   const image=await boundedImage(item.image_url);
+   const image=await downloadAuthorizedImage(item.image_url, { rights: item.rights, allowedHosts: ['upload.wikimedia.org'] });
+   if(!image.ok)throw new Error(image.message + (image.retryAfter ? ' Retry-After: ' + image.retryAfter : ''));
    const retained = await retainImage(client, job.user_id, item.image_url, image);
    assetId = retained.id;
    duplicate = retained.duplicate;
