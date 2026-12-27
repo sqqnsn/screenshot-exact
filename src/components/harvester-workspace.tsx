@@ -17,7 +17,7 @@ import { glossaryTermById, readGlossaryTags } from '@/lib/footwear-glossary';
 type Snapshot = Awaited<ReturnType<typeof getHarvester>>;
 type RecordRow = Snapshot['records'][number];
 type JobAction = 'pause' | 'retry' | 'cancel';
-type Section = Exclude<PrivateArchiveSection, 'collections' | 'glossary' | 'dresses'>;
+type Section = Exclude<PrivateArchiveSection, "overview" | "collections" | "glossary" | "dresses">;
 const activeStatuses = ['pending', 'running', 'paused'];
 
 function message(error: unknown, fallback: string) {
@@ -69,13 +69,29 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     const lastPage = Math.max(0, Math.ceil(count / 50) - 1);
     if (referencePage > lastPage) { setReferencePage(lastPage); setSelected([]); }
   }, [query.data?.recordCount, referencePage]);
-  const refresh = () => query.refetch({ throwOnError: true });
+  // A collection page may still be cached while the Harvester is open.
+  // Evict inactive results after writes so returning cannot flash deleted cards.
+  function clearLibraryCache() {
+    for (const key of [
+      "archive-activity",
+      "imported-collections",
+      "imported-collection",
+      "collection-summaries",
+      "collection-references",
+    ]) {
+      client.removeQueries({ queryKey: [key, userId], type: "inactive" });
+    }
+  }
+  const refresh = () => {
+    clearLibraryCache();
+    return query.refetch({ throwOnError: true });
+  };
 
   const deleteItem: DeleteHandler = async (kind, ids) => {
-    if (actionRef.current) return 'Wait for the current action to finish.';
+    if (actionRef.current) return "Wait for the current action to finish.";
     actionRef.current = true;
-    setAction('delete');
-    setError('');
+    setAction("delete");
+    setError("");
     setNotice('');
     try {
       const deleted = new Set<string>();
@@ -99,12 +115,13 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
         }
       }
 
+      if (deleted.size) clearLibraryCache();
       // Remove only confirmed deletions, even if the following refresh is offline.
       await client.cancelQueries({ queryKey, exact: true });
       client.setQueryData<Snapshot>(queryKey, previous => {
         if (!previous) return previous;
         if (kind === 'reference') {
-          return { ...previous, records: previous.records.filter(row => !deleted.has(row.id)) };
+          return { ...previous, records: previous.records.filter((row) => !deleted.has(row.id)) };
         }
         if (kind === 'job') return { ...previous, jobs: previous.jobs.filter(row => !deleted.has(row.id)) };
         return { ...previous, sources: previous.sources.filter(row => !deleted.has(row.id)) };
@@ -161,11 +178,15 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     try {
       const result = await runManualHarvesterJob({
         signal: controller.signal,
-        step: () => step({ data: { id } }),
-        onStep: refresh,
+        step: async () => {
+          const result = await step({ data: { id } });
+          clearLibraryCache();
+          return result;
+        },
+        onStep: () => query.refetch({ throwOnError: true }),
       });
-      if (result.reason !== 'stopped') {
-        setNotice(result.note ?? 'Run ended. Check the saved job status and acquired references.');
+      if (result.reason !== "stopped") {
+        setNotice(result.note ?? "Run ended. Check the saved job status and acquired references.");
       }
     } catch (e) {
       if (!controller.signal.aborted) {

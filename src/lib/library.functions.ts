@@ -53,17 +53,31 @@ const SCAN_CHUNK = 1000;
 const SCAN_MAX_CHUNKS = 3;
 
 type ScannedRecord = {
-  id: string; source_url: string; title: string; description: string;
-  fashion_house: string | null; designer: string | null; collection: string | null;
-  season: string | null; look_number: number | null; sequence_kind: string;
-  attribution: string; license: string; license_url: string;
-  image_url: string | null; rights: string; asset_id: string | null;
-  raw_metadata: NonNullable<Json>; created_at: string;
+  id: string;
+  source_id: string;
+  source_url: string;
+  title: string;
+  description: string;
+  fashion_house: string | null;
+  designer: string | null;
+  collection: string | null;
+  season: string | null;
+  look_number: number | null;
+  sequence_kind: string;
+  attribution: string;
+  license: string;
+  license_url: string;
+  image_url: string | null;
+  rights: string;
+  asset_id: string | null;
+  raw_metadata: NonNullable<Json>;
+  created_at: string;
   harvester_assets: { storage_path: string | null } | null;
   collection_references: { reference_id: string | null }[] | null;
 };
 
-const SCAN_COLUMNS = 'id,source_url,title,description,fashion_house,designer,collection,season,look_number,sequence_kind,attribution,license,license_url,image_url,rights,asset_id,raw_metadata,created_at,harvester_assets(storage_path),collection_references(reference_id)';
+const SCAN_COLUMNS =
+  "id,source_id,source_url,title,description,fashion_house,designer,collection,season,look_number,sequence_kind,attribution,license,license_url,image_url,rights,asset_id,raw_metadata,created_at,harvester_assets(storage_path),collection_references(reference_id)";
 
 /** Bounded, read-only scan of unassigned Vogue collection records. Never mutates anything. */
 async function scanUnassignedVogueRecords(client: SupabaseClient<Database>, userId: string) {
@@ -134,9 +148,9 @@ export const listCollectionSummaries = createServerFn({ method: 'GET' })
     return { summaries };
   });
 
-export const listImportedCollections = createServerFn({ method: 'GET' })
+export const listImportedCollections = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(v => z.object({}).parse(v ?? {}))
+  .inputValidator((v) => z.object({}).parse(v ?? {}))
   .handler(async ({ context }) => {
     const { rows, truncated } = await scanUnassignedVogueRecords(context.supabase, context.userId);
     const groups = new Map<string, ScannedRecord[]>();
@@ -149,33 +163,54 @@ export const listImportedCollections = createServerFn({ method: 'GET' })
       else groups.set(key, [row]);
     }
 
-    const pick = (values: (string | null)[]) => values.find(value => typeof value === 'string' && value.length > 0) ?? '';
+    const pick = (values: (string | null)[]) =>
+      values.find((value) => typeof value === "string" && value.length > 0) ?? "";
 
-    const summaries = await Promise.all([...groups.entries()].map(async ([key, records]) => {
-      const ordered = [...records].sort(runwayCompare);
-      const coverRecord = ordered.find(record => record.asset_id && record.harvester_assets?.storage_path);
-      let coverPreviewUrl: string | null = null;
-      const storagePath = coverRecord?.harvester_assets?.storage_path ?? null;
-      if (storagePath) {
-        const signed = await context.supabase.storage.from('archive-images').createSignedUrl(storagePath, 300);
-        coverPreviewUrl = signed?.data?.signedUrl ?? null;
-      }
-      const house = pick(records.map(record => record.fashion_house));
-      const collection = pick(records.map(record => record.collection));
-      const season = pick(records.map(record => record.season));
-      const title = (ordered[0]?.title ?? '')
-        .replace(/\s*·\s*(?:Look|Image candidate)\s+\d+$/i, '')
-        .replace(/\s*\|\s*Vogue\s*$/i, '').trim();
-      return {
-        key, house, collection, season, title,
-        year: yearFromText(season) ?? yearFromText(key),
-        imageCount: records.length,
-        coverPreviewUrl,
-      };
-    }));
+    const summaries = await Promise.all(
+      [...groups.entries()].map(async ([key, records]) => {
+        const ordered = [...records].sort(runwayCompare);
+        const coverRecord = ordered.find(
+          (record) => record.asset_id && record.harvester_assets?.storage_path,
+        );
+        let coverPreviewUrl: string | null = null;
+        const storagePath = coverRecord?.harvester_assets?.storage_path ?? null;
+        if (storagePath) {
+          const signed = await context.supabase.storage
+            .from("archive-images")
+            .createSignedUrl(storagePath, 300);
+          coverPreviewUrl = signed?.data?.signedUrl ?? null;
+        }
+        const house = pick(records.map((record) => record.fashion_house));
+        const collection = pick(records.map((record) => record.collection));
+        const season = pick(records.map((record) => record.season));
+        const title = (ordered[0]?.title ?? "")
+          .replace(/\s*·\s*(?:Look|Image candidate)\s+\d+$/i, "")
+          .replace(/\s*\|\s*Vogue\s*$/i, "")
+          .trim();
+        return {
+          key,
+          house,
+          collection,
+          season,
+          title,
+          year: yearFromText(season) ?? yearFromText(key),
+          // The scan is newest-first. Runway order is only for the cover and gallery.
+          importedAt: records[0]!.created_at,
+          latestSourceId: records[0]!.source_id,
+          imageCount: records.filter((record) => record.asset_id !== null).length,
+          referenceCount: records.length,
+          coverPreviewUrl,
+        };
+      }),
+    );
 
-    summaries.sort((a, b) => (b.year ?? 0) - (a.year ?? 0)
-      || a.season.localeCompare(b.season) || a.house.localeCompare(b.house) || a.key.localeCompare(b.key));
+    summaries.sort(
+      (a, b) =>
+        Date.parse(b.importedAt) - Date.parse(a.importedAt) ||
+        a.season.localeCompare(b.season) ||
+        a.house.localeCompare(b.house) ||
+        a.key.localeCompare(b.key),
+    );
 
     return { summaries, truncated, scanned: rows.length };
   });

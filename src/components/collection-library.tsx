@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from '@tanstack/react-router';
-import { useServerFn } from '@tanstack/react-start';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { listPrivateCollections } from '@/lib/private-archive.functions';
+import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { newestFirst, recentActivity } from "@/lib/archive-overview";
+import { getArchiveActivity, listPrivateCollections } from "@/lib/private-archive.functions";
 import {
   assignCollectionReferences,
   listCollectionReferences,
@@ -10,18 +11,27 @@ import {
   listImportedCollectionReferences,
   listImportedCollections,
   removeCollectionReference,
-} from '@/lib/library.functions';
-import { privateCollectionsKey } from '@/lib/private-archive';
-import { ChevronLeft, ChevronRight, ExternalLink, Image as ImageIcon } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { ReferenceCard } from '@/components/harvester-workspace';
-import { documentedLook, groupDocumentedLooks, retainedPreview } from '@/lib/library';
-import { webLink } from '@/lib/harvester/manual-runner';
+} from "@/lib/library.functions";
+import { privateCollectionsKey } from "@/lib/private-archive";
+import {
+  ArrowRight,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Image as ImageIcon,
+} from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ReferenceCard } from "@/components/harvester-workspace";
+import { documentedLook, groupDocumentedLooks, retainedPreview } from "@/lib/library";
+import { webLink } from "@/lib/harvester/manual-runner";
 
-type ReferenceRecord = Parameters<typeof ReferenceCard>[0]['record'];
+type ReferenceRecord = Parameters<typeof ReferenceCard>[0]["record"];
 type LookGroup = { look: number; records: ReferenceRecord[] };
-export type ImportedCollectionSummary = Awaited<ReturnType<typeof listImportedCollections>>['summaries'][number];
-type ManualCollectionRow = Awaited<ReturnType<typeof listPrivateCollections>>['rows'][number];
+export type ImportedCollectionSummary = Awaited<
+  ReturnType<typeof listImportedCollections>
+>["summaries"][number];
+type ManualCollectionRow = Awaited<ReturnType<typeof listPrivateCollections>>["rows"][number];
 
 export function AssignReferences({ ids, userId, disabled, onAssigned }: { ids: string[]; userId: string; disabled: boolean; onAssigned: () => void }) {
   const [page, setPage] = useState(0);
@@ -52,95 +62,360 @@ export function AssignReferences({ ids, userId, disabled, onAssigned }: { ids: s
 
 // ----- Library cards --------------------------------------------------------
 
-function CollectionCard({ cover, eyebrow, title, detail, count, note, onOpen }: {
+function importedTitle(summary: ImportedCollectionSummary) {
+  return (
+    summary.collection ||
+    summary.title ||
+    [summary.house, summary.season].filter(Boolean).join(" ") ||
+    "Imported collection"
+  );
+}
+
+function importedSeason(summary: ImportedCollectionSummary) {
+  const { season, year } = summary;
+  return year && !season.includes(String(year)) ? [season, year].filter(Boolean).join(" ") : season;
+}
+
+function CollectionCard({
+  cover,
+  eyebrow,
+  title,
+  detail,
+  count,
+  note,
+  onOpen,
+}: {
   cover: string | null;
   eyebrow: string;
   title: string;
   detail: string;
-  count: number;
+  count: number | null;
   note?: string;
   onOpen: () => void;
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  return <article className="harvester-reference">
-    <button type="button" className="look-group-trigger" onClick={onOpen} aria-label={'Open ' + title}>
-      <div className="harvester-preview">
-        {cover && failedUrl !== cover
-          ? <img src={cover} alt={title} loading="lazy" onError={() => setFailedUrl(cover)} />
-          : <div className="image-pending"><ImageIcon size={26} /><span>{count > 0 ? 'Cover unavailable' : 'No images saved'}</span></div>}
-      </div>
-      <div className="harvester-reference-body">
-        <div className="harvester-line"><span className="eyebrow">{eyebrow}</span><span className="harvester-status">{count} {count === 1 ? 'image' : 'images'}</span></div>
-        <h3>{title}</h3>
-        <p>{detail}</p>
-        {note && <p>{note}</p>}
-      </div>
-    </button>
-  </article>;
+  return (
+    <article className="harvester-reference">
+      <button
+        type="button"
+        className="look-group-trigger"
+        onClick={onOpen}
+        aria-label={"Open " + title}
+      >
+        <div className="harvester-preview">
+          {cover && failedUrl !== cover ? (
+            <img src={cover} alt={title} loading="lazy" onError={() => setFailedUrl(cover)} />
+          ) : (
+            <div className="image-pending">
+              <ImageIcon size={26} />
+              <span>{count === 0 ? "No references" : "Cover unavailable"}</span>
+            </div>
+          )}
+        </div>
+        <div className="harvester-reference-body">
+          <div className="harvester-line">
+            <span className="eyebrow">{eyebrow}</span>
+            {count !== null && (
+              <span className="harvester-status">
+                {count} {count === 1 ? "reference" : "references"}
+              </span>
+            )}
+          </div>
+          <h3>{title}</h3>
+          <p>{detail}</p>
+          {note && <p>{note}</p>}
+        </div>
+      </button>
+    </article>
+  );
 }
 
-export function CollectionLibrary({ userId, collections, total, page, onPage, onOpen }: {
+export function CollectionLibrary({
+  overview,
+  userId,
+  collections,
+  total,
+  page,
+  onPage,
+  onOpen,
+}: {
   userId: string;
+  overview: boolean;
   collections: ManualCollectionRow[];
   total: number;
   page: number;
   onPage: (next: number) => void;
-  onOpen: (target: { kind: 'manual'; id: string } | { kind: 'imported'; summary: ImportedCollectionSummary }) => void;
+  onOpen: (
+    target:
+      { kind: "manual"; id: string } | { kind: "imported"; summary: ImportedCollectionSummary },
+  ) => void;
 }) {
+  const [filter, setFilter] = useState("");
   const loadSummaries = useServerFn(listCollectionSummaries);
   const loadImported = useServerFn(listImportedCollections);
-  const ids = collections.map(row => row.id);
+  const loadActivity = useServerFn(getArchiveActivity);
+  const importedQuery = useQuery({
+    queryKey: ["imported-collections", userId],
+    queryFn: () => loadImported({ data: {} }),
+    refetchInterval: 240_000,
+  });
+  const activity = useQuery({
+    queryKey: ["archive-activity", userId],
+    queryFn: () => loadActivity(),
+    enabled: overview,
+  });
+  const imports = importedQuery.data?.summaries ?? [];
+  const manual = collections.map((row) => ({
+    id: row.id,
+    title: row.title,
+    at: row.created_at,
+    house: row.house,
+    detail: [row.season, row.year, row.category].filter(Boolean).join(" · "),
+    target: { kind: "manual" as const, id: row.id },
+  }));
+  const imported = imports.map((summary) => ({
+    id: summary.key,
+    at: summary.importedAt,
+    sourceId: summary.latestSourceId,
+    title: importedTitle(summary),
+    house: summary.house,
+    detail: importedSeason(summary),
+    target: { kind: "imported" as const, summary },
+  }));
+  const entries = [...imported, ...manual];
+  type Entry = (typeof entries)[number];
+  const recent = newestFirst(entries, 4);
+  const ids = (overview ? recent : manual)
+    .filter((item) => item.target.kind === "manual")
+    .map((item) => item.id);
   const summaryQuery = useQuery({
-    queryKey: ['collection-summaries', userId, ids],
+    queryKey: ["collection-summaries", userId, ids],
     queryFn: () => loadSummaries({ data: { collection_ids: ids } }),
     enabled: ids.length > 0,
+    refetchInterval: 240_000,
   });
-  const importedQuery = useQuery({
-    queryKey: ['imported-collections', userId],
-    queryFn: () => loadImported({ data: {} }),
-  });
-  const summaryFor = (id: string) => summaryQuery.data?.summaries.find(item => item.collection_id === id);
-  const importedSummaries = importedQuery.data?.summaries ?? [];
 
-  return <>
-    <div className="section-heading"><h2>Saved collections</h2><span>{total} total</span></div>
-    {total === 0 && <p>No manually created collections yet.</p>}
-    {summaryQuery.isError && <p role="alert">Saved collection previews could not be loaded.</p>}
-    <div className="harvester-gallery">
-      {collections.map(row => {
-        const summary = summaryFor(row.id);
-        return <CollectionCard key={row.id}
-          cover={webLink(summary?.cover_preview_url ?? null)}
-          eyebrow={row.house || 'HOUSE UNRECORDED'}
-          title={row.title}
-          detail={[row.season, row.year].filter(Boolean).join(' ')}
-          count={summary?.count ?? 0}
-          onOpen={() => onOpen({ kind: 'manual', id: row.id })} />;
-      })}
+  function card(entry: Entry) {
+    const target = entry.target;
+    const group = target.kind === "imported" ? target.summary : null;
+    const saved = summaryQuery.data?.summaries.find((item) => item.collection_id === entry.id);
+    const count = group?.referenceCount ?? saved?.count ?? null;
+    const note =
+      group && group.imageCount < group.referenceCount
+        ? `${group.imageCount} saved as images · ${group.referenceCount - group.imageCount} link only`
+        : undefined;
+    return (
+      <CollectionCard
+        key={entry.id}
+        cover={webLink(group?.coverPreviewUrl ?? saved?.cover_preview_url)}
+        eyebrow={entry.house || (group ? "Imported collection" : "Saved collection")}
+        title={entry.title}
+        detail={entry.detail}
+        count={count}
+        {...(note ? { note } : {})}
+        onOpen={() => onOpen(target)}
+      />
+    );
+  }
+  const feedback = (
+    <>
+      {importedQuery.isPending && <p role="status">Loading imported collections…</p>}
+      {importedQuery.isError && (
+        <p role="alert">
+          Imported collections could not be refreshed.{" "}
+          <button className="secondary-button" onClick={() => void importedQuery.refetch()}>
+            Retry
+          </button>
+        </p>
+      )}
+      {summaryQuery.isError && (
+        <p role="alert">
+          Saved collection previews could not be loaded.{" "}
+          <button className="secondary-button" onClick={() => void summaryQuery.refetch()}>
+            Retry
+          </button>
+        </p>
+      )}
+      {importedQuery.data?.truncated && (
+        <p className="harvester-notice">
+          Only the latest {importedQuery.data.scanned} Vogue references were checked. Imported
+          groups and their counts may be incomplete.
+        </p>
+      )}
+    </>
+  );
+  const empty = !total && importedQuery.isSuccess && !imports.length;
+  const emptyMessage = (
+    <div className="empty-state">
+      <h2>No collections yet</h2>
+      <p>Import a runway collection or add a record by hand.</p>
     </div>
-    {(page > 0 || total > 20) && <div className="private-pagination">
-      <button className="secondary-button" disabled={page === 0} onClick={() => onPage(page - 1)}>Previous collections</button>
-      <span>Page {page + 1}</span>
-      <button className="secondary-button" disabled={(page + 1) * 20 >= total} onClick={() => onPage(page + 1)}>Next collections</button>
-    </div>}
+  );
 
-    <div className="section-heading"><h2>Imported collections</h2><span>{importedSummaries.length} not yet assigned</span></div>
-    <p>References imported from a collection page that have not been added to a saved collection. They are grouped by their source URL, never by house and season alone.</p>
-    {importedQuery.isPending && <p>Looking for imported collections…</p>}
-    {importedQuery.isError && <p role="alert">Imported collections could not be loaded.</p>}
-    {importedQuery.data?.truncated && <p className="harvester-notice">Only the most recent {importedQuery.data.scanned} imported references were scanned. Collections and counts may be incomplete.</p>}
-    {!importedQuery.isPending && !importedQuery.isError && importedSummaries.length === 0 && <p>No unassigned Vogue collection imports were found.</p>}
-    <div className="harvester-gallery">
-      {importedSummaries.map(summary => <CollectionCard key={summary.key}
-        cover={webLink(summary.coverPreviewUrl)}
-        eyebrow={summary.house || 'HOUSE UNRECORDED'}
-        title={summary.collection || summary.title || [summary.house, summary.season].filter(Boolean).join(' ') || 'Imported collection'}
-        detail={[summary.season, summary.year].filter(Boolean).join(' ')}
-        count={summary.imageCount}
-        note="Not yet assigned"
-        onOpen={() => onOpen({ kind: 'imported', summary })} />)}
-    </div>
-  </>;
+  if (overview) {
+    const events = recentActivity(entries, activity.data?.jobs ?? []);
+    const stats = [
+      {
+        label: "Imported collections",
+        value: importedQuery.data?.summaries.length,
+        section: "collections",
+      },
+      { label: "Manual collections", value: total, section: "collections" },
+      { label: "References", value: activity.data?.references, section: "references" },
+      { label: "With saved images", value: activity.data?.withImages, section: "references" },
+    ] as const;
+    return (
+      <>
+        <div className="archive-stats">
+          {stats.map((stat) => (
+            <div key={stat.label}>
+              <Link to="/archive" search={{ section: stat.section, page: 0 }}>
+                <span>{stat.value?.toLocaleString() ?? "—"}</span>
+                <p>{stat.label}</p>
+              </Link>
+            </div>
+          ))}
+        </div>
+        <div className="overview-panels">
+          <section>
+            <div className="section-heading">
+              <h2>Recent collections</h2>
+              <Link to="/archive" search={{ section: "collections", page: 0 }}>
+                Browse all <ArrowRight size={15} />
+              </Link>
+            </div>
+            {feedback}
+            {empty ? emptyMessage : <div className="harvester-gallery">{recent.map(card)}</div>}
+          </section>
+          <section>
+            <div className="section-heading">
+              <h2>Recent activity</h2>
+              <Link to="/archive" search={{ section: "jobs", page: 0 }}>
+                Job queue <ArrowRight size={15} />
+              </Link>
+            </div>
+            {activity.isPending && <p role="status">Loading activity…</p>}
+            {activity.isError && (
+              <p role="alert">
+                Activity and totals could not be refreshed.{" "}
+                <button className="secondary-button" onClick={() => void activity.refetch()}>
+                  Retry
+                </button>
+              </p>
+            )}
+            {activity.isSuccess && empty && !events.length && <p>No activity yet.</p>}
+            <ol className="archive-activity">
+              {events.map((event) => {
+                const body = (
+                  <>
+                    <strong>{event.title}</strong>
+                    <span>{event.detail}</span>
+                    <time dateTime={event.at}>
+                      {new Date(event.at).toLocaleString(undefined, {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </time>
+                  </>
+                );
+                return (
+                  <li key={event.kind + event.id}>
+                    {event.kind === "job" ? (
+                      <Link to="/archive" search={{ section: "jobs", page: 0 }}>
+                        {body}
+                      </Link>
+                    ) : (
+                      <button type="button" onClick={() => onOpen(event.entry.target)}>
+                        {body}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        </div>
+      </>
+    );
+  }
+
+  const q = filter.trim().toLowerCase();
+  const matches = (entry: Entry) =>
+    [entry.title, entry.house, entry.detail].join(" ").toLowerCase().includes(q);
+  const filteredImports = imported.filter(matches);
+  const filteredManual = manual.filter(matches);
+  return (
+    <>
+      {!empty && (
+        <div className="search-bar library-search">
+          <Search size={18} />
+          <input
+            type="search"
+            aria-label="Search collections"
+            placeholder="Search by house, collection, season or year"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+        </div>
+      )}
+      {total > 20 && (
+        <p className="harvester-notice">
+          Search includes imports and the current page of manual collections.
+        </p>
+      )}
+      {feedback}
+      {empty && emptyMessage}
+      {!!filteredImports.length && (
+        <section className="library-group">
+          <div className="section-heading">
+            <h2>Imported collections</h2>
+            <span>{filteredImports.length} unassigned</span>
+          </div>
+          <div className="harvester-gallery">{filteredImports.map(card)}</div>
+        </section>
+      )}
+      {!!filteredManual.length && (
+        <section className="library-group">
+          <div className="section-heading">
+            <h2>Manual collections</h2>
+            <span>{total} total</span>
+          </div>
+          <div className="harvester-gallery">{filteredManual.map(card)}</div>
+        </section>
+      )}
+      {q &&
+        !empty &&
+        importedQuery.isSuccess &&
+        !filteredImports.length &&
+        !filteredManual.length && (
+          <div className="empty-state">
+            <h2>No matches</h2>
+            <button className="secondary-button" onClick={() => setFilter("")}>
+              Clear search
+            </button>
+          </div>
+        )}
+      {(page > 0 || total > 20) && (
+        <div className="private-pagination">
+          <button
+            className="secondary-button"
+            disabled={page === 0}
+            onClick={() => onPage(page - 1)}
+          >
+            Previous collections
+          </button>
+          <span>Page {page + 1}</span>
+          <button
+            className="secondary-button"
+            disabled={(page + 1) * 20 >= total}
+            onClick={() => onPage(page + 1)}
+          >
+            Next collections
+          </button>
+        </div>
+      )}
+    </>
+  );
 }
 
 // ----- References panel -----------------------------------------------------
@@ -168,7 +443,12 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
   const activeGroup = activeIndex >= 0 ? groups[activeIndex] ?? null : null;
 
   return <section aria-label="Collection references">
-    <div className="section-heading"><h2>{heading}</h2><span>{count} saved {count === 1 ? 'image' : 'images'}</span></div>
+      <div className="section-heading">
+        <h2>{heading}</h2>
+        <span>
+          {count} {count === 1 ? "reference" : "references"}
+        </span>
+      </div>
     {note && <p>{note}</p>}
     {children}
     {loading && <p>Loading references…</p>}
@@ -276,79 +556,136 @@ export function CollectionGallery({ collectionId, userId }: { collectionId: stri
   </ReferencesPanel>;
 }
 
-export function ManualCollectionGallery({ collection, userId, onBack, onEdit }: {
+export function ManualCollectionGallery({
+  collection,
+  userId,
+  backLabel,
+  onBack,
+  onEdit,
+}: {
   collection: ManualCollectionRow;
   userId: string;
+  backLabel: string;
   onBack: () => void;
   onEdit: () => void;
 }) {
   const sourceUrl = webLink(collection.source_url);
-  return <section aria-label="Saved collection">
-    <div className="harvester-actions">
-      <button type="button" className="secondary-button" onClick={onBack}><ChevronLeft size={15} />Back to library</button>
-      <button type="button" className="secondary-button" onClick={onEdit}>Edit record & notes</button>
-    </div>
-    <div className="page-heading">
-      <div>
-        <div className="eyebrow">{collection.house || 'HOUSE UNRECORDED'} · {collection.rights}</div>
-        <h1>{collection.title}</h1>
-        <p>{[collection.season, collection.year, collection.category].filter(Boolean).join(' · ')}</p>
-        {collection.attribution && <p><strong>Attribution:</strong> {collection.attribution}</p>}
+  return (
+    <section aria-label="Saved collection">
+      <div className="harvester-actions">
+        <button type="button" className="secondary-button" onClick={onBack}>
+          <ChevronLeft size={15} />
+          {backLabel}
+        </button>
+        <button type="button" className="secondary-button" onClick={onEdit}>
+          Edit record & notes
+        </button>
       </div>
-    </div>
-    {sourceUrl && <a className="harvester-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">Open source collection <ExternalLink size={12} /></a>}
-    <CollectionGallery collectionId={collection.id} userId={userId} />
-  </section>;
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow">
+            {collection.house || "HOUSE UNRECORDED"} · {collection.rights}
+          </div>
+          <h1>{collection.title}</h1>
+          <p>
+            {[collection.season, collection.year, collection.category].filter(Boolean).join(" · ")}
+          </p>
+          {collection.attribution && (
+            <p>
+              <strong>Attribution:</strong> {collection.attribution}
+            </p>
+          )}
+        </div>
+      </div>
+      {sourceUrl && (
+        <a className="harvester-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+          Open source collection <ExternalLink size={12} />
+        </a>
+      )}
+      <CollectionGallery collectionId={collection.id} userId={userId} />
+    </section>
+  );
 }
 
-export function ImportedCollectionGallery({ collectionKey, summary, userId, onBack }: {
+export function ImportedCollectionGallery({
+  collectionKey,
+  summary,
+  userId,
+  backLabel,
+  onBack,
+}: {
   collectionKey: string;
   summary: ImportedCollectionSummary;
   userId: string;
+  backLabel: string;
   onBack: () => void;
 }) {
   const [page, setPage] = useState(0);
   const client = useQueryClient();
   const load = useServerFn(listImportedCollectionReferences);
   const query = useQuery({
-    queryKey: ['imported-collection', userId, collectionKey, page],
+    queryKey: ["imported-collection", userId, collectionKey, page],
     queryFn: () => load({ data: { key: collectionKey, page } }),
   });
   const records = (query.data?.records ?? []) as unknown as ReferenceRecord[];
   const count = query.data?.count ?? 0;
-  const title = summary.collection || summary.title || [summary.house, summary.season].filter(Boolean).join(' ') || 'Imported collection';
+  const title = importedTitle(summary);
   const sourceUrl = webLink(collectionKey);
-  return <section aria-label="Imported collection">
-    <div className="harvester-actions">
-      <button type="button" className="secondary-button" onClick={onBack}><ChevronLeft size={15} />Back to library</button>
-    </div>
-    <div className="page-heading">
-      <div>
-        <div className="eyebrow">{summary.house || 'HOUSE UNRECORDED'} · IMPORTED, NOT YET ASSIGNED</div>
-        <h1>{title}</h1>
-        <p>{[summary.season, summary.year].filter(Boolean).join(' ')}</p>
-        <p>These references were imported from one collection page. Assigning individual references moves them into a saved collection; anything unassigned stays here.</p>
+  return (
+    <section aria-label="Imported collection">
+      <div className="harvester-actions">
+        <button type="button" className="secondary-button" onClick={onBack}>
+          <ChevronLeft size={15} />
+          {backLabel}
+        </button>
       </div>
-    </div>
-    {sourceUrl && <a className="harvester-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">Open source collection <ExternalLink size={12} /></a>}
-    {query.data?.truncated && <p className="harvester-notice">Only the most recent imported references were scanned. Images and counts may be incomplete.</p>}
-    <ReferencesPanel
-      heading="Imported looks"
-      records={records}
-      count={count}
-      page={page}
-      onPage={setPage}
-      loading={query.isPending}
-      error={query.isError}
-      onRetry={() => void query.refetch()}
-      disabled={query.isFetching}
-      emptyText="No unassigned references remain in this imported collection.">
-      <AssignReferences ids={records.map(record => record.id)} userId={userId} disabled={query.isPending}
-        onAssigned={() => {
-          setPage(0);
-          void client.invalidateQueries({ queryKey: ['imported-collections', userId] });
-          void client.invalidateQueries({ queryKey: ['collection-summaries', userId] });
-        }} />
-    </ReferencesPanel>
-  </section>;
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow">
+            {summary.house || "HOUSE UNRECORDED"} · IMPORTED, NOT YET ASSIGNED
+          </div>
+          <h1>{title}</h1>
+          <p>{importedSeason(summary)}</p>
+          <p>
+            These references were imported from one collection page. Assigning individual references
+            moves them into a saved collection; anything unassigned stays here.
+          </p>
+        </div>
+      </div>
+      {sourceUrl && (
+        <a className="harvester-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+          Open source collection <ExternalLink size={12} />
+        </a>
+      )}
+      {query.data?.truncated && (
+        <p className="harvester-notice">
+          Only the most recent imported references were scanned. Images and counts may be
+          incomplete.
+        </p>
+      )}
+      <ReferencesPanel
+        heading="Imported looks"
+        records={records}
+        count={count}
+        page={page}
+        onPage={setPage}
+        loading={query.isPending}
+        error={query.isError}
+        onRetry={() => void query.refetch()}
+        disabled={query.isFetching}
+        emptyText="No unassigned references remain in this imported collection."
+      >
+        <AssignReferences
+          ids={records.map((record) => record.id)}
+          userId={userId}
+          disabled={query.isPending}
+          onAssigned={() => {
+            setPage(0);
+            void client.invalidateQueries({ queryKey: ["imported-collections", userId] });
+            void client.invalidateQueries({ queryKey: ["collection-summaries", userId] });
+          }}
+        />
+      </ReferencesPanel>
+    </section>
+  );
 }
