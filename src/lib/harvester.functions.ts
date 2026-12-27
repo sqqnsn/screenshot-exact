@@ -26,7 +26,7 @@ export const getHarvester = createServerFn({method:'GET'}).middleware([requireSu
  return {sources:sources.data??[],jobs:jobs.data??[],records:rows};
 });
 export const saveHarvesterSource=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({id:z.uuid().optional(),source:sourceInput}).parse(v)).handler(async({data,context})=>{
- const values={...data.source,rules:data.source.rules as Json,next_run_at:data.source.schedule==='manual'?null:new Date(Date.now()+(data.source.schedule==='daily'?86400000:604800000)).toISOString()};
+ const values={...data.source,rules:data.source.rules as NonNullable<Json>,next_run_at:data.source.schedule==='manual'?null:new Date(Date.now()+(data.source.schedule==='daily'?86400000:604800000)).toISOString()};
  const query=data.id?context.supabase.from('harvester_sources').update(values).eq('id',data.id).eq('user_id',context.userId):context.supabase.from('harvester_sources').insert({...values,user_id:context.userId});const {data:row,error}=await query.select('id').single();if(error)throw new Error('Source rules could not be saved.');return row;
 });
 export const startHarvesterJob=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({source_id:z.uuid()}).parse(v)).handler(async({data,context})=>{

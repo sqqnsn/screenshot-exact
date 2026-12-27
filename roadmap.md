@@ -11,3 +11,8 @@
 - [ ] The Harvester: private source rules and monitored, pausable, retryable jobs.
 - [ ] The Harvester: configurable retrieval schedules, attribution and media-retention permissions.
 - [ ] Prioritize contemporary runway through sources with verified automated access and image-retention rights; historical museums optional.
+
+## Library v1
+- [x] Private collection assignments and non-destructive removal.
+- [x] Reuse reference selection and show collection galleries with documented ordering.
+- [x] Essential validation and basic smoke check — creation, assignment, mobile link-only gallery and removal passed; temporary data cleaned up. Actual retained-image previews not exercised (no existing acquired images).

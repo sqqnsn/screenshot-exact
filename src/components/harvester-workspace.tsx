@@ -9,6 +9,8 @@ import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
 import { HarvesterHtmlImport } from '@/components/harvester-html-import';
 import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/harvester/manual-runner';
 import type { PrivateArchiveSection } from '@/lib/private-archive';
+import { AssignReferences } from '@/components/collection-library';
+import { documentedLook, retainedPreview } from '@/lib/library';
 
 type Snapshot = Awaited<ReturnType<typeof getHarvester>>;
 type RecordRow = Snapshot['records'][number];
@@ -317,6 +319,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       {visible.length > 0 && <div className="harvester-actions harvester-selection">
         <button type="button" className="secondary-button" disabled={!!action} onClick={() => setSelected(allSelected ? [] : visible.map(record => record.id))}>{allSelected ? 'Clear selection' : 'Select all visible'}</button>
         <span aria-live="polite">{selectedIds.length} selected</span>
+        <AssignReferences ids={selectedIds} userId={userId} disabled={!!action} onAssigned={() => setSelected([])} />
         <HarvesterDelete kind="reference" ids={selectedIds} label="Selected references" bulk disabled={!!action} onDelete={deleteItem} />
       </div>}
       {!visible.length ? <div className="empty-state harvester-panel"><h2>{data.records.length ? 'No matching references' : 'No acquired references yet'}</h2><p>{data.records.length ? 'Change your search or source filter.' : 'Run an acquisition to populate this gallery.'}</p></div> :
@@ -329,40 +332,45 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   </section>;
 }
 
-function ReferenceCard({ record, source, disabled, onDelete, selected, onSelect }: {
+export function ReferenceCard({ record, source, disabled, onDelete, selected = false, onSelect, onRemove }: {
   record: RecordRow;
   source: string;
   disabled: boolean;
-  onDelete: DeleteHandler;
-  selected: boolean;
-  onSelect: (checked: boolean) => void;
+  onDelete?: DeleteHandler;
+  selected?: boolean;
+  onSelect?: (checked: boolean) => void;
+  onRemove?: () => void;
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const preview = webLink(record.preview_url);
+  const preview = webLink(retainedPreview(record));
+  const look = documentedLook(record);
   const sourceUrl = webLink(record.source_url);
   const licenseUrl = webLink(record.license_url);
   const imageLink = webLink(record.image_url);
   return <article className="harvester-reference" data-selected={selected}>
     <div className="harvester-preview">
-      <label className="harvester-select-card">
+      {onSelect && <label className="harvester-select-card">
         <input type="checkbox" checked={selected} disabled={disabled} onChange={event => onSelect(event.target.checked)} aria-label={'Select ' + record.title} />
         <span>Select</span>
-      </label>
+      </label>}
       {preview && failedUrl !== preview ? <a href={preview} target="_blank" rel="noopener noreferrer" aria-label={'Open full image: ' + record.title}><img src={preview} alt={record.title} loading="lazy" onError={() => setFailedUrl(preview)} /></a> :
         <div className="image-pending"><Image size={26} /><span>{record.asset_id ? 'Preview unavailable' : 'Link only'}</span>{record.asset_id && <small>Refresh to try again</small>}</div>}
     </div>
     <div className="harvester-reference-body">
       <div className="harvester-line"><span className="eyebrow">{source}</span><span className="harvester-status">{record.rights}</span></div>
       <h3>{record.title}</h3>
+      {look !== null && <p><strong>Documented look:</strong> {look}</p>}
       <p>{[record.designer, record.fashion_house, record.season].filter(Boolean).join(' · ')}</p>
       <p><strong>Attribution:</strong> {record.attribution || 'Not supplied'}</p>
       <p><strong>License:</strong> {licenseUrl ? <a className="harvester-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license || 'License details'} <ExternalLink size={12} /></a> : record.license || 'Not supplied'}</p>
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
+      {onRemove && <details><summary>Original metadata</summary><p>{record.collection}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11 }}>{JSON.stringify(record.raw_metadata, null, 2)}</pre></details>}
       <div className="harvester-actions">
         {!record.asset_id && imageLink && <a className="secondary-button" href={imageLink} target="_blank" rel="noopener noreferrer">Image link <ExternalLink size={13} /></a>}
         {sourceUrl && <a className="secondary-button" href={sourceUrl} target="_blank" rel="noopener noreferrer">Original source <ExternalLink size={13} /></a>}
-        <HarvesterDelete kind="reference" ids={[record.id]} label={record.title}
-          hasImage={!!record.asset_id} disabled={disabled} onDelete={onDelete} />
+        {onDelete && <HarvesterDelete kind="reference" ids={[record.id]} label={record.title}
+          hasImage={!!record.asset_id} disabled={disabled} onDelete={onDelete} />}
+        {onRemove && <button type="button" className="secondary-button" disabled={disabled} onClick={onRemove}>Remove from collection</button>}
       </div>
     </div>
   </article>;

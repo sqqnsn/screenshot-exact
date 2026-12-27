@@ -18,7 +18,7 @@ async function boundedImage(url: string) {
 export async function processJob(client:Client, jobId:string) {
  const token=crypto.randomUUID(); const { data: claims,error:claimError }=await client.rpc('claim_harvester_job',{p_job_id:jobId,p_token:token}); if(claimError) throw claimError; const job=claims?.[0]; if(!job) return { done:true, note:'Job is paused, complete or already processing.' };
  let sourceLocked=false;
- async function finish(values:Database['public']['Tables']['harvester_jobs']['Update']) { const { error }=await client.from('harvester_jobs').update({...values,lease_until:null,lease_token:null,updated_at:new Date().toISOString()}).eq('id',job.id).eq('lease_token',token).eq('status','running'); if(error)throw error; }
+ async function finish(values:Database['public']['Tables']['harvester_jobs']['Update']) { const { error }=await client.from('harvester_jobs').update({...values,lease_until:null,lease_token:null,updated_at:new Date().toISOString()}).eq('id',jobId).eq('lease_token',token).eq('status','running'); if(error)throw error; }
  try {
   const { data:source,error }=await client.from('harvester_sources').select('*').eq('id',job.source_id).eq('user_id',job.user_id).single(); if(error || !source)throw new Error('Source unavailable.');
   if(!source.enabled){await finish({status:'paused',error:'Source is paused.'});return {done:true};}
@@ -38,7 +38,7 @@ export async function processJob(client:Client, jobId:string) {
   // Re-read the persisted pause state immediately before committing progress.
   const {data:state,error:stateError}=await client.from('harvester_jobs').select('status,lease_token').eq('id',job.id).single(); if(stateError)throw stateError;
   if(state.status!=='running'||state.lease_token!==token)return {done:true};
-  if(!existing){const {error:writeError}=await client.from('harvester_records').upsert({...item,raw_metadata:item.raw_metadata as Json,user_id:job.user_id,source_id:job.source_id,asset_id:assetId,sequence_kind:item.look_number?'documented':'unknown'},{onConflict:'user_id,source_id,external_id',ignoreDuplicates:true});if(writeError)throw writeError;}
+  if(!existing){const {error:writeError}=await client.from('harvester_records').upsert({...item,raw_metadata:item.raw_metadata as NonNullable<Json>,user_id:job.user_id,source_id:job.source_id,asset_id:assetId,sequence_kind:item.look_number?'documented':'unknown'},{onConflict:'user_id,source_id,external_id',ignoreDuplicates:true});if(writeError)throw writeError;}
   const cursor=job.cursor+1;await finish({cursor,acquired:job.acquired+(existing?0:1),duplicates:job.duplicates+(duplicate?1:0),skipped:job.skipped+(item.rights==='authorized'?0:1),status:cursor>=candidates.length?'completed':'pending',error:null});return {done:cursor>=candidates.length,delay:source.interval_seconds*1000};
  }catch(error){console.error('Harvester acquisition stopped',error instanceof Error?error.message:'Unknown source failure'); await finish({status:'paused',error:error instanceof Error?error.message:'Acquisition stopped. Check source permissions and retry.'});return {done:true};}
  finally { if(sourceLocked)await client.from('harvester_sources').update({lease_until:null}).eq('id',job.source_id); }

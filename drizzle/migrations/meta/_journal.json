@@ -15,6 +15,13 @@
       "when": 1798245942824,
       "tag": "0001_harvester_sources_jobs_assets",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798332901177,
+      "tag": "0002_collection_reference_library",
+      "breakpoints": true
     }
   ]
 }

@@ -66,6 +66,43 @@ export type Database = {
         }
         Relationships: []
       }
+      collection_references: {
+        Row: {
+          collection_id: string
+          created_at: string
+          reference_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          collection_id: string
+          created_at?: string
+          reference_id: string
+          user_id?: string
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string
+          reference_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_references_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "archive_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_references_reference_id_fkey"
+            columns: ["reference_id"]
+            isOneToOne: false
+            referencedRelation: "harvester_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       harvester_assets: {
         Row: {
           byte_size: number
