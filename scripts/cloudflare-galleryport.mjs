@@ -1,3 +1,4 @@
+class BrowserRunError extends Error {}
 // Server-side only. Run with a narrowly scoped Browser Run API token.
 export async function galleryPort({ page }, options) {
   // Check the remote runtime before navigation or any other work.
@@ -111,13 +112,24 @@ export async function runBrowserGallery(options, env = process.env, fetcher = fe
       signal: AbortSignal.timeout(75000)
     });
     session = response.headers.get('cf-browser-session-id');
-    if (!response.ok) throw new Error('Browser Run returned HTTP ' + response.status + '.');
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null);
+      const errors = Array.isArray(payload?.errors) ? payload.errors : [];
+      const codes = errors.map(e => e?.code).filter(n => Number.isSafeInteger(n)).slice(0, 5);
+      const details = errors.map(e => typeof e?.message === 'string' ? e.message : '').join(' ');
+      const category = /daily|time limit|quota|usage limit/i.test(details) ? 'quota' :
+        /concurren|too many browsers/i.test(details) ? 'concurrency' :
+        /rate limit|too many requests/i.test(details) ? 'rate-limit' : 'unspecified';
+      throw new BrowserRunError('Browser Run returned HTTP ' + response.status + ' (category: ' + category +
+        ', codes: ' + (codes.join(',') || 'none') + ').');
+    }
     const body = await response.json();
     if (!body.success || !body.result) throw new Error('Browser Run did not return a successful result.');
     return body.result;
   } catch (error) {
     // Never include HTTP response bodies, headers, or credentials in logs.
-    if (error instanceof Error && /^Browser Run (returned HTTP \d+\.|did not return a successful result\.)$/.test(error.message)) throw error;
+    if (error instanceof BrowserRunError) throw error;
+    if (error instanceof Error && /^Browser Run (returned HTTP \d+ \(category: [a-z-]+, codes: [\d,]+|none\)\.|did not return a successful result\.)$/.test(error.message)) throw error;
     throw new Error('Browser Run request failed or returned an invalid response.');
   } finally {
     if (session && /^[a-z0-9-]{1,100}$/i.test(session)) {
