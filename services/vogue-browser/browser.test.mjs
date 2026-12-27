@@ -6,11 +6,19 @@ import { createPlaywrightPort, walkGallery } from './gallery.mjs';
 
 const pageUrl = 'https://www.vogue.com/fashion-shows/spring-2011-ready-to-wear/d-g';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL1sAAAAASUVORK5CYII=', 'base64');
-const fixture = '<!doctype html><title>Fixture</title><main><button onclick="document.querySelector(\'dialog\').showModal()">View all</button>' +
-  '<dialog><figure data-look-number="1" data-credit="Example"><img src="https://assets.vogue.com/photos/a/master/w_1280/a.jpg"></figure>' +
-  '<button aria-label="Next slide" onclick="this.previousElementSibling.dataset.lookNumber=2;this.previousElementSibling.querySelector(\'img\').src=\'https://assets.vogue.com/photos/b/master/w_2560/b.jpg\';this.disabled=true">Next</button></dialog></main>';
+const slideshow = pageUrl + '/slideshow/collection';
+const photo = (id, width) => 'https://assets.vogue.com/photos/' + id + '/master/w_' + width + '/' + id + '.jpg';
+const fixture = '<!doctype html><title>Fixture</title><main>' +
+  '<a href="' + pageUrl + '/slideshow/backstage">View all</a>' +
+  '<figure data-look-number="1"><img src="' + photo('wrong', 2560) + '"></figure>' +
+  '<a href="' + slideshow + '">View all</a></main>';
+const gallery = '<!doctype html><title>Fixture runway</title><main>' +
+  '<img src="' + photo('a', 2560) + '">' +
+  '<img src="' + photo('related', 2560) + '">' +
+  '<div aria-roledescription="carousel"><figure data-credit="Example"><img src="' + photo('a', 1280) + '"><span>1 / 2</span></figure>' +
+  '<button aria-label="Next slide" onclick="this.previousElementSibling.querySelector(\'span\').textContent=\'2 / 2\';this.previousElementSibling.querySelector(\'img\').src=\'' + photo('b', 2560) + '\';this.disabled=true">Next</button></div></main>';
 
-test('Playwright opens View all and advances the rendered gallery', async () => {
+test('Playwright follows only the requested runway slideshow and advances numbered looks', async () => {
   const browser = await chromium.launch({
     headless: true,
     ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}),
@@ -25,7 +33,9 @@ test('Playwright opens View all and advances the rendered gallery', async () => 
           abort: () => original.abort(),
           continue: () => original.request().url() === pageUrl
             ? original.fulfill({ contentType: 'text/html', body: fixture })
-            : original.fulfill({ contentType: 'image/png', body: png }),
+            : original.request().url() === slideshow
+              ? original.fulfill({ contentType: 'text/html', body: gallery })
+              : original.fulfill({ contentType: 'image/png', body: png }),
         }));
         return context;
       },
@@ -37,9 +47,12 @@ test('Playwright opens View all and advances the rendered gallery', async () => 
       assert.equal(result.images.length, 2);
       assert.equal(result.images[0].lookNumber, 1);
       assert.equal(result.images[1].lookNumber, 2);
-      assert.equal(result.stoppedBecause, 'navigation-ended');
+      assert.equal(result.stoppedBecause, 'gallery-complete');
+      assert.equal(result.images[0].url, photo('a', 2560));
+      assert.equal(result.images[1].url, photo('b', 2560));
       assert.ok(result.diagnostics.viewAllSelector);
       assert.ok(result.diagnostics.nextSelector);
     } finally { await port.close(); }
   } finally { await browser.close(); }
 });
+

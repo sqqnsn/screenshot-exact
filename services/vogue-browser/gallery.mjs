@@ -40,10 +40,11 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
   const fingerprints = new Set();
   const deadline = Date.now() + deadlineMs;
   let slidesRead = 0, stoppedBecause = 'max-slides', viewAllSelector = null, nextSelector = null;
+  const galleryTotals = new Set();
   await port.open(url);
   viewAllSelector = await port.viewAll();
   if (viewAllSelector) await port.wait(Math.min(pacingMs, 1500));
-  if (!viewAllSelector) warnings.push('View all was not found; checking the current gallery.');
+  if (!viewAllSelector) warnings.push('No verified runway slideshow link was found.');
   for (let n = 0; n < maxSlides; n++) {
     if (Date.now() >= deadline) { stoppedBecause = 'deadline'; break; }
     const slide = await port.read();
@@ -56,6 +57,7 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
     const fingerprint = [...new Set(valid.flatMap(v => v.variants.map(x => x.id)))].sort().join('|');
     slidesRead++;
     for (const { image, variants } of valid) {
+      if (Number.isInteger(image.galleryTotal) && image.galleryTotal > 0) galleryTotals.add(image.galleryTotal);
       for (const v of variants) {
         if (!photos.has(v.id) && photos.size >= 100) continue;
         let p = photos.get(v.id);
@@ -71,6 +73,14 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
         }
       }
     }
+    // A complete numbered thumbnail grid needs no additional carousel clicks.
+    if (galleryTotals.size === 1) {
+      const total = [...galleryTotals][0];
+      const looks = new Set([...photos.values()].map(photo => photo.lookNumber));
+      if (total <= 100 && Array.from({ length: total }, (_, i) => i + 1).every(n => looks.has(n))) {
+        stoppedBecause = 'gallery-complete'; break;
+      }
+    }
     if (photos.size >= 100) { stoppedBecause = 'image-limit'; break; }
     if (fingerprints.has(fingerprint)) { stoppedBecause = 'repeat'; break; }
     fingerprints.add(fingerprint);
@@ -83,7 +93,7 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
     }
     await port.wait(pacingMs);
   }
-  const images = [...photos.values()].map((p, i) => ({
+  const images = [...photos.values()].sort((a, b) => (a.lookNumber ?? Infinity) - (b.lookNumber ?? Infinity)).map((p, i) => ({
     url: p.url, width: p.width, alternativeUrls: [...p.alternatives].filter(u => u !== p.url).slice(0, 20),
     lookNumber: p.lookNumber, credit: p.credit, caption: p.caption, alt: p.alt, sourceOrder: i + 1,
   }));
@@ -97,8 +107,85 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
     diagnostics: { viewAllSelector, nextSelector } };
 }
 
-// The browser port only navigates to the validated collection. Other document
-// navigations and non-Vogue requests are blocked, including redirects.
+// Only the requested collection and its dedicated runway slideshow can be opened.
+export function runwayGalleryUrl(input) {
+  const url = collectionUrl(input);
+  return url ? url.replace(/\/$/, '') + '/slideshow/collection' : null;
+}
+
+export function sameRunwayGallery(input, collection) {
+  if (typeof input !== 'string' || !input || typeof collection !== 'string') return false;
+  try {
+    const u = new URL(input, collection);
+    const expected = runwayGalleryUrl(collection);
+    if (!expected || u.protocol !== 'https:' || u.username || u.password || u.port || u.search) return false;
+    u.hash = '';
+    return u.href.replace(/\/$/, '') === expected;
+  } catch { return false; }
+}
+
+// Runs in the slideshow document. Require a documented look number, or an image
+// variant of an already-numbered look. Never sweep the main collection page.
+export function readRunwayPhotos() {
+  const scope = document.body;
+  if (!scope) return [];
+  const entries = [];
+  const lookIndex = (value, bare = false) => {
+    const text = (value || '').trim().replace(/\s+/g, ' ');
+    const match = text.match(/^Look\s+(\d{1,3})$/i) ||
+      text.match(/^(\d{1,3})\s*\/\s*(\d{1,3})$/) ||
+      (bare ? text.match(/^(\d{1,3})$/) : null);
+    const position = Number(match?.[1]);
+    return position > 0 && (!match?.[2] || position <= Number(match[2])) ?
+      { number: position, total: match[2] ? Number(match[2]) : null } : null;
+  };
+  const id = value => {
+    try {
+      const u = new URL(value, document.baseURI);
+      if (u.protocol !== 'https:' || u.hostname !== 'assets.vogue.com' || !u.pathname.startsWith('/photos/')) return null;
+      const parts = decodeURIComponent(u.pathname).split('/');
+      return parts[2] + '/' + parts.at(-1);
+    } catch { return null; }
+  };
+  for (const img of scope.querySelectorAll('img')) {
+    if (img.closest('nav,header,footer,aside,[data-ad]')) continue;
+    const src = img.currentSrc || img.getAttribute('src') || img.getAttribute('data-src') || '';
+    const alternatives = [];
+    for (const attr of ['srcset', 'data-srcset']) {
+      const tokens = (img.getAttribute(attr) || '').match(/https?:\/\/\S+/g) || [];
+      alternatives.push(...tokens.map(t => t.replace(/,+$/, '')));
+    }
+    for (const attr of ['src', 'data-src', 'data-original']) {
+      const value = img.getAttribute(attr);
+      if (value) alternatives.push(value);
+    }
+    const key = id(src) || alternatives.map(id).find(Boolean);
+    if (!key) continue;
+    const matching = alternatives.filter(url => id(url) === key);
+    let position = null, credit = null;
+    for (let element = img, depth = 0; element && element !== scope && depth < 8; element = element.parentElement, depth++) {
+      if (element !== img && element.querySelectorAll('img').length !== 1) break;
+      const match = lookIndex(element.textContent) ||
+        lookIndex(element.getAttribute('data-look-number'), true) ||
+        lookIndex(element.getAttribute('data-look'), true) ||
+        lookIndex(element.getAttribute('aria-posinset'), true) ||
+        lookIndex(element.getAttribute('aria-label'));
+      if (match && (!position || (match.number === position.number && match.total))) position = match;
+      credit ||= element.getAttribute('data-credit');
+    }
+    entries.push({ src: id(src) === key ? src : matching[0], alternatives: matching, key,
+      lookNumber: position?.number || null, galleryTotal: position?.total || null, credit, alt: img.getAttribute('alt') || null });
+  }
+  const known = new Map();
+  for (const entry of entries) if (entry.lookNumber) known.set(entry.key, entry.lookNumber);
+  return entries.flatMap(({key, ...entry}) => {
+    const number = entry.lookNumber || known.get(key);
+    return number ? [{ ...entry, lookNumber: number }] : [];
+  }).sort((a, b) => a.lookNumber - b.lookNumber);
+}
+
+// The browser port only navigates to the validated collection or its runway
+// slideshow. Other document navigations and non-Vogue requests are blocked.
 export async function createPlaywrightPort(browser) {
   const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: false });
   let target = null;
@@ -109,7 +196,8 @@ export async function createPlaywrightPort(browser) {
       try { u = new URL(req.url()); } catch { return route.abort(); }
       if (u.protocol !== 'https:' || u.username || u.password || u.port ||
           !(u.hostname === 'vogue.com' || u.hostname.endsWith('.vogue.com'))) return route.abort();
-      if (req.isNavigationRequest() && collectionUrl(u.href) !== target) return route.abort();
+      if (req.isNavigationRequest() && (!target ||
+          (collectionUrl(u.href)?.replace(/\/$/, '') !== target.replace(/\/$/, '') && !sameRunwayGallery(u.href, target)))) return route.abort();
       return route.continue();
     });
     await context.routeWebSocket('**/*', socket => socket.close());
@@ -126,6 +214,11 @@ export async function createPlaywrightPort(browser) {
       }
       return null;
     };
+    const expandRunwayGrid = async () => {
+      if (sameRunwayGallery(page.url(), target)) {
+        await visibleClick(['button:text-is("Show Collection")', '[role="button"]:text-is("Show Collection")']);
+      }
+    };
     return {
       async open(url) {
         target = collectionUrl(url);
@@ -135,39 +228,58 @@ export async function createPlaywrightPort(browser) {
         await page.waitForTimeout(1000);
       },
       async viewAll() {
-        return visibleClick(['button:text-is("View all")', 'button:text-is("View All")',
-          '[role="button"]:text-is("View all")', '[role="button"]:text-is("View All")',
-          'a:text-is("View all")', 'a:text-is("View All")']);
+        if (sameRunwayGallery(page.url(), target)) {
+          await expandRunwayGrid();
+          return 'runway-slideshow';
+        }
+        if (collectionUrl(page.url())?.replace(/\/$/, '') !== target.replace(/\/$/, '')) {
+          throw new Error('The requested Vogue collection was not loaded.');
+        }
+        // A generic View all button may belong to Backstage or Latest from the
+        // designer. Follow only a link proven to target this collection.
+        const links = page.getByRole('link', { name: /^view all$/i });
+        for (let i = 0; i < Math.min(await links.count(), 20); i++) {
+          const link = links.nth(i);
+          const href = await link.getAttribute('href');
+          if (href && sameRunwayGallery(href, target) && await link.isVisible()) {
+            await link.click({ timeout: 5000 });
+            if (sameRunwayGallery(page.url(), target)) {
+              await expandRunwayGrid();
+              return 'runway-view-all-link';
+            }
+            if (collectionUrl(page.url())?.replace(/\/$/, '') !== target.replace(/\/$/, '')) {
+              throw new Error('View all left the requested Vogue collection.');
+            }
+          }
+        }
+        const expected = runwayGalleryUrl(target);
+        // The slideshow is Vogue's public, collection-specific runway page.
+        // Require an actual matching link on the page before following it.
+        const verifiedLink = await page.locator('a[href]').evaluateAll((anchors, url) =>
+          anchors.some(anchor => {
+            try {
+              const href = new URL(anchor.href);
+              if (href.search || href.username || href.password || href.port) return false;
+              href.hash = '';
+              return href.href.replace(/\/$/, '') === url;
+            } catch { return false; }
+          }), expected);
+        if (!verifiedLink) return null;
+        const response = await page.goto(expected, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        if (!response || response.status() >= 400 || !sameRunwayGallery(page.url(), target)) {
+          throw new Error('Runway slideshow did not load.');
+        }
+        await page.waitForTimeout(1000);
+        // Some slideshow layouts hide the collection thumbnails until expanded.
+        await expandRunwayGrid();
+        return 'runway-slideshow-link';
       },
       async read() {
-        return page.evaluate(() => {
-          const dialogs = [...document.querySelectorAll('dialog[open], [role="dialog"]')].filter(e => e.getClientRects().length);
-          const scope = dialogs.at(-1) || document.querySelector('main, [role="main"]') || document;
-          const out = [];
-          for (const img of scope.querySelectorAll('img')) {
-            if (!img.getClientRects().length || img.closest('nav,header,footer,aside,[data-ad]')) continue;
-            const src = img.currentSrc || img.getAttribute('src') || img.getAttribute('data-src') || '';
-            const alternatives = [];
-            for (const attr of ['srcset', 'data-srcset']) {
-              // URLs can contain commas in CDN transformations.
-              const tokens = (img.getAttribute(attr) || '').match(/https?:\/\/\S+/g) || [];
-              alternatives.push(...tokens.map(t => t.replace(/,+$/, '')));
-            }
-            for (const attr of ['src', 'data-src', 'data-original']) {
-              const value = img.getAttribute(attr);
-              if (value) alternatives.push(value);
-            }
-            const figure = img.closest('figure, [data-look-number], [data-look]');
-            const look = img.getAttribute('data-look-number') || figure?.getAttribute('data-look-number') ||
-              img.getAttribute('data-look') || figure?.getAttribute('data-look') || '';
-            out.push({ src, alternatives, lookNumber: /^\d{1,3}$/.test(look) ? Number(look) : null,
-              credit: img.getAttribute('data-credit') || figure?.getAttribute('data-credit') || null,
-              alt: img.getAttribute('alt') || null });
-          }
-          return out;
-        });
+        if (!sameRunwayGallery(page.url(), target)) return [];
+        return page.evaluate(readRunwayPhotos);
       },
       async next() {
+        if (!sameRunwayGallery(page.url(), target)) return null;
         // Scope navigation to an open gallery or dialog to avoid advancing unrelated carousels.
         const scopes = ['dialog[open]', '[role="dialog"]', '[aria-roledescription="carousel"]', '[class*="gallery" i]'];
         for (const scope of scopes) {
@@ -190,3 +302,4 @@ export async function createPlaywrightPort(browser) {
     };
   } catch (error) { await context.close().catch(() => {}); throw error; }
 }
+

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { collectionUrl, photoUrl, walkGallery } from './gallery.mjs';
+import { collectionUrl, photoUrl, runwayGalleryUrl, sameRunwayGallery, walkGallery } from './gallery.mjs';
 
 const page = 'https://www.vogue.com/fashion-shows/spring-2011-ready-to-wear/d-g';
 const photo = (id, width) => 'https://assets.vogue.com/photos/' + id + '/master/w_' + width + '/' + id + '.jpg';
@@ -20,6 +20,10 @@ test('validates collection and photo URLs', () => {
   assert.equal(collectionUrl('https://example.com/fashion-shows/a/b'), null);
   assert.equal(collectionUrl(page + '?token=secret'), null);
   assert.equal(photoUrl('https://localhost/photos/a.jpg'), null);
+  assert.equal(runwayGalleryUrl(page + '/'), page + '/slideshow/collection');
+  assert.ok(sameRunwayGallery(page + '/slideshow/collection#look-1', page));
+  assert.ok(!sameRunwayGallery(page + '/slideshow/backstage', page));
+  assert.ok(!sameRunwayGallery(page.replace('/d-g', '/other') + '/slideshow/collection', page));
 });
 test('walks, deduplicates variants and stops on repeat', async () => {
   const p = port([
@@ -49,3 +53,12 @@ test('limits warn about partial results', async () => {
   assert.equal(r.stoppedBecause, 'max-slides');
   assert.ok(r.warnings.some(w => w.includes('incomplete')));
 });
+
+test('complete numbered grid stops without opening more slides', async () => {
+  const p = port([[{ src: photo('a', 1280), lookNumber: 1, galleryTotal: 2 },
+    { src: photo('b', 1280), lookNumber: 2, galleryTotal: 2 }]]);
+  const r = await walkGallery(p, page, { pacingMs: 0 });
+  assert.equal(r.stoppedBecause, 'gallery-complete');
+  assert.equal(p.advances, 0);
+});
+
