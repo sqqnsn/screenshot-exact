@@ -1,0 +1,97 @@
+// Server-only bridge to the Playwright service. Never expose its token to the browser.
+type Env = { VOGUE_GALLERY_SERVICE_URL?: string | undefined; VOGUE_GALLERY_SERVICE_TOKEN?: string | undefined };
+type GalleryImage = {
+  url: string; alternativeUrls: string[]; width: number; lookNumber: number | null;
+  credit: string | null; caption: string | null; alt: string | null; sourceOrder: number;
+};
+type GalleryReply = {
+  ok?: boolean; pageUrl?: string; title?: string; images?: GalleryImage[]; warnings?: string[];
+  stoppedBecause?: string; slidesRead?: number;
+  diagnostics?: { viewAllSelector?: string | null; nextSelector?: string | null; stoppedBecause?: string; slidesRead?: number };
+  code?: string; message?: string; error?: string;
+};
+export type GalleryResult =
+  | { ok: true; pageUrl: string; html: string; warnings: string[]; stoppedBecause: string; slidesRead: number;
+      diagnostics: { viewAllSelector: string | null; nextSelector: string | null } }
+  | { ok: false; code: string; message: string; warnings: string[] };
+
+export function validCollectionUrl(input: string): string | null {
+  try {
+    if (input.length > 4096) return null;
+    const u = new URL(input);
+    if (u.protocol !== 'https:' || u.hostname !== 'www.vogue.com' || u.username || u.password || u.port || u.search ||
+      !/^\/fashion-shows\/[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9][A-Za-z0-9-]*\/?$/.test(u.pathname)) return null;
+    u.hash = '';
+    return u.href;
+  } catch { return null; }
+}
+function validPhoto(input: unknown): string | null {
+  if (typeof input !== 'string' || input.length > 4096) return null;
+  try {
+    const u = new URL(input);
+    if (u.protocol !== 'https:' || u.hostname !== 'assets.vogue.com' || u.username || u.password || u.port ||
+      !u.pathname.startsWith('/photos/') ||
+      [...u.searchParams.keys()].some(k => /^(?:token|access_token|auth|authorization|signature|sig|x-amz-.*|x-goog-.*)$/i.test(k))) return null;
+    return u.href;
+  } catch { return null; }
+}
+const escapeHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const fail = (code: string, message: string, warnings: string[] = []): GalleryResult => ({ ok: false, code, message, warnings });
+
+export async function retrieveVogueGallery(input: string, env: Env, fetchImpl: typeof fetch = fetch): Promise<GalleryResult> {
+  const pageUrl = validCollectionUrl(input);
+  if (!pageUrl) return fail('URL_INVALID', 'Enter a supported HTTPS Vogue collection URL.');
+  const endpoint = env.VOGUE_GALLERY_SERVICE_URL;
+  const token = env.VOGUE_GALLERY_SERVICE_TOKEN;
+  if (!endpoint || !token) return fail('BROWSER_UNAVAILABLE',
+    'Configure server secrets VOGUE_GALLERY_SERVICE_URL (HTTPS browser service base URL) and VOGUE_GALLERY_SERVICE_TOKEN (matching service secret). Deploy services/vogue-browser first.');
+  let base: URL;
+  try {
+    base = new URL(endpoint);
+    if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash || base.port) throw new Error();
+  } catch { return fail('BROWSER_CONFIG_INVALID', 'VOGUE_GALLERY_SERVICE_URL must be a trusted HTTPS service base URL.'); }
+  const target = new URL(base.href.replace(/\/$/, '') + '/collect');
+  let response: Response;
+  try {
+    response = await fetchImpl(target, { method: 'POST', redirect: 'error', credentials: 'omit',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+      body: JSON.stringify({ pageUrl }), signal: AbortSignal.timeout(110000) });
+  } catch { return fail('BROWSER_UNREACHABLE', 'The browser service could not be reached or timed out. Check its deployment and configuration.'); }
+  let data: GalleryReply;
+  try { data = await response.json() as GalleryReply; }
+  catch { return fail('BROWSER_RESPONSE_INVALID', 'The browser service returned an invalid response.'); }
+  if (!data || typeof data !== 'object') return fail('BROWSER_RESPONSE_INVALID', 'The browser service returned an invalid response.');
+  const warnings = Array.isArray(data.warnings) ? data.warnings.filter(w => typeof w === 'string').slice(0, 30).map(w => w.slice(0, 500)) : [];
+  if (!response.ok || !data.ok) {
+    const message = typeof data.message === 'string' ? data.message :
+      typeof data.error === 'string' ? data.error : 'Browser retrieval failed.';
+    const details = data.code === 'NO_IMAGES_FOUND'
+      ? ' View all selector: ' + (data.diagnostics?.viewAllSelector || 'none') +
+        '; next selector: ' + (data.diagnostics?.nextSelector || 'none') +
+        '; stop: ' + (data.diagnostics?.stoppedBecause || 'unknown') + '.'
+      : '';
+    return fail(data.code || 'BROWSER_ERROR', message.slice(0, 500) + details, warnings);
+  }
+  if (data.pageUrl !== pageUrl || !Array.isArray(data.images)) return fail('BROWSER_RESPONSE_INVALID', 'The browser service returned an invalid collection.');
+  const figures: string[] = [];
+  const seen = new Set<string>();
+  for (const image of data.images.slice(0, 100)) {
+    const url = validPhoto(image.url);
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    const look = Number.isInteger(image.lookNumber) && Number(image.lookNumber) > 0 ? String(image.lookNumber) : '';
+    const credit = typeof image.credit === 'string' ? image.credit.slice(0, 1000) : '';
+    const alt = typeof image.alt === 'string' ? image.alt.slice(0, 500) : '';
+    const caption = typeof image.caption === 'string' ? image.caption.slice(0, 1000) : '';
+    figures.push('<figure class="runway"' + (look ? ' data-look-number="' + look + '"' : '') +
+      (credit ? ' data-credit="' + escapeHtml(credit) + '"' : '') + '><img src="' + escapeHtml(url) +
+      '" alt="' + escapeHtml(alt) + '">' + (caption ? '<figcaption>' + escapeHtml(caption) + '</figcaption>' : '') + '</figure>');
+  }
+  if (!figures.length) return fail('NO_IMAGES_FOUND', 'No supported Vogue images were returned. Check the browser service selector diagnostics.', warnings);
+  const title = typeof data.title === 'string' ? data.title.slice(0, 500) : 'Vogue collection';
+  const html = '<!doctype html><html><head><title>' + escapeHtml(title) + '</title></head><body><main>' +
+    figures.join('') + '</main></body></html>';
+  return { ok: true, pageUrl, html, warnings, stoppedBecause: data.stoppedBecause || 'unknown',
+    slidesRead: Number.isFinite(data.slidesRead) ? Number(data.slidesRead) : 0,
+    diagnostics: { viewAllSelector: data.diagnostics?.viewAllSelector ?? null, nextSelector: data.diagnostics?.nextSelector ?? null } };
+}

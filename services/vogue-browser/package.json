@@ -1,0 +1,13 @@
+{
+  "name": "the-eye-vogue-browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test gallery.test.mjs",
+    "test:browser": "node --test browser.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}

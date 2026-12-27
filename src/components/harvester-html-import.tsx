@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { importVoguePage } from '@/lib/vogue-import.functions';
+import { importVogueGallery } from '@/lib/vogue-gallery.functions';
 import { VOGUE_CAPTURE_BOOKMARKLET } from '@/lib/harvester/vogue-capture';
 import { MAX_HTML_BYTES } from '@/lib/harvester/html-limits';
 import { extractPage, type ExtractedPage } from '@/lib/harvester/extract-page';
@@ -30,6 +31,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   onSave: (source: SourceInput) => Promise<void>; disabled: boolean;
 }) {
   const fetchVogue = useServerFn(importVoguePage);
+  const fetchGallery = useServerFn(importVogueGallery);
   const [pageUrl, setPageUrl] = useState('');
   const [html, setHtml] = useState('');
   const [retainText, setRetainText] = useState(false);
@@ -39,10 +41,11 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [galleryInfo, setGalleryInfo] = useState<{ stoppedBecause: string; slidesRead: number; warnings: string[]; diagnostics: { viewAllSelector: string | null; nextSelector: string | null } } | null>(null);
   const [showBookmark, setShowBookmark] = useState(false);
   const [bookmarkCopied, setBookmarkCopied] = useState(false);
 
-  function reset() { setResult(null); setSelected([]); setError(''); }
+  function reset() { setResult(null); setSelected([]); setError(''); setGalleryInfo(null); }
   function showExtraction(inputHtml: string, inputUrl: string, keepText = retainText) {
     reset();
     try {
@@ -54,6 +57,18 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       const isCapture = /<meta\s+name=["']the-eye-gallery-capture["']\s+content=["']1["']/i.test(inputHtml);
       setSelected((isCapture ? page.images : suggestions).slice(0, 100).map(img => img.sourceOrder));
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to read this HTML.'); }
+  }
+  async function retrieveGallery() {
+    if (disabled || busy || !pageUrl.trim()) return;
+    setBusy(true); reset();
+    try {
+      const response = await fetchGallery({ data: { pageUrl: pageUrl.trim() } });
+      if (!response.ok) { setError(response.message + (response.warnings.length ? ' ' + response.warnings.join(' ') : '')); return; }
+      setHtml(response.html); setPageUrl(response.pageUrl); setRetainImages(true); setManualOpen(false);
+      showExtraction(response.html, response.pageUrl);
+      setGalleryInfo({ stoppedBecause: response.stoppedBecause, slidesRead: response.slidesRead, warnings: response.warnings, diagnostics: response.diagnostics });
+    } catch { setError('Automatic gallery retrieval failed. Check the browser service configuration.'); }
+    finally { setBusy(false); }
   }
   async function retrieveVogue() {
     if (disabled || busy || !pageUrl.trim()) return;
@@ -110,10 +125,20 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
         setPageUrl(e.target.value); setHtml(''); setRetainImages(false); reset();
       }} /></label>
     <button type="button" className="primary-button"
-      disabled={disabled || busy || !pageUrl.trim()} onClick={() => void retrieveVogue()}>
-      {busy ? 'Working…' : 'Retrieve Vogue collection'}
+      disabled={disabled || busy || !pageUrl.trim()} onClick={() => void retrieveGallery()}>
+      {busy ? 'Working…' : 'Retrieve full Vogue gallery'}
     </button>
 
+    <button type="button" className="secondary-button" disabled={disabled || busy || !pageUrl.trim()}
+      onClick={() => void retrieveVogue()}>Retrieve static HTML instead</button>
+    {galleryInfo && <div className="harvester-notice" role="status">
+      <p>Gallery walk · {galleryInfo.slidesRead} views read · stopped: {galleryInfo.stoppedBecause}</p>
+      {galleryInfo.warnings.map((warning, i) => <p key={i}>{warning}</p>)}
+      <details><summary>Selector diagnostics</summary>
+        <p>View all: {galleryInfo.diagnostics.viewAllSelector || 'Not found'}</p>
+        <p>Next: {galleryInfo.diagnostics.nextSelector || 'Not found'}</p>
+      </details>
+    </div>}
     <details open={manualOpen} onToggle={e => setManualOpen(e.currentTarget.open)}>
       <summary>Import saved HTML instead</summary>
       {manualOpen && <div className="archive-form">
