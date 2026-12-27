@@ -1,0 +1,25 @@
+name: Archive overview verification
+on:
+  push:
+    branches: [test/archive-overview-verify]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Check archive views
+        run: bun run test src/test/archive-overview.test.ts src/test/collection-library.test.tsx src/test/library.test.ts src/test/private-archive.test.ts src/test/app-routing.test.tsx
+      - name: Typecheck
+        if: success() || failure()
+        run: bun run typecheck
+      - name: Build
+        if: success() || failure()
+        run: bun run build
