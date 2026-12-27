@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { footwearTerms, footwearTermById, readGlossaryTags, searchFootwearTerms, type GlossaryTag } from '@/lib/footwear-glossary';
+import { searchDressStudies, studyById } from '@/lib/dress-atlas';
+import { glossaryTermById, footwearTerms, footwearTermById, readGlossaryTags, searchFootwearTerms, type GlossaryTag } from '@/lib/footwear-glossary';
 import { saveReferenceGlossaryTags } from '@/lib/footwear-glossary.functions';
 import type { Json } from '@/integrations/supabase/types';
 import studies from '@/data/footwear/studies.json';
@@ -70,9 +71,15 @@ export function ReferenceGlossaryTags({ referenceId, metadata, disabled }: {
   const save = useServerFn(saveReferenceGlossaryTags);
   const client = useQueryClient();
   useEffect(() => { setSaved(readGlossaryTags(metadata)); }, [metadata]);
-  const matches = useMemo(() => query.trim() ? searchFootwearTerms(query).slice(0, 30) : [], [query]);
+  const [scope, setScope] = useState('all');
+  const matches = useMemo(() => {
+    if (!query.trim()) return [];
+    const shoes = scope === 'dresses' ? [] : searchFootwearTerms(query);
+    const dresses = scope === 'footwear' ? [] : searchDressStudies(query).map(result => result.term);
+    return [...dresses.slice(0, 20), ...shoes.slice(0, 20), ...dresses.slice(20), ...shoes.slice(20)];
+  }, [query, scope]);
   function start() {
-    setTags(saved.map(tag => ({ ...tag }))); setQuery(''); setError(''); setOpen(true);
+    setTags(saved.map(tag => ({ ...tag }))); setQuery(''); setScope('all'); setError(''); setOpen(true);
   }
   function toggle(id: string) {
     setTags(previous => previous.some(t => t.termId === id) ? previous.filter(t => t.termId !== id)
@@ -92,24 +99,30 @@ export function ReferenceGlossaryTags({ referenceId, metadata, disabled }: {
     finally { setSaving(false); }
   }
   return <div>
-    {!!saved.length && <p><strong>Footwear tags</strong> {saved.map(tag => footwearTermById.get(tag.termId)?.name).filter(Boolean).join(' · ')}</p>}
-    <button type="button" className="secondary-button" disabled={disabled} onClick={start}>Edit footwear tags</button>
+    {!!saved.length && <p><strong>Reference tags</strong> {saved.map(tag => glossaryTermById.get(tag.termId)?.name).filter(Boolean).join(' · ')}</p>}
+    <button type="button" className="secondary-button" disabled={disabled} onClick={start}>Edit dress &amp; footwear tags</button>
     <Dialog open={open} onOpenChange={value => { if (!saving) setOpen(value); }}>
       <DialogContent className="archive-dialog" style={{ maxHeight: '85vh', overflowY: 'auto' }}>
         <DialogTitle>Tag reference</DialogTitle>
-        <DialogDescription>Choose terms for the visible footwear in this reference. Record evidence or uncertainty for each tag.</DialogDescription>
+        <DialogDescription>Tag the whole reference. Describe the visible feature or cite a source. Leave unknown details untagged.</DialogDescription>
         <div className="archive-form">
-          <label>Find a footwear term<input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search names, aliases or definitions" /></label>
+          <label>Vocabulary<select value={scope} onChange={e => setScope(e.target.value)}>
+            <option value="all">Dresses and footwear</option>
+            <option value="dresses">Dresses</option><option value="footwear">Footwear</option>
+          </select></label>
+          <label>Find a term<input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search names, aliases or definitions" /></label>
           {query.trim() && <div style={{ maxHeight: 180, overflowY: 'auto' }}>
             {!matches.length && <p>No matching terms.</p>}
             {matches.map(term => <label key={term.id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <input type="checkbox" checked={tags.some(t => t.termId === term.id)} onChange={() => toggle(term.id)} />
+              <input type="checkbox" style={{ width: 'auto' }} disabled={tags.length >= 40 && !tags.some(t => t.termId === term.id)} checked={tags.some(t => t.termId === term.id)} onChange={() => toggle(term.id)} />
               {term.name} · {term.category}
             </label>)}
           </div>}
+          {tags.length >= 40 && <p role="status">This reference has reached the 40-tag limit.</p>}
           {tags.map(tag => <div key={tag.termId}>
-            <strong>{footwearTermById.get(tag.termId)?.name}</strong>{' '}
+            <strong>{glossaryTermById.get(tag.termId)?.name}</strong> · {glossaryTermById.get(tag.termId)?.category}{' '}
             <button type="button" className="secondary-button" onClick={() => toggle(tag.termId)}>Remove</button>
+            {tag.termId.startsWith('dress:') && <p>{studyById.get(tag.termId.slice(6))?.distinction}</p>}
             <label>Evidence status<select value={tag.status} onChange={e => change(tag.termId, { status: e.target.value as GlossaryTag['status'] })}>
               <option value="observed">Observed</option><option value="documented">Documented</option><option value="inferred">Inferred</option>
             </select></label>

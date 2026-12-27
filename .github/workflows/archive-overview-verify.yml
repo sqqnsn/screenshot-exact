@@ -15,8 +15,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Check archive views
-        run: bun run test src/test/archive-overview.test.ts src/test/collection-library.test.tsx src/test/library.test.ts src/test/private-archive.test.ts src/test/app-routing.test.tsx
+      - name: Run test suite
+        run: bun run test
+      - name: Lint changed files
+        if: success() || failure()
+        run: bunx eslint src/components/collection-library.tsx src/components/harvester-workspace.tsx src/components/private-archive.tsx src/lib/archive-entry.ts src/lib/archive-overview.ts src/lib/library.functions.ts src/lib/private-archive.functions.ts src/lib/private-archive.ts src/routes/_authenticated/archive.tsx src/routes/collections.tsx src/routes/index.tsx src/test/archive-overview.test.ts src/test/collection-library.test.tsx
       - name: Typecheck
         if: success() || failure()
         run: bun run typecheck
