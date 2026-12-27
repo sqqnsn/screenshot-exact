@@ -51,7 +51,7 @@ export async function runManualHarvesterJob(options: {
   wait?: (ms: number, signal: AbortSignal) => Promise<void>;
   maxSteps?: number;
 }): Promise<ManualRunResult> {
-  const { signal, step, onStep, wait = delay, maxSteps = 100 } = options;
+  const { signal, step, onStep, wait = delay, maxSteps = 110 } = options;
   for (let i = 0; i < maxSteps; i++) {
     if (signal.aborted) return { reason: 'stopped' };
     const result = await step();

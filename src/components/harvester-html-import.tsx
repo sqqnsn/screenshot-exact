@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { importVoguePage } from '@/lib/vogue-import.functions';
+import { VOGUE_CAPTURE_BOOKMARKLET } from '@/lib/harvester/vogue-capture';
 import { MAX_HTML_BYTES } from '@/lib/harvester/html-limits';
 import { extractPage, type ExtractedPage } from '@/lib/harvester/extract-page';
 import { sourceInput, allowedMediaUrl, allowedVogueMediaUrl, type SourceInput } from '@/lib/harvester/contracts';
@@ -38,6 +39,8 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [showBookmark, setShowBookmark] = useState(false);
+  const [bookmarkCopied, setBookmarkCopied] = useState(false);
 
   function reset() { setResult(null); setSelected([]); setError(''); }
   function showExtraction(inputHtml: string, inputUrl: string, keepText = retainText) {
@@ -47,7 +50,9 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       setResult(page);
       const recognized = page.images.filter(img => (img.role === 'runway' || img.role === 'detail') && !img.ambiguous);
       const suggestions = recognized.length ? recognized : page.images.filter(img => img.role === 'unknown');
-      setSelected(suggestions.slice(0, 50).map(img => img.sourceOrder));
+      // A gallery capture contains the photos explicitly collected by the user.
+      const isCapture = /<meta\s+name=["']the-eye-gallery-capture["']\s+content=["']1["']/i.test(inputHtml);
+      setSelected((isCapture ? page.images : suggestions).slice(0, 100).map(img => img.sourceOrder));
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to read this HTML.'); }
   }
   async function retrieveVogue() {
@@ -69,7 +74,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     } finally { setBusy(false); }
   }
   async function save() {
-    if (!result || !selected.length || selected.length > 50 || busy) return;
+    if (!result || !selected.length || selected.length > 100 || busy) return;
     setBusy(true); setError('');
     try {
       const { images, ...page } = result;
@@ -125,6 +130,24 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       </div>}
     </details>
 
+    <details>
+      <summary>Capture a Vogue gallery that loads as you click</summary>
+      <div className="archive-form">
+        <p>On a desktop browser, save this code as a bookmark URL. Open the Vogue collection and its gallery, then click the bookmark.</p>
+        <p>Scroll or click through the slides. Choose Save capture HTML when finished or when the counter reaches 100, then continue if needed. Close the capture panel and upload each file under Import saved HTML above, using the original collection URL.</p>
+        <button type="button" className="secondary-button" onClick={async () => {
+          try { await navigator.clipboard.writeText(VOGUE_CAPTURE_BOOKMARKLET); setBookmarkCopied(true); }
+          catch { setShowBookmark(true); }
+        }}>{bookmarkCopied ? 'Bookmark code copied' : 'Copy bookmark code'}</button>
+        <button type="button" className="secondary-button" onClick={() => setShowBookmark(!showBookmark)}>
+          {showBookmark ? 'Hide bookmark code' : 'Show bookmark code'}
+        </button>
+        {showBookmark && <label>Bookmark URL<textarea readOnly rows={4} value={VOGUE_CAPTURE_BOOKMARKLET}
+          onFocus={event => event.currentTarget.select()} /></label>}
+        <small>The capture stays in your browser until you save the HTML file. It saves visible Vogue photos in batches of up to 100.</small>
+      </div>
+    </details>
+
     {error && <p className="harvester-error" role="alert">{error}</p>}
     {result && <div className="harvester-list">
       <strong>{result.title || 'Untitled page'}</strong>
@@ -134,7 +157,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
         {result.images.slice(0,6).map(img => <CandidatePreview key={img.url} image={img} pageUrl={result.pageUrl} />)}
       </div>}
       <p>{result.images.length} candidates found · {selected.length} selected</p>
-      {result.images.length > 50 && <p>Each import can save up to 50 references. Review the selection to choose which ones.</p>}
+      {result.images.length > 100 && <p>Each import can save up to 100 references. Review the selection to choose which ones.</p>}
       {result.truncated && <p>The page exceeded the preview limit; some candidates may be missing.</p>}
       {!selected.length && result.images.length > 0 && <p>No clear runway or detail images were selected automatically. Open the selection to choose images.</p>}
       {!result.images.length && <p>No image candidates were found in the page HTML.</p>}
@@ -142,10 +165,18 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
         onChange={e => setRetainImages(e.target.checked)} />Save image files to private storage</label>
       <details>
         <summary>Review or change selected images</summary>
+        <div className="harvester-actions">
+          <button type="button" className="secondary-button" disabled={busy}
+            onClick={() => setSelected(result.images.slice(0, 100).map(img => img.sourceOrder))}>
+            Select first {Math.min(100, result.images.length)} candidates
+          </button>
+          <button type="button" className="secondary-button" disabled={busy}
+            onClick={() => setSelected([])}>Clear selection</button>
+        </div>
         <div style={{ maxHeight: 260, overflowY: 'auto' }}>
           {result.images.map(img => <div key={img.sourceOrder} className="harvester-line">
             <label className="harvester-check"><input type="checkbox" checked={selected.includes(img.sourceOrder)}
-              disabled={busy || (!selected.includes(img.sourceOrder) && selected.length >= 50)}
+              disabled={busy || (!selected.includes(img.sourceOrder) && selected.length >= 100)}
               onChange={e => {
                 const checked = e.target.checked;
                 setSelected(prev => checked ? [...prev, img.sourceOrder] : prev.filter(id => id !== img.sourceOrder));

@@ -17,13 +17,15 @@ export const deleteHarvesterItem = createServerFn({ method: 'POST' })
     return deleteItem(context.supabase, context.userId, data.kind, data.id);
   });
 
-export const getHarvester = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+export const getHarvester = createServerFn({method:'GET'}).middleware([requireSupabaseAuth])
+ .inputValidator(v=>z.object({page:z.number().int().min(0).max(100000)}).parse(v))
+ .handler(async({context,data})=>{
  const sources=await context.supabase.from('harvester_sources').select('*').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(50);
  const jobs=await context.supabase.from('harvester_jobs').select('id,source_id,status,cursor,acquired,duplicates,skipped,error,created_at').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(30);
- const records=await context.supabase.from('harvester_records').select('*,harvester_assets(storage_path)').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(50);
+ const records=await context.supabase.from('harvester_records').select('*,harvester_assets(storage_path)',{count:'exact'}).eq('user_id',context.userId).order('created_at',{ascending:false}).order('id',{ascending:false}).range(data.page*50,data.page*50+49);
  if(sources.error||jobs.error||records.error)throw new Error('The Harvester could not be loaded.');
  const rows=await Promise.all((records.data??[]).map(async row=>{const path=row.harvester_assets?.storage_path;const result=path?await context.supabase.storage.from('archive-images').createSignedUrl(path,300):null;return {...row,preview_url:result?.data?.signedUrl??null};}));
- return {sources:sources.data??[],jobs:jobs.data??[],records:rows};
+ return {sources:sources.data??[],jobs:jobs.data??[],records:rows,recordCount:records.count??0};
 });
 export const saveHarvesterSource=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({id:z.uuid().optional(),source:sourceInput}).parse(v)).handler(async({data,context})=>{
  const values={...data.source,rules:data.source.rules as NonNullable<Json>,next_run_at:data.source.schedule==='manual'?null:new Date(Date.now()+(data.source.schedule==='daily'?86400000:604800000)).toISOString()};

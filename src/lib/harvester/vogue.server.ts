@@ -80,12 +80,11 @@ export async function fetchVogueHtml(
   if (parsed.port !== '') {
     return failure('URL_PORT_NOT_ALLOWED', 'Explicit ports are not allowed.');
   }
-  if (parsed.search !== '' || pageUrl.includes('?')) {
+  if (parsed.search !== '' || pageUrl.split('#', 1)[0]?.includes('?')) {
     return failure('URL_HAS_QUERY', 'Query strings are not allowed.');
   }
-  if (parsed.hash !== '' || pageUrl.includes('#')) {
-    return failure('URL_HAS_FRAGMENT', 'Fragments are not allowed.');
-  }
+  // Fragments identify a position in the browser and are not sent in HTTP requests.
+  parsed.hash = '';
   if (!COLLECTION_PATH.test(parsed.pathname)) {
     return failure(
       'URL_NOT_COLLECTION_PAGE',

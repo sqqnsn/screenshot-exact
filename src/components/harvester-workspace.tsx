@@ -31,10 +31,11 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   const control = useServerFn(controlHarvesterJob);
   const remove = useServerFn(deleteHarvesterItem);
   const client = useQueryClient();
-  const queryKey = ['harvester', userId] as const;
+  const [referencePage, setReferencePage] = useState(0);
+  const queryKey = ['harvester', userId, referencePage] as const;
   const query = useQuery({
     queryKey,
-    queryFn: () => load(),
+    queryFn: () => load({ data: { page: referencePage } }),
     refetchInterval: 240_000,
     retry: false,
   });
@@ -59,6 +60,12 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     mounted.current = true;
     return () => { mounted.current = false; runner.current?.controller.abort(); };
   }, []);
+  useEffect(() => {
+    const count = query.data?.recordCount;
+    if (count === undefined) return;
+    const lastPage = Math.max(0, Math.ceil(count / 50) - 1);
+    if (referencePage > lastPage) { setReferencePage(lastPage); setSelected([]); }
+  }, [query.data?.recordCount, referencePage]);
   const refresh = () => query.refetch({ throwOnError: true });
 
   const deleteItem: DeleteHandler = async (kind, ids) => {
@@ -315,10 +322,16 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     </>}
     {data && section === 'references' && <>
       <div className="harvester-filters">
-        <label>Search references<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); setSelected([]); }} placeholder="Title, designer, attribution…" /></label>
+        <label>Search this page<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); setSelected([]); }} placeholder="Title, designer, attribution…" /></label>
         <label>Source<select disabled={!!action} value={sourceFilter} onChange={event => { setSourceFilter(event.target.value); setSelected([]); }}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
       </div>
-      <div className="section-heading"><h2>Recent references</h2><span>{visible.length} of {data.records.length} loaded · latest 50</span></div>
+      <div className="section-heading"><h2>Recent references</h2><span>{visible.length} shown · {data.recordCount} total · page {referencePage + 1}</span></div>
+      <div className="harvester-actions" aria-label="Reference pages">
+        <button type="button" className="secondary-button" disabled={referencePage === 0 || query.isFetching || !!action}
+          onClick={() => { setReferencePage(p => Math.max(0, p - 1)); setSelected([]); }}>Previous</button>
+        <button type="button" className="secondary-button" disabled={(referencePage + 1) * 50 >= data.recordCount || query.isFetching || !!action}
+          onClick={() => { setReferencePage(p => p + 1); setSelected([]); }}>Next</button>
+      </div>
       {visible.length > 0 && <div className="harvester-actions harvester-selection">
         <button type="button" className="secondary-button" disabled={!!action} onClick={() => setSelected(allSelected ? [] : visible.map(record => record.id))}>{allSelected ? 'Clear selection' : 'Select all visible'}</button>
         <span aria-live="polite">{selectedIds.length} selected</span>

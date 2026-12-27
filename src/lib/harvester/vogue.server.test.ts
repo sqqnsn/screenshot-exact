@@ -56,7 +56,6 @@ describe('fetchVogueHtml', () => {
     ['https://user:secret@www.vogue.com/fashion-shows/spring-1999-ready-to-wear/romeo-gigli', 'URL_HAS_CREDENTIALS'],
     ['https://www.vogue.com:8443/fashion-shows/spring-1999-ready-to-wear/romeo-gigli', 'URL_PORT_NOT_ALLOWED'],
     [`${COLLECTION_URL}?page=2`, 'URL_HAS_QUERY'],
-    [`${COLLECTION_URL}#gallery`, 'URL_HAS_FRAGMENT'],
     ['https://www.vogue.com/fashion-shows/spring-1999-ready-to-wear', 'URL_NOT_COLLECTION_PAGE'],
     ['https://www.vogue.com/article/vogue-runway', 'URL_NOT_COLLECTION_PAGE'],
     [`${COLLECTION_URL}/extra`, 'URL_NOT_COLLECTION_PAGE'],
@@ -70,6 +69,16 @@ describe('fetchVogueHtml', () => {
     );
     expect(await fetchVogueHtml(url, impl)).toMatchObject({ ok: false, code });
     expect(calls).toHaveLength(0);
+  });
+
+  it('removes a browser fragment before fetching the collection', async () => {
+    const { impl, calls } = mockFetch(() =>
+      new Response(SAMPLE_HTML, { status: 200, headers: { 'content-type': 'text/html' } }),
+    );
+    expect(await fetchVogueHtml(COLLECTION_URL + '#gallery?slide=2', impl)).toEqual({
+      ok: true, pageUrl: COLLECTION_URL, html: SAMPLE_HTML,
+    });
+    expect(calls[0]!.input).toBe(COLLECTION_URL);
   });
 
   it('accepts another collection URL without a configured list', async () => {
