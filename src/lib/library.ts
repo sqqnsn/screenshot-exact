@@ -4,3 +4,15 @@ export function documentedLook(record: { sequence_kind: string; look_number: num
 export function retainedPreview(record: { rights: string; asset_id: string | null; preview_url: string | null }) {
   return record.rights === 'authorized' && record.asset_id ? record.preview_url : null;
 }
+
+export function groupDocumentedLooks<T extends { id: string; sequence_kind: string; look_number: number | null }>(records: T[]) {
+  const groups = new Map<number, T[]>();
+  for (const record of records) {
+    const look = documentedLook(record);
+    if (look === null) continue;
+    groups.set(look, [...(groups.get(look) ?? []), record]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([look, records]) => ({ look, records }));
+}
