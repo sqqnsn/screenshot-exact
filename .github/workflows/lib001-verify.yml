@@ -2,7 +2,7 @@ name: LIB-001 verification
 on:
   pull_request:
     branches: [dev/eye-002-manual-harvester]
-    types: [opened]
+    types: [opened, synchronize]
 permissions:
   contents: read
 jobs:

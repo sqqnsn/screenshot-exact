@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import type { Database } from '@/integrations/supabase/types';
+import type { Database, Json } from '@/integrations/supabase/types';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { archivePageSchema } from './private-archive';
 import { canonicalVogueCollectionUrl, runwayCompare, yearFromText } from './imported-collection-utils';
@@ -58,7 +58,7 @@ type ScannedRecord = {
   season: string | null; look_number: number | null; sequence_kind: string;
   attribution: string; license: string; license_url: string;
   image_url: string | null; rights: string; asset_id: string | null;
-  raw_metadata: unknown; created_at: string;
+  raw_metadata: NonNullable<Json>; created_at: string;
   harvester_assets: { storage_path: string | null } | null;
   collection_references: { reference_id: string | null }[] | null;
 };
