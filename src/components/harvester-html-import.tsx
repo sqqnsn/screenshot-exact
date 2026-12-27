@@ -18,19 +18,21 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [html, setHtml] = useState('');
   const [retainText, setRetainText] = useState(false);
   const [retainImages, setRetainImages] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const [result, setResult] = useState<ExtractedPage | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   function reset() { setResult(null); setSelected([]); setError(''); }
-  function showExtraction(inputHtml: string, inputUrl: string) {
+  function showExtraction(inputHtml: string, inputUrl: string, keepText = retainText) {
     reset();
     try {
-      const page = extractPage(inputHtml, inputUrl, retainText);
+      const page = extractPage(inputHtml, inputUrl, keepText);
       setResult(page);
-      setSelected(page.images.filter(img => (img.role === 'runway' || img.role === 'detail') && !img.ambiguous)
-        .slice(0, 50).map(img => img.sourceOrder));
+      const recognized = page.images.filter(img => (img.role === 'runway' || img.role === 'detail') && !img.ambiguous);
+      const suggestions = recognized.length ? recognized : page.images.filter(img => img.role === 'unknown');
+      setSelected(suggestions.slice(0, 50).map(img => img.sourceOrder));
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to read this HTML.'); }
   }
   async function retrieveVogue() {
@@ -43,9 +45,12 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
         return;
       }
       setHtml(response.html);
+      setPageUrl(response.pageUrl);
+      setRetainImages(true);
+      setManualOpen(false);
       showExtraction(response.html, response.pageUrl);
     } catch {
-      setError('Could not retrieve the Vogue page. Try the saved HTML import.');
+      setError('Could not retrieve the Vogue page. You can use saved HTML below.');
     } finally { setBusy(false); }
   }
   async function save() {
@@ -53,7 +58,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     setBusy(true); setError('');
     try {
       const { images, ...page } = result;
-      const label = (page.collection || page.title || 'Manual HTML references').slice(0, 160);
+      const label = (page.collection || page.title || 'Collection references').slice(0, 160);
       const records = await Promise.all(images.filter(img => selected.includes(img.sourceOrder)).map(async img => ({
         external_id: await stableId(img.url + '|' + (img.lookNumber ?? 'unknown') + '|' + img.role),
         title: (label + (img.lookNumber ? ' · Look ' + img.lookNumber : ' · Image candidate ' + img.sourceOrder)).slice(0, 500),
@@ -73,56 +78,77 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
         rules: { max_items: records.length, manual_html: page, package_records: records },
       });
       await onSave(source);
-      setHtml(''); setPageUrl(''); setRetainText(false); setRetainImages(false); reset();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save the extracted source.'); }
+      setHtml(''); setPageUrl(''); setRetainText(false); setRetainImages(false); setManualOpen(false); reset();
+    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save the import.'); }
     finally { setBusy(false); }
   }
 
   return <div className="archive-form harvester-panel">
-    <h2>Import collection page</h2>
-    <p>Retrieve a Vogue collection URL or provide saved HTML. Choose whether to save image files in private storage.</p>
-    <label>Collection page URL<input type="url" value={pageUrl} maxLength={4096} disabled={busy}
-      placeholder="https://example.com/collection" onChange={e => { setPageUrl(e.target.value); reset(); }} /></label>
-    <button type="button" className="secondary-button"
+    <h2>Import a collection</h2>
+    <label>Collection URL<input type="url" value={pageUrl} maxLength={4096} disabled={busy}
+      placeholder="https://www.vogue.com/fashion-shows/…" onChange={e => {
+        setPageUrl(e.target.value); setHtml(''); setRetainImages(false); reset();
+      }} /></label>
+    <button type="button" className="primary-button"
       disabled={disabled || busy || !pageUrl.trim()} onClick={() => void retrieveVogue()}>
-      {busy ? 'Working…' : 'Retrieve Vogue page'}
+      {busy ? 'Working…' : 'Retrieve Vogue collection'}
     </button>
-    <label>Saved HTML<textarea rows={5} maxLength={MAX_HTML_BYTES} value={html} disabled={busy}
-      placeholder="Paste the HTML, or choose a saved file below." onChange={e => { setHtml(e.target.value); reset(); }} /></label>
-    <label>HTML file<input type="file" accept=".html,.htm,text/html" disabled={busy} onChange={async e => {
-      const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
-      reset(); if (file.size > MAX_HTML_BYTES) { setError('HTML exceeds the 40 MB limit.'); return; }
-      try { setHtml(await file.text()); } catch { setError('Could not read the file.'); }
-    }} /></label>
-    <label className="harvester-check"><input type="checkbox" checked={retainText} disabled={busy}
-      onChange={e => { setRetainText(e.target.checked); reset(); }} />Retain permitted captions and short source excerpts</label>
-    <label className="harvester-check"><input type="checkbox" checked={retainImages} disabled={busy}
-      onChange={e => setRetainImages(e.target.checked)} />Save image files to private storage (Vogue and Wikimedia image hosts)</label>
-    <button type="button" className="secondary-button" disabled={disabled || busy || !pageUrl.trim() || !html.trim()} onClick={() => showExtraction(html, pageUrl.trim())}>Extract references</button>
+
+    <details open={manualOpen} onToggle={e => setManualOpen(e.currentTarget.open)}>
+      <summary>Import saved HTML instead</summary>
+      {manualOpen && <div className="archive-form">
+        <p>Use this if the collection URL cannot be retrieved. Enter the original page URL above.</p>
+        <label>HTML file<input type="file" accept=".html,.htm,text/html" disabled={busy} onChange={async e => {
+          const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
+          reset(); if (file.size > MAX_HTML_BYTES) { setError('HTML exceeds the 40 MB limit.'); return; }
+          try { setHtml(await file.text()); } catch { setError('Could not read the file.'); }
+        }} /></label>
+        <label>Or paste HTML<textarea rows={4} maxLength={MAX_HTML_BYTES} value={html} disabled={busy}
+          onChange={e => { setHtml(e.target.value); reset(); }} /></label>
+        <button type="button" className="secondary-button" disabled={disabled || busy || !pageUrl.trim() || !html.trim()}
+          onClick={() => showExtraction(html, pageUrl.trim())}>Read saved HTML</button>
+      </div>}
+    </details>
+
     {error && <p className="harvester-error" role="alert">{error}</p>}
     {result && <div className="harvester-list">
       <strong>{result.title || 'Untitled page'}</strong>
       <p>{[result.house, result.designer, result.season, result.year, result.collection].filter(Boolean).join(' · ') || 'Collection metadata not documented'}</p>
-      <p>{result.images.length} image candidates · {selected.length} selected (max 50). {result.truncated ? 'Pilot limit reached; results are partial.' : 'Review candidates before saving.'}</p>
-      {result.description && <p>{result.description}</p>}
-      <div className="harvester-actions">
-        <button type="button" className="secondary-button" disabled={busy || !result.images.length}
-          onClick={() => setSelected(result.images.slice(0, 50).map(img => img.sourceOrder))}>Select first 50</button>
-        <button type="button" className="secondary-button" disabled={busy || !selected.length} onClick={() => setSelected([])}>Clear selection</button>
-      </div>
-      <div style={{ maxHeight: 260, overflowY: 'auto' }}>
-        {result.images.map(img => <div key={img.sourceOrder} className="harvester-line">
-          <label className="harvester-check"><input type="checkbox" checked={selected.includes(img.sourceOrder)}
-            disabled={busy || (!selected.includes(img.sourceOrder) && selected.length >= 50)}
-            onChange={e => setSelected(prev => e.target.checked ? [...prev, img.sourceOrder] : prev.filter(id => id !== img.sourceOrder))} />
-            {img.lookNumber ? 'Look ' + img.lookNumber : 'Candidate ' + img.sourceOrder} · {img.role}{img.ambiguous ? ' (review)' : ''}
-          </label>
-          <a className="harvester-link" href={img.url} target="_blank" rel="noopener noreferrer">Image link</a>
-        </div>)}
-      </div>
-      <button type="button" className="primary-button" disabled={disabled || busy || !selected.length} onClick={() => void save()}>
-        {busy ? 'Saving…' : 'Save selected as source'}
-      </button>
+      <p>{result.images.length} candidates found · {selected.length} selected</p>
+      {result.images.length > 50 && <p>Each import can save up to 50 references. Review the selection to choose which ones.</p>}
+      {result.truncated && <p>The page exceeded the preview limit; some candidates may be missing.</p>}
+      {!selected.length && result.images.length > 0 && <p>No clear runway or detail images were selected automatically. Open the selection to choose images.</p>}
+      {!result.images.length && <p>No image candidates were found in the page HTML.</p>}
+      <label className="harvester-check"><input type="checkbox" checked={retainImages} disabled={busy}
+        onChange={e => setRetainImages(e.target.checked)} />Save image files to private storage</label>
+      <details>
+        <summary>Review or change selected images</summary>
+        <div style={{ maxHeight: 260, overflowY: 'auto' }}>
+          {result.images.map(img => <div key={img.sourceOrder} className="harvester-line">
+            <label className="harvester-check"><input type="checkbox" checked={selected.includes(img.sourceOrder)}
+              disabled={busy || (!selected.includes(img.sourceOrder) && selected.length >= 50)}
+              onChange={e => {
+                const checked = e.target.checked;
+                setSelected(prev => checked ? [...prev, img.sourceOrder] : prev.filter(id => id !== img.sourceOrder));
+              }} />
+              {img.lookNumber ? 'Look ' + img.lookNumber : 'Candidate ' + img.sourceOrder} · {img.role}{img.ambiguous ? ' (review)' : ''}
+            </label>
+            <a className="harvester-link" href={img.url} target="_blank" rel="noopener noreferrer">Image link</a>
+          </div>)}
+        </div>
+      </details>
+      <details>
+        <summary>Text options</summary>
+        <label className="harvester-check"><input type="checkbox" checked={retainText} disabled={busy}
+          onChange={e => {
+            const checked = e.target.checked;
+            setRetainText(checked);
+            if (html) showExtraction(html, pageUrl.trim(), checked);
+          }} />Include page captions and short excerpts</label>
+      </details>
+      <button type="button" className="primary-button" disabled={disabled || busy || !selected.length}
+        onClick={() => void save()}>{busy ? 'Starting import…' : `Import ${selected.length} references`}</button>
+      <small>Keep the Harvester open while the import runs.</small>
     </div>}
   </div>;
 }

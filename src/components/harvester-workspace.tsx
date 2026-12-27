@@ -137,10 +137,9 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     if (saving) throw new Error('Wait for the current source to finish saving.');
     setSaving(true); setError(''); setNotice('');
     try {
-      await save({ data: { source } });
-      setNotice('HTML references saved as a link-only source. Start acquisition from its card.');
-      // The source is already saved. A refresh failure must not invite duplicate saves.
-      try { await refresh(); } catch { setError('Source saved, but refresh failed. Use Refresh to see it.'); }
+      const saved = await save({ data: { source } });
+      setNotice('Collection saved. Starting import…');
+      await startSource(saved.id, true);
     } finally { setSaving(false); }
   }
 
@@ -170,8 +169,11 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     }
   }
 
-  async function startSource(sourceId: string) {
-    if (actionRef.current || runner.current) return;
+  async function startSource(sourceId: string, justSaved = false) {
+    if (actionRef.current || runner.current) {
+      if (justSaved) setNotice('Collection saved. Start its import from the source card when the current job finishes.');
+      return;
+    }
     actionRef.current = true; setAction(sourceId); setError(''); setNotice('');
     try {
       const job = await start({ data: { source_id: sourceId } });
@@ -186,7 +188,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
         void driveJob(job.id);
       }
     } catch (e) {
-      setError(message(e, 'The job could not be started.'));
+      setError(justSaved ? 'Collection saved, but the import could not start. Use its source card to retry. ' + message(e, '') : message(e, 'The job could not be started.'));
     } finally { actionRef.current = false; setAction(null); }
   }
 
@@ -224,7 +226,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   return <section className="harvester">
     <div className="page-heading">
       <div><div className="eyebrow">THE HARVESTER</div><h1>{title}</h1>
-        <p>{section === 'sources' ? 'Choose a Wikimedia Commons category or extract a saved HTML page.' :
+        <p>{section === 'sources' ? 'Import a Vogue collection or add another source.' :
           section === 'jobs' ? 'Run and monitor an acquisition from this browser.' : 'Inspect recent acquired images and their source records.'}</p>
       </div>
       <button type="button" className="secondary-button" disabled={query.isFetching} onClick={() => void refresh().catch(() => setError('Refresh failed. Try again.'))}><RefreshCw size={15} />{query.isFetching ? 'Refreshing…' : 'Refresh'}</button>
@@ -237,8 +239,8 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     {data && section === 'sources' && <>
       <HarvesterHtmlImport onSave={saveHtmlSource} disabled={saving || !!action || !!runningId} />
       <div className="harvester-source-layout">
-        <form className="archive-form harvester-panel" onSubmit={saveSource}>
-          <h2>Add a Commons source</h2>
+        <details className="harvester-panel"><summary>Add a Wikimedia Commons source</summary>
+        <form className="archive-form" onSubmit={saveSource}>
           <label>Category name or URL<input required value={category} onChange={event => setCategory(event.target.value)} placeholder="Clothing designed by Monique Lhuillier for Fall-Winter 2014" maxLength={600} /></label>
           <small>Paste a Commons category URL or its exact title. Choose a category with images directly inside it. <a className="harvester-link" href="https://commons.wikimedia.org/wiki/Category:New_York_Fashion_Week_2014" target="_blank" rel="noopener noreferrer">Browse runway collection examples <ExternalLink size={12} /></a></small>
           <label>Source name (optional)<input value={name} onChange={event => setName(event.target.value)} placeholder="Defaults to category name" maxLength={160} /></label>
@@ -246,10 +248,11 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
             <label>Maximum files<input type="number" required min={1} max={50} step={1} value={limit} onChange={event => setLimit(event.target.value)} /></label>
             <label>Seconds between requests<input type="number" required min={2} max={60} step={1} value={interval} onChange={event => setInterval(event.target.value)} /></label>
           </div>
-          <label className="harvester-check"><input type="checkbox" checked={retain} onChange={event => setRetain(event.target.checked)} />Retain eligible image files</label>
+          <label className="harvester-check"><input type="checkbox" checked={retain} onChange={event => setRetain(event.target.checked)} />Save image files</label>
           <small>Attribution is required. Other records can remain links.</small>
           <button className="primary-button" disabled={saving || !category.trim()}>{saving ? 'Saving…' : 'Save source'}</button>
         </form>
+        </details>
         <div>
           <div className="section-heading"><h2>Saved sources</h2><span>{data.sources.length} shown</span></div>
           {!data.sources.length && <div className="empty-state harvester-panel"><h2>No sources yet</h2><p>Add a category to begin.</p></div>}
@@ -258,7 +261,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
             const parsed = sourceInput.safeParse(source);
             const manual = parsed.success ? parsed.data.rules.manual_html : undefined;
             return <article className="harvester-panel harvester-source" key={source.id}>
-              <div className="harvester-line"><div><h3>{source.name}</h3><p>{source.adapter === 'commons' ? 'Wikimedia Commons' : manual ? 'Saved HTML' : source.adapter} · {source.query}</p></div><span className="harvester-status">{source.enabled ? 'Enabled' : 'Disabled'}</span></div>
+              <div className="harvester-line"><div><h3>{source.name}</h3><p>{source.adapter === 'commons' ? 'Wikimedia Commons' : manual ? (manual.pageUrl.startsWith('https://www.vogue.com/fashion-shows/') ? 'Vogue Runway' : 'Saved HTML') : source.adapter} · {source.query}</p></div><span className="harvester-status">{source.enabled ? 'Enabled' : 'Disabled'}</span></div>
               <p>{source.interval_seconds}s interval · {source.retain_images ? 'Eligible images + metadata' : 'Metadata only'}</p>
               {source.adapter === 'commons' && <a className="harvester-link" href={'https://commons.wikimedia.org/wiki/Category:' + encodeURIComponent(source.query.replace(/^Category:/i, '').replace(/ /g, '_'))} target="_blank" rel="noopener noreferrer">Open category <ExternalLink size={12} /></a>}
               {manual && <details><summary>Extracted page metadata</summary>
