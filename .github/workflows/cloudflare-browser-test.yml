@@ -1,6 +1,12 @@
 name: Cloudflare Browser Run test
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/cloudflare-galleryport.mjs'
+      - 'scripts/test-cloudflare-galleryport.mjs'
+      - '.github/workflows/cloudflare-browser-test.yml'
   push:
     branches: [cloudflare-browser-test]
     paths:
@@ -11,6 +17,7 @@ permissions:
   contents: read
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
