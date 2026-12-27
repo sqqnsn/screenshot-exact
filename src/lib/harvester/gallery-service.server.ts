@@ -1,10 +1,11 @@
-// Server-only bridge to the Playwright service. Never expose its token to the browser.
-type Env = { VOGUE_GALLERY_SERVICE_URL?: string | undefined; VOGUE_GALLERY_SERVICE_TOKEN?: string | undefined };
+import { requestCloudflareGallery, type CloudflareEnv } from './cloudflare-gallery.server';
+
+type Env = CloudflareEnv & { VOGUE_GALLERY_SERVICE_URL?: string | undefined; VOGUE_GALLERY_SERVICE_TOKEN?: string | undefined };
 type GalleryImage = {
   url: string; alternativeUrls: string[]; width: number; lookNumber: number | null;
   credit: string | null; caption: string | null; alt: string | null; sourceOrder: number;
 };
-type GalleryReply = {
+export type GalleryReply = {
   ok?: boolean; pageUrl?: string; title?: string; images?: GalleryImage[]; warnings?: string[];
   stoppedBecause?: string; slidesRead?: number;
   diagnostics?: { viewAllSelector?: string | null; nextSelector?: string | null; stoppedBecause?: string; slidesRead?: number };
@@ -38,13 +39,20 @@ function validPhoto(input: unknown): string | null {
 const escapeHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const fail = (code: string, message: string, warnings: string[] = []): GalleryResult => ({ ok: false, code, message, warnings });
 
-export async function retrieveVogueGallery(input: string, env: Env, fetchImpl: typeof fetch = fetch): Promise<GalleryResult> {
+export async function retrieveVogueGallery(input: string, env: Env, fetchImpl: typeof fetch = globalThis.fetch): Promise<GalleryResult> {
+  if (typeof fetchImpl !== 'function' || typeof globalThis.AbortSignal?.timeout !== 'function') {
+    return fail('BROWSER_UNAVAILABLE', 'Gallery retrieval requires server fetch and timeout support.');
+  }
   const pageUrl = validCollectionUrl(input);
   if (!pageUrl) return fail('URL_INVALID', 'Enter a supported HTTPS Vogue collection URL.');
+  if (env.CLOUDFLARE_BROWSER_RUN_TOKEN || env.CLOUDFLARE_ACCOUNT_ID) {
+    const reply = await requestCloudflareGallery(pageUrl, env, fetchImpl);
+    return formatGallery(pageUrl, reply, true);
+  }
   const endpoint = env.VOGUE_GALLERY_SERVICE_URL;
   const token = env.VOGUE_GALLERY_SERVICE_TOKEN;
   if (!endpoint || !token) return fail('BROWSER_UNAVAILABLE',
-    'Configure server secrets VOGUE_GALLERY_SERVICE_URL (HTTPS browser service base URL) and VOGUE_GALLERY_SERVICE_TOKEN (matching service secret). Deploy services/vogue-browser first.');
+    'Configure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_BROWSER_RUN_TOKEN or the self-hosted VOGUE_GALLERY_SERVICE_URL and VOGUE_GALLERY_SERVICE_TOKEN.');
   let base: URL;
   try {
     base = new URL(endpoint);
@@ -60,9 +68,13 @@ export async function retrieveVogueGallery(input: string, env: Env, fetchImpl: t
   let data: GalleryReply;
   try { data = await response.json() as GalleryReply; }
   catch { return fail('BROWSER_RESPONSE_INVALID', 'The browser service returned an invalid response.'); }
+  return formatGallery(pageUrl, data, response.ok);
+}
+
+function formatGallery(pageUrl: string, data: GalleryReply, httpOk: boolean): GalleryResult {
   if (!data || typeof data !== 'object') return fail('BROWSER_RESPONSE_INVALID', 'The browser service returned an invalid response.');
   const warnings = Array.isArray(data.warnings) ? data.warnings.filter(w => typeof w === 'string').slice(0, 30).map(w => w.slice(0, 500)) : [];
-  if (!response.ok || !data.ok) {
+  if (!httpOk || data.ok !== true) {
     const message = typeof data.message === 'string' ? data.message :
       typeof data.error === 'string' ? data.error : 'Browser retrieval failed.';
     const details = data.code === 'NO_IMAGES_FOUND'
@@ -76,6 +88,7 @@ export async function retrieveVogueGallery(input: string, env: Env, fetchImpl: t
   const figures: string[] = [];
   const seen = new Set<string>();
   for (const image of data.images.slice(0, 100)) {
+    if (!image || typeof image !== 'object') continue;
     const url = validPhoto(image.url);
     if (!url || seen.has(url)) continue;
     seen.add(url);
