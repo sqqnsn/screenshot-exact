@@ -41,11 +41,6 @@ function parseUrl(value: string): URL | null {
   }
 }
 
-function canonical(value: string): string | null {
-  const parsed = parseUrl(value);
-  return parsed === null ? null : parsed.href;
-}
-
 function headerValue(response: Response, name: string): string {
   const value = response.headers?.get(name);
   return value === null || value === undefined ? '' : value;
@@ -61,7 +56,6 @@ async function discard(response: Response): Promise<void> {
 
 export async function fetchVogueHtml(
   pageUrl: string,
-  approvedPageUrls: readonly string[],
   fetchImpl: typeof fetch = fetch,
 ): Promise<VogueHtmlResult> {
   // --- 1. Input validation, before any network access ---------------------
@@ -101,28 +95,9 @@ export async function fetchVogueHtml(
     );
   }
 
-  // --- 2. Approved list (normalised comparison) ---------------------------
-  if (approvedPageUrls.length === 0) {
-    return failure(
-      'APPROVED_LIST_EMPTY',
-      'No approved Vogue URLs are configured; network retrieval is disabled.',
-    );
-  }
-
-  const approved = new Set<string>();
-  for (const entry of approvedPageUrls) {
-    const normalised = canonical(entry);
-    if (normalised !== null) {
-      approved.add(normalised);
-    }
-  }
-
   const target = parsed.href;
-  if (!approved.has(target)) {
-    return failure('URL_NOT_APPROVED', 'URL is not in the server-approved list.');
-  }
 
-  // --- 3. Single GET: no redirects, no cookies, one 15s deadline ----------
+  // --- Single GET: no redirects, no cookies, one 15s deadline ----------
   const controller = new AbortController();
   let timedOut = false;
   let responseReceived = false;
@@ -187,7 +162,7 @@ export async function fetchVogueHtml(
       return failure('UNEXPECTED_STATUS', `Vogue returned HTTP ${status}.`);
     }
 
-    // --- 4. HTML only -----------------------------------------------------
+    // --- HTML only -----------------------------------------------------
     const contentType = headerValue(response, 'content-type');
     const mediaType = (contentType.split(';')[0] ?? '').trim().toLowerCase();
     if (!HTML_MEDIA_TYPES.includes(mediaType)) {
@@ -207,7 +182,7 @@ export async function fetchVogueHtml(
       );
     }
 
-    // --- 5. Bounded streaming decode -------------------------------------
+    // --- Bounded streaming decode -------------------------------------
     let html = '';
     let bytes = 0;
     const body = response.body;
@@ -248,7 +223,7 @@ export async function fetchVogueHtml(
       return failure('EMPTY_RESPONSE', 'Vogue returned an empty body; nothing to parse.');
     }
 
-    // pageUrl is the canonical value that matched the approved list.
+    // Return the normalized Vogue collection URL.
     return { ok: true, pageUrl: target, html };
   } catch {
     if (timedOut) {

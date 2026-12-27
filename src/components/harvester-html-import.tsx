@@ -78,12 +78,12 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
 
   return <div className="archive-form harvester-panel">
     <h2>Import collection page</h2>
-    <p>Retrieve an approved Vogue collection URL or provide saved HTML. Extraction creates link-only references without downloading images.</p>
+    <p>Retrieve a Vogue collection URL or provide saved HTML. Extraction creates link-only references without downloading images.</p>
     <label>Collection page URL<input type="url" value={pageUrl} maxLength={4096} disabled={busy}
       placeholder="https://example.com/collection" onChange={e => { setPageUrl(e.target.value); reset(); }} /></label>
     <button type="button" className="secondary-button"
       disabled={disabled || busy || !pageUrl.trim()} onClick={() => void retrieveVogue()}>
-      {busy ? 'Working…' : 'Retrieve approved Vogue page'}
+      {busy ? 'Working…' : 'Retrieve Vogue page'}
     </button>
     <label>Saved HTML<textarea rows={5} maxLength={2_000_000} value={html} disabled={busy}
       placeholder="Paste the HTML, or choose a saved file below." onChange={e => { setHtml(e.target.value); reset(); }} /></label>
