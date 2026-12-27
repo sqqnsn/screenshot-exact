@@ -23,7 +23,15 @@ export function normalizeArchivePage(value: unknown): number {
   return Math.min(100_000, Math.max(0, Math.floor(page)));
 }
 
-export type PrivateArchiveSection = 'overview' | 'collections' | 'sources' | 'jobs' | 'references' | 'glossary' | 'dresses';
+export type PrivateArchiveSection =
+  "overview" | "collections" | "sources" | "jobs" | "references" | "glossary" | "dresses";
 export function normalizePrivateSection(value: unknown): PrivateArchiveSection {
-  return value === 'overview' || value === 'sources' || value === 'jobs' || value === 'references' || value === 'glossary' || value === 'dresses' ? value : 'collections';
+  return value === "overview" ||
+    value === "sources" ||
+    value === "jobs" ||
+    value === "references" ||
+    value === "glossary" ||
+    value === "dresses"
+    ? value
+    : "collections";
 }

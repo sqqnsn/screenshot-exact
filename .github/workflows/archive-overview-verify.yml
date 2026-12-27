@@ -15,26 +15,34 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Review proposed formatting on changed lines
+      - name: Run test suite
+        run: bun run test
+      - name: Check changed lines and all non-formatting rules
         run: |
           node --input-type=module <<'NODE'
           import { ESLint } from "eslint";
           import { relative } from "node:path";
-          const lines = {"src/components/collection-library.tsx":[[5,6],[16,16],[56,64],[70,70],[80,80],[83,83],[92,92],[94,94],[101,101],[104,129],[134,134],[137,205],[207,223],[257,257],[365,365],[368,368],[375,375],[391,391],[395,395],[407,407],[411,411],[417,417]],"src/components/harvester-workspace.tsx":[[20,20],[72,88],[118,118],[181,186]],"src/components/private-archive.tsx":[[5,5],[18,18],[45,52],[57,60],[68,70],[124,125],[135,139],[144,157],[161,161]],"src/lib/archive-entry.ts":[[1,12]],"src/lib/archive-overview.ts":[[1,31]],"src/lib/library.functions.ts":[[56,56],[66,66],[172,176],[181,181]],"src/lib/private-archive.functions.ts":[[22,47]],"src/lib/private-archive.ts":[[26,27],[29,36]],"src/routes/_authenticated/archive.tsx":[[12,24]],"src/routes/collections.tsx":[[3,3],[5,6]],"src/routes/index.tsx":[[3,3],[5,6]],"src/test/archive-overview.test.ts":[[1,46]],"src/test/collection-library.test.tsx":[[1,63]]};
+          const lines = {"src/components/collection-library.tsx":[[1,6],[14,27],[29,29],[31,34],[65,87],[92,92],[97,130],[133,141],[143,143],[148,151],[153,153],[156,190],[192,192],[195,195],[198,251],[253,253],[255,418],[446,451],[559,565],[568,568],[573,582],[584,607],[610,616],[620,620],[627,627],[632,632],[634,640],[642,690]],"src/components/harvester-workspace.tsx":[[20,20],[72,88],[91,91],[93,94],[118,118],[124,124],[181,186],[188,189]],"src/components/private-archive.tsx":[[1,30],[32,33],[35,41],[45,47],[50,50],[54,54],[56,57],[59,63],[65,101],[104,106],[155,156],[158,169],[174,183],[187,221]],"src/lib/archive-entry.ts":[[1,12]],"src/lib/archive-overview.ts":[[1,43]],"src/lib/library.functions.ts":[[56,74],[79,80],[151,151],[153,153],[166,205],[207,213]],"src/lib/private-archive.functions.ts":[[22,62]],"src/lib/private-archive.ts":[[26,27],[29,36]],"src/routes/_authenticated/archive.tsx":[[12,24]],"src/routes/collections.tsx":[[3,3],[5,6]],"src/routes/index.tsx":[[3,3],[5,6]],"src/test/archive-overview.test.ts":[[1,69]],"src/test/collection-library.test.tsx":[[1,90]]};
           const results = await new ESLint().lintFiles(Object.keys(lines));
           let preexisting = 0;
           let issues = 0;
           for (const file of results) {
             const name = relative(process.cwd(), file.filePath);
             for (const m of file.messages) {
-              if (false) {
+              if (m.ruleId === "prettier/prettier" && !lines[name].some(([a,b]) => a <= m.line && b >= m.line)) {
                 preexisting++;
                 continue;
               }
               issues++;
-              console.log("FormatEdit "+JSON.stringify([name,m.line,m.fix,m.ruleId]));
+              console.log(name, m.line, m.ruleId, m.message.slice(0,140));
             }
           }
           console.log(issues,"issues in changed lines or non-formatting rules.",preexisting,"formatting issues on untouched lines.");
-          
+          if (issues) process.exitCode = 1;
           NODE
+      - name: Typecheck
+        if: success() || failure()
+        run: bun run typecheck
+      - name: Build
+        if: success() || failure()
+        run: bun run build

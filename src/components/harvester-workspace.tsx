@@ -17,7 +17,7 @@ import { glossaryTermById, readGlossaryTags } from '@/lib/footwear-glossary';
 type Snapshot = Awaited<ReturnType<typeof getHarvester>>;
 type RecordRow = Snapshot['records'][number];
 type JobAction = 'pause' | 'retry' | 'cancel';
-type Section = Exclude<PrivateArchiveSection, 'overview' | 'collections' | 'glossary' | 'dresses'>;
+type Section = Exclude<PrivateArchiveSection, "overview" | "collections" | "glossary" | "dresses">;
 const activeStatuses = ['pending', 'running', 'paused'];
 
 function message(error: unknown, fallback: string) {
@@ -72,8 +72,14 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   // A collection page may still be cached while the Harvester is open.
   // Evict inactive results after writes so returning cannot flash deleted cards.
   function clearLibraryCache() {
-    for (const key of ['archive-activity', 'imported-collections', 'imported-collection', 'collection-summaries', 'collection-references']) {
-      client.removeQueries({ queryKey: [key, userId], type: 'inactive' });
+    for (const key of [
+      "archive-activity",
+      "imported-collections",
+      "imported-collection",
+      "collection-summaries",
+      "collection-references",
+    ]) {
+      client.removeQueries({ queryKey: [key, userId], type: "inactive" });
     }
   }
   const refresh = () => {
@@ -82,10 +88,10 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   };
 
   const deleteItem: DeleteHandler = async (kind, ids) => {
-    if (actionRef.current) return 'Wait for the current action to finish.';
+    if (actionRef.current) return "Wait for the current action to finish.";
     actionRef.current = true;
-    setAction('delete');
-    setError('');
+    setAction("delete");
+    setError("");
     setNotice('');
     try {
       const deleted = new Set<string>();
@@ -115,7 +121,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       client.setQueryData<Snapshot>(queryKey, previous => {
         if (!previous) return previous;
         if (kind === 'reference') {
-          return { ...previous, records: previous.records.filter(row => !deleted.has(row.id)) };
+          return { ...previous, records: previous.records.filter((row) => !deleted.has(row.id)) };
         }
         if (kind === 'job') return { ...previous, jobs: previous.jobs.filter(row => !deleted.has(row.id)) };
         return { ...previous, sources: previous.sources.filter(row => !deleted.has(row.id)) };
@@ -179,8 +185,8 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
         },
         onStep: () => query.refetch({ throwOnError: true }),
       });
-      if (result.reason !== 'stopped') {
-        setNotice(result.note ?? 'Run ended. Check the saved job status and acquired references.');
+      if (result.reason !== "stopped") {
+        setNotice(result.note ?? "Run ended. Check the saved job status and acquired references.");
       }
     } catch (e) {
       if (!controller.signal.aborted) {
