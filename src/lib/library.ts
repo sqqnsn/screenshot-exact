@@ -1,3 +1,18 @@
+export const REFERENCE_PAGE_SIZE = 50;
+
+export async function loadAllReferencePages<T>(
+  count: number,
+  loadPage: (page: number) => Promise<{ records: T[] }>,
+) {
+  const records: T[] = [];
+  for (let page = 0; page * REFERENCE_PAGE_SIZE < count; page += 1) {
+    const result = await loadPage(page);
+    records.push(...result.records);
+    if (result.records.length === 0) break;
+  }
+  return records;
+}
+
 export function documentedLook(record: { sequence_kind: string; look_number: number | null }) {
   return record.sequence_kind === 'documented' ? record.look_number : null;
 }

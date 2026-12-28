@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentedLook, groupDocumentedLooks, retainedPreview } from '@/lib/library';
+import { documentedLook, groupDocumentedLooks, loadAllReferencePages, retainedPreview } from '@/lib/library';
 
 describe('Collection library preservation', () => {
   it('only labels documented look numbers', () => {
@@ -17,6 +17,25 @@ describe('Collection library preservation', () => {
     expect(groupDocumentedLooks(records).map(group => ({ look: group.look, ids: group.records.map(record => record.id) }))).toEqual([
       { look: 1, ids: ['one'] },
       { look: 2, ids: ['two-a', 'two-b'] },
+    ]);
+  });
+  it('loads later pages so split looks stay complete and navigation reaches later looks', async () => {
+    const pages = [
+      [{ id: 'one-a', sequence_kind: 'documented', look_number: 1 }],
+      [
+        { id: 'one-b', sequence_kind: 'documented', look_number: 1 },
+        { id: 'two', sequence_kind: 'documented', look_number: 2 },
+      ],
+    ];
+    const requested: number[] = [];
+    const records = await loadAllReferencePages(51, async page => {
+      requested.push(page);
+      return { records: pages[page] ?? [] };
+    });
+    expect(requested).toEqual([0, 1]);
+    expect(groupDocumentedLooks(records).map(group => ({ look: group.look, ids: group.records.map(record => record.id) }))).toEqual([
+      { look: 1, ids: ['one-a', 'one-b'] },
+      { look: 2, ids: ['two'] },
     ]);
   });
   it('shows retained previews regardless of the rights label', () => {

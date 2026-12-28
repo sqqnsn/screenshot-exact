@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ReferenceCard } from "@/components/harvester-workspace";
-import { documentedLook, groupDocumentedLooks, retainedPreview } from "@/lib/library";
+import { documentedLook, groupDocumentedLooks, loadAllReferencePages, retainedPreview } from "@/lib/library";
 import { webLink } from "@/lib/harvester/manual-runner";
 
 type ReferenceRecord = Parameters<typeof ReferenceCard>[0]["record"];
@@ -420,7 +420,7 @@ export function CollectionLibrary({
 
 // ----- References panel -----------------------------------------------------
 
-function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry, disabled, onRemove, heading, note, emptyText, children }: {
+function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry, disabled, onRemove, heading, note, emptyText, children, viewerKey, loadAll }: {
   records: ReferenceRecord[];
   count: number;
   page: number;
@@ -434,13 +434,21 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
   note?: string;
   emptyText: string;
   children?: ReactNode;
+  viewerKey: unknown[];
+  loadAll: () => Promise<ReferenceRecord[]>;
 }) {
   const [activeLook, setActiveLook] = useState<number | null>(null);
   useEffect(() => { setActiveLook(null); }, [page]);
-  const groups = groupDocumentedLooks(records);
+  const allLooks = useQuery({
+    queryKey: [...viewerKey, 'all-looks'],
+    queryFn: loadAll,
+    enabled: activeLook !== null,
+  });
+  const pageGroups = groupDocumentedLooks(records);
+  const viewerGroups = allLooks.data ? groupDocumentedLooks(allLooks.data) : pageGroups;
   const unnumbered = records.filter(record => documentedLook(record) === null);
-  const activeIndex = activeLook === null ? -1 : groups.findIndex(group => group.look === activeLook);
-  const activeGroup = activeIndex >= 0 ? groups[activeIndex] ?? null : null;
+  const activeIndex = activeLook === null ? -1 : viewerGroups.findIndex(group => group.look === activeLook);
+  const activeGroup = activeIndex >= 0 ? viewerGroups[activeIndex] ?? null : null;
 
   return <section aria-label="Collection references">
       <div className="section-heading">
@@ -455,7 +463,7 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
     {error && <p role="alert">References could not be loaded. <button type="button" onClick={onRetry}>Retry</button></p>}
     {!loading && !error && count === 0 && <p>{emptyText}</p>}
     <div className="harvester-gallery">
-      {groups.map(group => <LookGroupCard key={group.look} group={group} disabled={disabled} onOpen={() => setActiveLook(group.look)} />)}
+      {pageGroups.map(group => <LookGroupCard key={group.look} group={group} disabled={disabled} onOpen={() => setActiveLook(group.look)} />)}
       {unnumbered.map(record => <ReferenceCard key={record.id} record={record}
         source={record.collection || 'Acquired reference'} disabled={disabled}
         {...(onRemove ? { onRemove: () => onRemove(record.id) } : {})} />)}
@@ -465,9 +473,12 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
       <span>Page {page + 1}</span>
       <button className="secondary-button" disabled={(page + 1) * 50 >= count || loading} onClick={() => onPage(page + 1)}>Next images</button>
     </div>}
-    <LookViewer group={activeGroup} index={activeIndex} total={groups.length} disabled={disabled}
+    <LookViewer group={activeGroup} index={activeIndex} total={viewerGroups.length} disabled={disabled}
+      loading={activeLook !== null && allLooks.isPending}
+      error={activeLook !== null && allLooks.isError}
+      onRetry={() => void allLooks.refetch()}
       onClose={() => setActiveLook(null)}
-      onNavigate={index => { const next = groups[index]; if (next) setActiveLook(next.look); }}
+      onNavigate={index => { const next = viewerGroups[index]; if (next) setActiveLook(next.look); }}
       {...(onRemove ? { onRemove } : {})} />
   </section>;
 }
@@ -493,11 +504,14 @@ function LookGroupCard({ group, disabled, onOpen }: { group: LookGroup; disabled
   </article>;
 }
 
-function LookViewer({ group, index, total, disabled, onClose, onNavigate, onRemove }: {
+function LookViewer({ group, index, total, disabled, loading, error, onRetry, onClose, onNavigate, onRemove }: {
   group: LookGroup | null;
   index: number;
   total: number;
   disabled: boolean;
+  loading: boolean;
+  error: boolean;
+  onRetry: () => void;
   onClose: () => void;
   onNavigate: (index: number) => void;
   onRemove?: (referenceId: string) => void;
@@ -512,9 +526,11 @@ function LookViewer({ group, index, total, disabled, onClose, onNavigate, onRemo
           <span className="harvester-status">{index + 1} of {total}</span>
         </div>
         <div className="look-viewer-nav" aria-label="Look navigation">
-          <button type="button" className="secondary-button" disabled={disabled || index <= 0} onClick={() => onNavigate(index - 1)}><ChevronLeft size={15} />Previous look</button>
-          <button type="button" className="secondary-button" disabled={disabled || index >= total - 1} onClick={() => onNavigate(index + 1)}>Next look<ChevronRight size={15} /></button>
+          <button type="button" className="secondary-button" disabled={disabled || loading || error || index <= 0} onClick={() => onNavigate(index - 1)}><ChevronLeft size={15} />Previous look</button>
+          <button type="button" className="secondary-button" disabled={disabled || loading || error || index >= total - 1} onClick={() => onNavigate(index + 1)}>Next look<ChevronRight size={15} /></button>
         </div>
+        {loading && <p role="status">Loading all looks and photographs…</p>}
+        {error && <p role="alert">The full collection could not be loaded. <button type="button" className="secondary-button" onClick={onRetry}>Retry</button></p>}
         {enlargeUrl && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
           <img src={enlargeUrl} alt={'Look ' + group.look + ' enlarged'} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} />
         </div>}
@@ -550,7 +566,15 @@ export function CollectionGallery({ collectionId, userId }: { collectionId: stri
     onRetry={() => void query.refetch()}
     disabled={mutation.isPending}
     onRemove={referenceId => mutation.mutate({ data: { collection_id: collectionId, reference_id: referenceId } })}
-    emptyText="No references assigned yet.">
+    emptyText="No references assigned yet."
+    viewerKey={['collection-references', userId, collectionId]}
+    loadAll={async () => {
+      const all = await loadAllReferencePages(
+        query.data?.count ?? 0,
+        nextPage => load({ data: { collection_id: collectionId, page: nextPage } }),
+      );
+      return all as unknown as ReferenceRecord[];
+    }}>
     <Link className="secondary-button" to="/archive" search={{ section: 'references', page: 0 }}>Select acquired references</Link>
     {mutation.isError && <p role="alert">Removal failed. Please retry.</p>}
   </ReferencesPanel>;
@@ -674,6 +698,14 @@ export function ImportedCollectionGallery({
         onRetry={() => void query.refetch()}
         disabled={query.isFetching}
         emptyText="No unassigned references remain in this imported collection."
+        viewerKey={['imported-collection', userId, collectionKey]}
+        loadAll={async () => {
+          const all = await loadAllReferencePages(
+            count,
+            nextPage => load({ data: { key: collectionKey, page: nextPage } }),
+          );
+          return all as unknown as ReferenceRecord[];
+        }}
       >
         <AssignReferences
           ids={records.map((record) => record.id)}
