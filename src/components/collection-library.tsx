@@ -22,6 +22,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ReferenceExport } from "@/components/reference-export";
 import { ReferenceCard } from "@/components/harvester-workspace";
 import { documentedLook, groupDocumentedLooks, loadAllReferencePages, retainedPreview } from "@/lib/library";
 import { webLink } from "@/lib/harvester/manual-runner";
@@ -458,6 +459,9 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
         </span>
       </div>
     {note && <p>{note}</p>}
+    {!loading && !error && records.length > 0 && <div className="harvester-actions my-3">
+      <ReferenceExport rows={records} disabled={disabled} collection={{ count, loadAll }} />
+    </div>}
     {children}
     {loading && <p>Loading references…</p>}
     {error && <p role="alert">References could not be loaded. <button type="button" onClick={onRetry}>Retry</button></p>}

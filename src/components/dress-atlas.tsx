@@ -2,7 +2,8 @@ import { useId, useState } from 'react';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, ArrowUpRight, Search } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { dressChapters, chapterById, dressLabel, dressStudies, studyById, sourceById, searchDressStudies, type DressStudy, type DressChapter } from '@/lib/dress-atlas';
+import { TermExport } from '@/components/term-export';
+import { dressTagId, dressChapters, chapterById, dressLabel, dressStudies, studyById, sourceById, searchDressStudies, type DressStudy, type DressChapter } from '@/lib/dress-atlas';
 import { dressDrawing } from '@/lib/dress-drawing';
 import './dress-atlas.css';
 
@@ -159,6 +160,8 @@ export default function DressAtlas() {
   const chapter=chapterById.get(entry?entry.id.slice(0,3):plate);
   const query=raw.trim();
   const hits=query?searchDressStudies(query):[];
+  const exportIds = query ? hits.map(hit => hit.term.id)
+    : entry ? [dressTagId(entry)] : (chapter?.entries ?? dressStudies).map(dressTagId);
   return <section className="da">
     <header><div><small>VESPRÉ &nbsp; / &nbsp; THE EYE &nbsp; · &nbsp; REFERENCE LIBRARY</small>
       <h1>Dress plates</h1>
@@ -169,6 +172,7 @@ export default function DressAtlas() {
     <nav aria-label="Dress plates"><Link to="/archive" search={plateSearch('')} onClick={()=>setRaw('')}>All chapters</Link>
       {chapter && <Link to="/archive" search={plateSearch(chapter.id)} onClick={()=>setRaw('')}> / {chapter.name}</Link>}
       {entry && <span> / {entry.name}</span>}
+      <div className="ml-auto"><TermExport scope="dresses" ids={exportIds} /></div>
     </nav>
     {query ? <div onClick={event => { if ((event.target as Element).closest('a')) setRaw(''); }}><p aria-live="polite">{hits.length} matching studies across all chapters</p>
       <Gallery entries={hits.slice(0,count).map(r=>r.study)}/>

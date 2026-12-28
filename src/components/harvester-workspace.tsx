@@ -9,6 +9,7 @@ import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
 import { HarvesterHtmlImport } from '@/components/harvester-html-import';
 import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/harvester/manual-runner';
 import type { PrivateArchiveSection } from '@/lib/private-archive';
+import { ReferenceExport } from '@/components/reference-export';
 import { AssignReferences } from '@/components/collection-library';
 import { documentedLook, retainedPreview } from '@/lib/library';
 import { ReferenceGlossaryTags } from '@/components/footwear-glossary';
@@ -365,6 +366,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       {visible.length > 0 && <div className="harvester-actions harvester-selection">
         <button type="button" className="secondary-button" disabled={!!action} onClick={() => setSelected(allSelected ? [] : visible.map(record => record.id))}>{allSelected ? 'Clear selection' : 'Select all visible'}</button>
         <span aria-live="polite">{selectedIds.length} selected</span>
+        <ReferenceExport rows={visible.filter(record => selectedIds.includes(record.id))} disabled={!!action || query.isFetching} />
         <AssignReferences ids={selectedIds} userId={userId} disabled={!!action} onAssigned={() => setSelected([])} />
         <HarvesterDelete kind="reference" ids={selectedIds} label="Selected references" bulk disabled={!!action} onDelete={deleteItem} />
       </div>}

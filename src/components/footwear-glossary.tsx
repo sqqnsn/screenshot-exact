@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { TermExport } from '@/components/term-export';
 import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -35,7 +36,10 @@ export function FootwearGlossary() {
         <option value="">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}
       </select></label>
     </div>
-    <p aria-live="polite">{matches.length} matching terms</p>
+    <div className="harvester-actions">
+      <p aria-live="polite">{matches.length} matching terms</p>
+      <TermExport scope="footwear" ids={matches.map(term => term.id)} />
+    </div>
     <div className="harvester-panel">{matches.slice(0, limit).map(term => <details key={term.id} style={{ padding: '0.75rem 0' }}>
       <summary><strong>{term.name}</strong> · {term.category}</summary>
       <p>{term.definition}</p>

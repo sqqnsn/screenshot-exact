@@ -17,3 +17,7 @@ export function filterCollections(items: DemoCollection[], q: string, category: 
   const query = q.toLocaleLowerCase().trim();
   return items.filter(item => (!query || [item.house, item.title, ...item.tags, ...item.looks].join(' ').toLocaleLowerCase().includes(query)) && (!category || item.category === category) && (!season || item.season === season));
 }
+
+// Public contracts for read-only exports from the private archive.
+export type { Batch as TaxonomyExport, Term as ExportTerm } from './exports/select-batch';
+export type { RefFile as ReferenceExport, ExportRow as ExportReference } from './exports/export-references';
