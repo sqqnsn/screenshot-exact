@@ -10,6 +10,7 @@ import { HarvesterHtmlImport } from '@/components/harvester-html-import';
 import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/harvester/manual-runner';
 import type { PrivateArchiveSection } from '@/lib/private-archive';
 import { ReferenceExport } from '@/components/reference-export';
+import { ResearchReview } from '@/components/research-review';
 import { AssignReferences } from '@/components/collection-library';
 import { documentedLook, retainedPreview } from '@/lib/library';
 import { ReferenceGlossaryTags } from '@/components/footwear-glossary';
@@ -255,7 +256,8 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       .join(' ').toLowerCase().includes(filter.trim().toLowerCase())
   );
   const pageTagIds = [...new Set([...(data?.records ?? []).flatMap(record => readGlossaryTags(record.raw_metadata).map(tag => tag.termId)), ...(tagFilter ? [tagFilter] : [])])];
-  const selectedIds = visible.filter(record => selected.includes(record.id)).map(record => record.id);
+  const selectedRows = visible.filter(record => selected.includes(record.id));
+  const selectedIds = selectedRows.map(record => record.id);
   const allSelected = visible.length > 0 && selectedIds.length === visible.length;
 
   return <section className="harvester">
@@ -366,7 +368,11 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       {visible.length > 0 && <div className="harvester-actions harvester-selection">
         <button type="button" className="secondary-button" disabled={!!action} onClick={() => setSelected(allSelected ? [] : visible.map(record => record.id))}>{allSelected ? 'Clear selection' : 'Select all visible'}</button>
         <span aria-live="polite">{selectedIds.length} selected</span>
-        <ReferenceExport rows={visible.filter(record => selectedIds.includes(record.id))} disabled={!!action || query.isFetching} />
+        <ResearchReview key={JSON.stringify([userId, referencePage])} rows={selectedRows.length ? selectedRows : visible}
+          selected={selectedRows.length > 0} disabled={!!action || query.isFetching}
+          renderReference={record => <ReferenceCard record={record}
+            source={sourceName(record.source_id)} disabled={!!action || query.isFetching} />} />
+        <ReferenceExport rows={selectedRows} disabled={!!action || query.isFetching} />
         <AssignReferences ids={selectedIds} userId={userId} disabled={!!action} onAssigned={() => setSelected([])} />
         <HarvesterDelete kind="reference" ids={selectedIds} label="Selected references" bulk disabled={!!action} onDelete={deleteItem} />
       </div>}

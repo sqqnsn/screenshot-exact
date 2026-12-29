@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ReferenceExport } from "@/components/reference-export";
+import { ResearchReview } from "@/components/research-review";
 import { ReferenceCard } from "@/components/harvester-workspace";
 import { documentedLook, groupDocumentedLooks, loadAllReferencePages, retainedPreview } from "@/lib/library";
 import { webLink } from "@/lib/harvester/manual-runner";
@@ -421,7 +422,7 @@ export function CollectionLibrary({
 
 // ----- References panel -----------------------------------------------------
 
-function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry, disabled, onRemove, heading, note, emptyText, children, viewerKey, loadAll, allowComparison = false }: {
+function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry, disabled, onRemove, heading, note, emptyText, children, viewerKey, loadAll, allowComparison = false, truncated = false }: {
   records: ReferenceRecord[];
   count: number;
   page: number;
@@ -436,6 +437,7 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
   emptyText: string;
   children?: ReactNode;
   allowComparison?: boolean;
+  truncated?: boolean;
   viewerKey: unknown[];
   loadAll: () => Promise<ReferenceRecord[]>;
 }) {
@@ -461,6 +463,10 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
       </div>
     {note && <p>{note}</p>}
     {!loading && !error && records.length > 0 && <div className="harvester-actions my-3">
+      <ResearchReview key={JSON.stringify([viewerKey, page])} rows={records} disabled={disabled}
+        collection={{ count, loadAll, truncated, queryKey: viewerKey }}
+        renderReference={record => <ReferenceCard record={record}
+          source={record.collection || 'Acquired reference'} disabled={disabled} />} />
       <ReferenceExport rows={records} disabled={disabled} collection={{ count, loadAll }} />
     </div>}
     {children}
@@ -778,6 +784,7 @@ export function ImportedCollectionGallery({
       )}
       <ReferencesPanel
         allowComparison
+        truncated={query.data?.truncated ?? false}
         heading="Imported looks"
         records={records}
         count={count}
