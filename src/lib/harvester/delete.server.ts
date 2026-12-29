@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { removeArchiveImage } from "./images.server";
+import { inventoryKey } from "../pieces";
 
 type Client = SupabaseClient<Database>;
 type DeleteResult = {
@@ -60,12 +61,25 @@ export async function deleteItem(
     return { status: "deleted", message: "Source deleted." };
   }
 
-  // Only the deleted record can supply an asset ID. Link-only records have none.
+  // A secondary view can be referenced by a piece on another photograph.
+  const links = await client.from("harvester_records").select("id")
+    .eq("user_id", userId)
+    .contains("raw_metadata", { [inventoryKey]: [{ views: [{ referenceId: id }] }] })
+    .limit(1);
+  if (links.error) throw new Error("Could not check linked pieces. No reference was deleted.");
+  const inUse: DeleteResult = {
+    status: "blocked",
+    message: "This photo belongs to a saved piece. Open Pieces to unlink the view or remove the piece first.",
+  };
+  if (links.data.length) return inUse;
+
+  // Check the primary inventory again in the delete, including concurrent saves.
   const { data: record, error } = await client
     .from("harvester_records")
     .delete()
     .eq("user_id", userId)
     .eq("id", id)
+    .is("raw_metadata->" + inventoryKey, null)
     .select("asset_id")
     .maybeSingle();
   if (error) throw new Error("Could not delete the reference.");

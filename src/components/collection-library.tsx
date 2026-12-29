@@ -24,6 +24,8 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ReferenceExport } from "@/components/reference-export";
 import { ResearchReview } from "@/components/research-review";
+import { PieceButton } from "@/components/piece-button";
+import { sameLook, sourceMetadata } from "@/lib/pieces";
 import { ReferenceCard } from "@/components/harvester-workspace";
 import { documentedLook, groupDocumentedLooks, loadAllReferencePages, retainedPreview } from "@/lib/library";
 import { webLink } from "@/lib/harvester/manual-runner";
@@ -539,6 +541,8 @@ export function LookViewer({ group, groups, allowComparison = false, index, tota
   };
   const enlargeRecord = group ? group.records.find(record => webLink(retainedPreview(record))) : undefined;
   const enlargeUrl = enlargeRecord ? webLink(retainedPreview(enlargeRecord)) : null;
+  const first = group?.records[0];
+  const unified = first && group?.records.every(row => sameLook(first, row));
   return <Dialog open={group !== null} onOpenChange={open => { if (!open) close(); }}>
     <DialogContent className="look-viewer-dialog">
       {group && <>
@@ -570,7 +574,10 @@ export function LookViewer({ group, groups, allowComparison = false, index, tota
           <button type="button" className="secondary-button" disabled={disabled || loading || error || index <= 0} onClick={() => onNavigate(index - 1)}><ChevronLeft size={15} />Previous look</button>
           <button type="button" className="secondary-button" disabled={disabled || loading || error || index >= total - 1} onClick={() => onNavigate(index + 1)}>Next look<ChevronRight size={15} /></button>
         </div>
-        {allowComparison && <button type="button" className="secondary-button" disabled={!compareReady} onClick={startComparison}>Compare</button>}
+        <div className="harvester-actions">
+          {first && unified && <PieceButton key={first.id} referenceId={first.id} disabled={disabled || loading || error}>Look inventory</PieceButton>}
+          {allowComparison && <button type="button" className="secondary-button" disabled={!compareReady} onClick={startComparison}>Compare</button>}
+        </div>
         {loading && <p role="status">Loading all looks and photographs…</p>}
         {error && <p role="alert">The full collection could not be loaded. <button type="button" className="secondary-button" onClick={onRetry}>Retry</button></p>}
         {enlargeUrl && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
@@ -625,8 +632,9 @@ function ComparisonPanel({ side, groups, selection, otherLook, disabled, onChang
       {record.attribution && <p><strong>Attribution:</strong> {record.attribution}</p>}
       {record.license && <p>License: {licenseUrl ? <a href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license}</a> : record.license}</p>}
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
-      <details><summary>Original metadata</summary><pre>{JSON.stringify(record.raw_metadata, null, 2)}</pre></details>
+      <details><summary>Original metadata</summary><pre>{JSON.stringify(sourceMetadata(record.raw_metadata), null, 2)}</pre></details>
       <div className="look-comparison-controls">
+        <PieceButton key={record.id} referenceId={record.id} disabled={disabled} />
         {sourceUrl && <a className="harvester-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">Original source <ExternalLink size={12} /></a>}
         {!record.asset_id && imageLink && <a className="harvester-link" href={imageLink} target="_blank" rel="noopener noreferrer">Image link <ExternalLink size={12} /></a>}
         {onRemove && <button type="button" className="secondary-button" disabled={disabled} onClick={() => onRemove(record.id)}>Remove from collection</button>}

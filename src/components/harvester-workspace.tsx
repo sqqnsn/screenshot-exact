@@ -11,6 +11,8 @@ import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/
 import type { PrivateArchiveSection } from '@/lib/private-archive';
 import { ReferenceExport } from '@/components/reference-export';
 import { ResearchReview } from '@/components/research-review';
+import { PieceButton } from '@/components/piece-button';
+import { sourceMetadata } from '@/lib/pieces';
 import { AssignReferences } from '@/components/collection-library';
 import { documentedLook, retainedPreview } from '@/lib/library';
 import { ReferenceGlossaryTags } from '@/components/footwear-glossary';
@@ -19,7 +21,7 @@ import { glossaryTermById, readGlossaryTags } from '@/lib/footwear-glossary';
 type Snapshot = Awaited<ReturnType<typeof getHarvester>>;
 type RecordRow = Snapshot['records'][number];
 type JobAction = 'pause' | 'retry' | 'cancel';
-type Section = Exclude<PrivateArchiveSection, "overview" | "collections" | "glossary" | "dresses">;
+type Section = Exclude<PrivateArchiveSection, "overview" | "collections" | "pieces" | "glossary" | "dresses">;
 const activeStatuses = ['pending', 'running', 'paused'];
 
 function message(error: unknown, fallback: string) {
@@ -80,6 +82,9 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       "imported-collection",
       "collection-summaries",
       "collection-references",
+      "piece-library",
+      "piece-covers",
+      "piece-study",
     ]) {
       client.removeQueries({ queryKey: [key, userId], type: "inactive" });
     }
@@ -423,8 +428,9 @@ export function ReferenceCard({ record, source, disabled, onDelete, selected = f
       <p><strong>License:</strong> {licenseUrl ? <a className="harvester-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license || 'License details'} <ExternalLink size={12} /></a> : record.license || 'Not supplied'}</p>
       {!record.asset_id && imageIssue && <p className="harvester-notice">{imageIssue}</p>}
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
+      <PieceButton referenceId={record.id} disabled={disabled} />
       <ReferenceGlossaryTags referenceId={record.id} metadata={record.raw_metadata} disabled={disabled} />
-      {onRemove && <details><summary>Original metadata</summary><p>{record.collection}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11 }}>{JSON.stringify(record.raw_metadata, null, 2)}</pre></details>}
+      {onRemove && <details><summary>Original metadata</summary><p>{record.collection}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11 }}>{JSON.stringify(sourceMetadata(record.raw_metadata), null, 2)}</pre></details>}
       <div className="harvester-actions">
         {!record.asset_id && imageLink && <a className="secondary-button" href={imageLink} target="_blank" rel="noopener noreferrer">Image link <ExternalLink size={13} /></a>}
         {sourceUrl && <a className="secondary-button" href={sourceUrl} target="_blank" rel="noopener noreferrer">Original source <ExternalLink size={13} /></a>}

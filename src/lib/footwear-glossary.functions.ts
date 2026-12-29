@@ -18,11 +18,8 @@ export const saveReferenceGlossaryTags = createServerFn({ method: 'POST' })
     if (JSON.stringify(readGlossaryTags(raw)) !== JSON.stringify(data.expectedTags)) {
       throw new Error('Tags changed while you were editing. Refresh and try again.');
     }
-    const next = { ...raw, [glossaryTagKey]: { version: 1, tags: data.tags } };
-    const { data: updated, error } = await context.supabase.from('harvester_records')
-      .update({ raw_metadata: next }).eq('id', data.referenceId).eq('user_id', context.userId)
-      .eq('raw_metadata', JSON.stringify(raw)).select('id').maybeSingle();
-    if (error) throw new Error('Tags could not be saved. Please try again.');
-    if (!updated) throw new Error('This reference changed while saving. Refresh and try again.');
+    const { writeMetadata } = await import('./research-metadata.server');
+    await writeMetadata(context.supabase, context.userId, data.referenceId, raw,
+      glossaryTagKey, { version: 1, tags: data.tags });
     return { ok: true };
   });

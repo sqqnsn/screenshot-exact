@@ -24,12 +24,13 @@ export function normalizeArchivePage(value: unknown): number {
 }
 
 export type PrivateArchiveSection =
-  "overview" | "collections" | "sources" | "jobs" | "references" | "glossary" | "dresses";
+  "overview" | "collections" | "sources" | "jobs" | "references" | "pieces" | "glossary" | "dresses";
 export function normalizePrivateSection(value: unknown): PrivateArchiveSection {
   return value === "overview" ||
     value === "sources" ||
     value === "jobs" ||
     value === "references" ||
+    value === "pieces" ||
     value === "glossary" ||
     value === "dresses"
     ? value
