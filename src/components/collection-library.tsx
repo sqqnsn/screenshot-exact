@@ -667,6 +667,14 @@ export function LookViewer({ picks, group, groups, allowComparison = false, inde
         </> : <>
         <div className="look-viewer-nav" aria-label="Look navigation">
           <button type="button" className="secondary-button" disabled={disabled || loading || error || index <= 0} onClick={() => onNavigate(index - 1)}><ChevronLeft size={15} />Previous look</button>
+          <div className="look-comparison-controls">
+            <label>Jump to look
+              <select aria-label="Jump to look" value={index} disabled={disabled || loading || error || groups.length < 2}
+                onChange={event => onNavigate(Number(event.currentTarget.value))}>
+                {groups.map((item, groupIndex) => <option key={item.look} value={groupIndex}>Look {item.look}</option>)}
+              </select>
+            </label>
+          </div>
           <button type="button" className="secondary-button" disabled={disabled || loading || error || index >= total - 1} onClick={() => onNavigate(index + 1)}>Next look<ChevronRight size={15} /></button>
         </div>
         <div className="harvester-actions">
