@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { changePiece, getPieceStudy } from '@/lib/pieces.functions';
 import { blankPiece, draftOf, type Change, type Draft, type Entry, type Piece, type Study } from '@/lib/pieces';
 import { glossaryTermById } from '@/lib/footwear-glossary';
+import { GroupPick, SelectionBar, SummaryExport, useSelection } from './selection';
 import { PieceEditor } from './piece-editor';
 import { PiecePhotos } from './piece-photos';
 
@@ -28,12 +29,14 @@ export default function PieceStudy({ referenceId, initialId, setGuard }: Props) 
     staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false,
   });
   const study = query.data;
+  const keyOf = (e: Entry) => e.referenceId + '/' + e.piece.id;
+  const selection = useSelection((study?.entries ?? []).map(keyOf), JSON.stringify([user.id, referenceId]));
   if (query.isPending) return <p role="status">Loading the photographs and inventory…</p>;
   if (!study || (query.isError && !editor)) return <div role="alert">
     Could not open this study. <button type="button" className="secondary-button" onClick={() => void query.refetch()}>Retry</button>
   </div>;
-  const keyOf = (e: Entry) => e.referenceId + '/' + e.piece.id;
-  const current = study.entries.find(e => keyOf(e) === choice) ?? study.entries[0];
+  const shown = study.entries.filter(entry => selection.shows(keyOf(entry)));
+  const current = shown.find(e => keyOf(e) === choice) ?? shown[0];
   function edit(piece?: Piece) {
     setEditor(piece ? { id: piece.id, revision: piece.revision, draft: draftOf(piece) }
       : { id: crypto.randomUUID(), revision: null, draft: blankPiece(referenceId) });
@@ -45,6 +48,7 @@ export default function PieceStudy({ referenceId, initialId, setGuard }: Props) 
     setSaving(true); setGuard('saving'); setError('');
     try {
       await save({ data: change });
+      if (selection.only) selection.clear();
       setChoice(change.draft ? change.referenceId + '/' + change.id : '');
       setEditor(null);
       await Promise.all(['piece-study', 'piece-library'].map(key =>
@@ -74,11 +78,21 @@ export default function PieceStudy({ referenceId, initialId, setGuard }: Props) 
         {error && <p role="alert">{error}</p>}
         {saving && <p role="status">Updating the inventory…</p>}
         {current ? <>
+          <SelectionBar selection={selection} noun="saved pieces" disabled={saving}>
+            <SummaryExport section="pieces" rows={study.entries.filter(entry => selection.has(keyOf(entry))).map(({ piece }) => ({
+              title: piece.name, group: piece.category, status: piece.status,
+              detail: [study.title, study.look ? 'Look ' + study.look : 'Single reference',
+                ...piece.terms.map(id => glossaryTermById.get(id)?.name ?? id)].join(' · '),
+            }))} />
+          </SelectionBar>
           <nav className="piece-switch" aria-label="Saved pieces">
-            {study.entries.map(e => <button type="button" key={keyOf(e)} disabled={saving}
-              aria-pressed={keyOf(e) === keyOf(current)} onClick={() => { setChoice(keyOf(e)); setError(''); }}>
-              <small>{e.piece.category}</small>{e.piece.name}
-            </button>)}
+            {shown.map(e => <div className="eye-selectable" key={keyOf(e)} data-selected={selection.has(keyOf(e))}>
+              <GroupPick selection={selection} ids={[keyOf(e)]} disabled={saving} label={'Select ' + e.piece.name} />
+              <button type="button" disabled={saving}
+                aria-pressed={keyOf(e) === keyOf(current)} onClick={() => { setChoice(keyOf(e)); setError(''); }}>
+                <small>{e.piece.category}</small>{e.piece.name}
+              </button>
+            </div>)}
           </nav>
           <PieceDetail key={keyOf(current)} piece={current.piece} study={study} disabled={saving}
             onEdit={() => edit(current.piece)}

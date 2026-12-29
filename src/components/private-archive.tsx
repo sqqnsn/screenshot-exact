@@ -32,15 +32,21 @@ import { FootwearGlossary } from "@/components/footwear-glossary";
 const DressAtlas = lazy(() => import("@/components/dress-atlas"));
 const PieceLibrary = lazy(() => import("@/components/piece-library"));
 const api = getRouteApi("/_authenticated/archive");
-const sections: { value: PrivateArchiveSection; label: string }[] = [
-  { value: "overview", label: "Overview" },
-  { value: "collections", label: "Collections" },
-  { value: "sources", label: "Sources & imports" },
-  { value: "jobs", label: "Job queue" },
-  { value: "references", label: "Acquired references" },
-  { value: "pieces", label: "Pieces" },
-  { value: "glossary", label: "Footwear glossary" },
-  { value: "dresses", label: "Dress plates" },
+const navigation: { title: string; items: { value: PrivateArchiveSection; label: string }[] }[] = [
+  { title: "Archive", items: [
+    { value: "overview", label: "Overview" },
+    { value: "collections", label: "Collections" },
+    { value: "references", label: "Acquired references" },
+    { value: "pieces", label: "Pieces" },
+  ] },
+  { title: "Study", items: [
+    { value: "glossary", label: "Footwear glossary" },
+    { value: "dresses", label: "Dress plates" },
+  ] },
+  { title: "Harvester", items: [
+    { value: "sources", label: "Sources & imports" },
+    { value: "jobs", label: "Job queue" },
+  ] },
 ];
 
 type LibraryView =
@@ -76,16 +82,17 @@ export function PrivateArchive() {
       </header>
       {signOutError && <p role="alert">{signOutError}</p>}
       <nav className="private-nav" aria-label="Private archive">
-        {sections.map((item) => (
-          <Link
-            key={item.value}
-            to="/archive"
-            search={{ section: item.value, page: 0 }}
-            className={section === item.value ? "current" : ""}
-            aria-current={section === item.value ? "page" : undefined}
-          >
-            {item.label}
-          </Link>
+        {navigation.map(group => (
+          <div className="eye-nav-group" key={group.title} role="group" aria-label={group.title}>
+            <span className="eyebrow">{group.title}</span>
+            {group.items.map(item => (
+              <Link key={item.value} to="/archive" search={{ section: item.value, page: 0 }}
+                className={section === item.value ? "current" : ""}
+                aria-current={section === item.value ? "page" : undefined}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
         ))}
       </nav>
       {section === "overview" || section === "collections" ? (
@@ -95,10 +102,10 @@ export function PrivateArchive() {
           <PieceLibrary key={user.id} userId={user.id} />
         </Suspense>
       ) : section === "glossary" ? (
-        <FootwearGlossary />
+        <FootwearGlossary key={user.id} />
       ) : section === "dresses" ? (
         <Suspense fallback={<p role="status">Opening dress plates…</p>}>
-          <DressAtlas key={apiPlate} />
+          <DressAtlas key={user.id + apiPlate} />
         </Suspense>
       ) : (
         <HarvesterWorkspace key={user.id} section={section} userId={user.id} />

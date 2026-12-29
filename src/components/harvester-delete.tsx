@@ -38,7 +38,12 @@ export function HarvesterDelete({ kind, ids, label, bulk, hasImage, disabled, on
       : "This removes the link and its details from your archive.",
   };
 
-  const target = bulk ? `${ids.length} selected references` : kind;
+  const bulkDetails = {
+    source: "Only unused sources can be deleted. Sources linked to jobs or references are kept.",
+    job: "Remove these jobs from the queue. Sources and acquired references stay in the archive.",
+    reference: "Remove the selected references and any saved images no longer used by other references.",
+  };
+  const target = bulk ? `${ids.length} selected ${kind}${ids.length === 1 ? "" : "s"}` : kind;
   const unavailable = disabled || ids.length === 0;
 
   async function confirm() {
@@ -81,7 +86,7 @@ export function HarvesterDelete({ kind, ids, label, bulk, hasImage, disabled, on
           <AlertDialogTitle>Delete {target}?</AlertDialogTitle>
           <AlertDialogDescription>
             {!bulk && <strong>{label}</strong>}
-            {bulk ? "Remove the selected references and any saved images no longer used by other references." : descriptions[kind]} This cannot be undone.
+            {bulk ? bulkDetails[kind] : descriptions[kind]} This cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (

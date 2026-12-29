@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { GroupPick, SelectionBar, SummaryExport, useSelection, type Selection } from "./selection";
 import { newestFirst, recentActivity } from "@/lib/archive-overview";
 import { getArchiveActivity, listPrivateCollections } from "@/lib/private-archive.functions";
 import {
@@ -21,7 +22,7 @@ import {
   ExternalLink,
   Image as ImageIcon,
 } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ReferenceExport } from "@/components/reference-export";
 import { ResearchReview } from "@/components/research-review";
 import { PieceButton } from "@/components/piece-button";
@@ -40,28 +41,59 @@ type ManualCollectionRow = Awaited<ReturnType<typeof listPrivateCollections>>["r
 export function AssignReferences({ ids, userId, disabled, onAssigned }: { ids: string[]; userId: string; disabled: boolean; onAssigned: () => void }) {
   const [page, setPage] = useState(0);
   const [collection, setCollection] = useState('');
+  const [open, setOpen] = useState(false);
   const load = useServerFn(listPrivateCollections);
   const assign = useServerFn(assignCollectionReferences);
   const client = useQueryClient();
-  const query = useQuery({ queryKey: privateCollectionsKey(userId, page), queryFn: () => load({ data: { page } }) });
+  const query = useQuery({
+    queryKey: privateCollectionsKey(userId, page), queryFn: () => load({ data: { page } }), enabled: open,
+  });
   const mutation = useMutation({ mutationFn: assign, onSuccess: async () => {
-    await client.invalidateQueries({ queryKey: ['collection-references', userId] });
-    await client.invalidateQueries({ queryKey: ['imported-collection', userId] });
-    await client.invalidateQueries({ queryKey: ['imported-collections', userId] });
-    await client.invalidateQueries({ queryKey: ['collection-summaries', userId] });
+    await Promise.all(['collection-references', 'imported-collection', 'imported-collections', 'collection-summaries']
+      .map(key => client.invalidateQueries({ queryKey: [key, userId] })));
+    setOpen(false);
     onAssigned();
   } });
-  return <div className="harvester-actions">
-    <label>Assign to collection<select aria-label="Assign to collection" value={collection} disabled={disabled || mutation.isPending} onChange={e => setCollection(e.target.value)}>
-      <option value="">Choose collection</option>{query.data?.rows.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
-    </select></label>
-    <button type="button" className="primary-button" disabled={disabled || mutation.isPending || !ids.length || !collection} onClick={() => mutation.mutate({ data: { collection_id: collection, reference_ids: ids } })}>{mutation.isPending ? 'Assigning…' : 'Assign selected'}</button>
-    <Link className="secondary-button" to="/archive" search={{ section: 'collections', page: 0 }}>Create collection</Link>
-    {(page > 0 || (query.data?.count ?? 0) > 20) && <><button className="secondary-button" disabled={!page} onClick={() => { setPage(page - 1); setCollection(''); }}>Previous collections</button><button className="secondary-button" disabled={(page + 1) * 20 >= (query.data?.count ?? 0)} onClick={() => { setPage(page + 1); setCollection(''); }}>More collections</button></>}
-    {query.isError && <p role="alert">Collections could not be loaded.</p>}
-    {mutation.isError && <p role="alert">Assignment failed. Please retry.</p>}
-    {mutation.isSuccess && <p role="status">References assigned. Original records are unchanged.</p>}
-  </div>;
+  const blocked = disabled || mutation.isPending || !ids.length || ids.length > 50;
+  const validTarget = query.data?.rows.some(row => row.id === collection);
+  return <Dialog open={open} onOpenChange={next => {
+    if (mutation.isPending) return;
+    if (next) { setPage(0); setCollection(''); mutation.reset(); }
+    setOpen(next);
+  }}>
+    <DialogTrigger asChild>
+      <button type="button" className="secondary-button" disabled={blocked}>Assign selected</button>
+    </DialogTrigger>
+    <DialogContent className="archive-dialog">
+      <DialogTitle>Assign to collection</DialogTitle>
+      <DialogDescription>
+        Add {ids.length} selected {ids.length === 1 ? 'reference' : 'references'} to a saved collection. Originals stay in the archive.
+      </DialogDescription>
+      {query.isPending ? <p role="status">Loading collections…</p> : query.isError
+        ? <p role="alert">Could not load collections. <button type="button" onClick={() => void query.refetch()}>Retry</button></p>
+        : !query.data.count
+          ? <Link className="secondary-button" to="/archive" search={{ section: 'collections', page: 0 }}>Create a collection first</Link>
+          : <div className="archive-form">
+            <label>Saved collection
+              <select value={validTarget ? collection : ''} disabled={blocked} onChange={e => setCollection(e.target.value)}>
+                <option value="">Choose collection</option>
+                {query.data.rows.map(row => <option key={row.id} value={row.id}>{row.title} · {row.year}</option>)}
+              </select>
+            </label>
+            {(page > 0 || query.data.count > 20) && <div className="harvester-actions">
+              <button type="button" className="secondary-button" disabled={blocked || !page}
+                onClick={() => { setPage(page - 1); setCollection(''); }}>Previous collections</button>
+              <button type="button" className="secondary-button" disabled={blocked || (page + 1) * 20 >= query.data.count}
+                onClick={() => { setPage(page + 1); setCollection(''); }}>More collections</button>
+            </div>}
+            {mutation.isError && <p role="alert">Assignment failed. Please retry.</p>}
+            <button type="button" className="primary-button" disabled={blocked || !validTarget}
+              onClick={() => mutation.mutate({ data: { collection_id: collection, reference_ids: ids } })}>
+              {mutation.isPending ? 'Assigning…' : 'Add to collection'}
+            </button>
+          </div>}
+    </DialogContent>
+  </Dialog>;
 }
 
 // ----- Library cards --------------------------------------------------------
@@ -81,6 +113,8 @@ function importedSeason(summary: ImportedCollectionSummary) {
 }
 
 function CollectionCard({
+  selection,
+  entryId,
   cover,
   eyebrow,
   title,
@@ -89,6 +123,8 @@ function CollectionCard({
   note,
   onOpen,
 }: {
+  selection: Selection;
+  entryId: string;
   cover: string | null;
   eyebrow: string;
   title: string;
@@ -99,7 +135,8 @@ function CollectionCard({
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return (
-    <article className="harvester-reference">
+    <article className="harvester-reference eye-selectable" data-selected={selection.has(entryId)}>
+      <GroupPick selection={selection} ids={[entryId]} label={"Select " + title} overlay />
       <button
         type="button"
         className="look-group-trigger"
@@ -199,7 +236,23 @@ export function CollectionLibrary({
     refetchInterval: 240_000,
   });
 
+  const q = filter.trim().toLowerCase();
+  const matches = (entry: Entry) =>
+    [entry.title, entry.house, entry.detail].join(" ").toLowerCase().includes(q);
+  const filteredImports = imported.filter(matches);
+  const filteredManual = manual.filter(matches);
+  const listed = overview ? recent : [...filteredImports, ...filteredManual];
+  const selection = useSelection(listed.map(entry => entry.id), JSON.stringify([userId, overview, page, q]));
+  const toolbar = <SelectionBar selection={selection} noun="collections">
+    <SummaryExport section="collections" rows={listed.filter(entry => selection.has(entry.id)).map(entry => ({
+      title: entry.title, group: entry.house, detail: entry.detail, status: entry.target.kind,
+    }))} />
+  </SelectionBar>;
+  const events = overview ? recentActivity(entries, activity.data?.jobs ?? []) : [];
+  const eventKey = (event: (typeof events)[number]) => event.kind + event.id;
+  const activitySelection = useSelection(events.map(eventKey), userId);
   function card(entry: Entry) {
+    if (!selection.shows(entry.id)) return null;
     const target = entry.target;
     const group = target.kind === "imported" ? target.summary : null;
     const saved = summaryQuery.data?.summaries.find((item) => item.collection_id === entry.id);
@@ -211,6 +264,8 @@ export function CollectionLibrary({
     return (
       <CollectionCard
         key={entry.id}
+        entryId={entry.id}
+        selection={selection}
         cover={webLink(group?.coverPreviewUrl ?? saved?.cover_preview_url)}
         eyebrow={entry.house || (group ? "Imported collection" : "Saved collection")}
         title={entry.title}
@@ -257,7 +312,6 @@ export function CollectionLibrary({
   );
 
   if (overview) {
-    const events = recentActivity(entries, activity.data?.jobs ?? []);
     const stats = [
       {
         label: "Imported collections",
@@ -289,6 +343,7 @@ export function CollectionLibrary({
               </Link>
             </div>
             {feedback}
+            {toolbar}
             {empty ? emptyMessage : <div className="harvester-gallery">{recent.map(card)}</div>}
           </section>
           <section>
@@ -308,8 +363,13 @@ export function CollectionLibrary({
               </p>
             )}
             {activity.isSuccess && empty && !events.length && <p>No activity yet.</p>}
+            <SelectionBar selection={activitySelection} noun="activity entries">
+              <SummaryExport section="activity" rows={events.filter(event => activitySelection.has(eventKey(event))).map(event => ({
+                title: event.title, group: event.kind, detail: event.detail, status: event.at,
+              }))} />
+            </SelectionBar>
             <ol className="archive-activity">
-              {events.map((event) => {
+              {events.filter(event => activitySelection.shows(eventKey(event))).map((event) => {
                 const body = (
                   <>
                     <strong>{event.title}</strong>
@@ -323,7 +383,8 @@ export function CollectionLibrary({
                   </>
                 );
                 return (
-                  <li key={event.kind + event.id}>
+                  <li className="eye-selectable eye-choice-row" key={eventKey(event)} data-selected={activitySelection.has(eventKey(event))}>
+                    <GroupPick selection={activitySelection} ids={[eventKey(event)]} label={"Select activity for " + event.title} />
                     {event.kind === "job" ? (
                       <Link to="/archive" search={{ section: "jobs", page: 0 }}>
                         {body}
@@ -343,11 +404,6 @@ export function CollectionLibrary({
     );
   }
 
-  const q = filter.trim().toLowerCase();
-  const matches = (entry: Entry) =>
-    [entry.title, entry.house, entry.detail].join(" ").toLowerCase().includes(q);
-  const filteredImports = imported.filter(matches);
-  const filteredManual = manual.filter(matches);
   return (
     <>
       {!empty && (
@@ -368,8 +424,9 @@ export function CollectionLibrary({
         </p>
       )}
       {feedback}
+      {toolbar}
       {empty && emptyMessage}
-      {!!filteredImports.length && (
+      {filteredImports.some(entry => selection.shows(entry.id)) && (
         <section className="library-group">
           <div className="section-heading">
             <h2>Imported collections</h2>
@@ -378,7 +435,7 @@ export function CollectionLibrary({
           <div className="harvester-gallery">{filteredImports.map(card)}</div>
         </section>
       )}
-      {!!filteredManual.length && (
+      {filteredManual.some(entry => selection.shows(entry.id)) && (
         <section className="library-group">
           <div className="section-heading">
             <h2>Manual collections</h2>
@@ -424,7 +481,9 @@ export function CollectionLibrary({
 
 // ----- References panel -----------------------------------------------------
 
-function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry, disabled, onRemove, heading, note, emptyText, children, viewerKey, loadAll, allowComparison = false, truncated = false }: {
+function ReferencesPanel({ userId, onUnlink, records, count, page, onPage, loading, error, onRetry, disabled, onRemove, heading, note, emptyText, children, viewerKey, loadAll, allowComparison = false, truncated = false }: {
+  userId: string;
+  onUnlink?: (ids: string[], done: () => void) => void;
   records: ReferenceRecord[];
   count: number;
   page: number;
@@ -450,9 +509,28 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
     queryFn: loadAll,
     enabled: activeLook !== null,
   });
-  const pageGroups = groupDocumentedLooks(records);
-  const viewerGroups = allLooks.data ? groupDocumentedLooks(allLooks.data) : pageGroups;
-  const unnumbered = records.filter(record => documentedLook(record) === null);
+  // The gallery controls the current page. The viewer can also explicitly
+  // add photos from another look. Keep those visible in Selected only.
+  const selection = useSelection(records.map(row => row.id), JSON.stringify([viewerKey, page]),
+    (allLooks.data ?? []).map(row => row.id));
+  const byId = new Map<string, ReferenceRecord>();
+  if (selection.outside) {
+    for (const row of allLooks.data ?? []) if (selection.has(row.id)) byId.set(row.id, row);
+  }
+  for (const row of records) if (selection.has(row.id)) byId.set(row.id, row);
+  const picked = [...byId.values()];
+  const fromSelection = picked.length > 0;
+  const actionRows = fromSelection ? picked : records;
+  const display = selection.only ? picked : records;
+  const pageGroups = groupDocumentedLooks(display);
+  const viewerGroups = activeLook === null ? [] : groupDocumentedLooks(allLooks.data ?? records);
+  const unnumbered = display.filter(record => documentedLook(record) === null);
+  const [notice, setNotice] = useState('');
+  const done = (message: string) => {
+    selection.clear();
+    setNotice(message);
+    onPage(0);
+  };
   const activeIndex = activeLook === null ? -1 : viewerGroups.findIndex(group => group.look === activeLook);
   const activeGroup = activeIndex >= 0 ? viewerGroups[activeIndex] ?? null : null;
 
@@ -464,20 +542,33 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
         </span>
       </div>
     {note && <p>{note}</p>}
-    {!loading && !error && records.length > 0 && <div className="harvester-actions my-3">
-      <ResearchReview key={JSON.stringify([viewerKey, page])} rows={records} disabled={disabled}
-        collection={{ count, loadAll, truncated, queryKey: viewerKey }}
+    {!loading && !error && <SelectionBar selection={selection} noun="photographs" disabled={disabled}>
+      <ResearchReview key={JSON.stringify([viewerKey, page, fromSelection])} rows={actionRows} disabled={disabled}
+        selected={fromSelection} {...(fromSelection ? {} : { collection: { count, loadAll, truncated, queryKey: viewerKey } })}
         renderReference={record => <ReferenceCard record={record}
           source={record.collection || 'Acquired reference'} disabled={disabled} />} />
-      <ReferenceExport rows={records} disabled={disabled} collection={{ count, loadAll }} />
-    </div>}
+      <ReferenceExport rows={actionRows} disabled={disabled} {...(fromSelection ? {} : { collection: { count, loadAll } })} />
+      {fromSelection && (picked.length > 50
+        ? <small>Choose up to 50 photographs at a time to change collection assignments.</small>
+        : <>
+          <AssignReferences ids={selection.ids} userId={userId} disabled={disabled}
+            onAssigned={() => done("References assigned. Original records are unchanged.")} />
+          {onUnlink && <button type="button" className="secondary-button" disabled={disabled} onClick={() => {
+            if (window.confirm("Remove " + picked.length + " selected from this collection? The original references and images will stay in the archive.")) {
+              onUnlink(selection.ids, () => done("Removed from this collection. Originals kept."));
+            }
+          }}>Remove selected from collection</button>}
+        </>)}
+    </SelectionBar>}
+    {notice && !fromSelection && <p role="status">{notice}</p>}
     {children}
     {loading && <p>Loading references…</p>}
     {error && <p role="alert">References could not be loaded. <button type="button" onClick={onRetry}>Retry</button></p>}
     {!loading && !error && count === 0 && <p>{emptyText}</p>}
     <div className="harvester-gallery">
-      {pageGroups.map(group => <LookGroupCard key={group.look} group={group} disabled={disabled} onOpen={() => setActiveLook(group.look)} />)}
+      {pageGroups.map(group => <LookGroupCard key={group.look} group={group} selection={selection} disabled={disabled} onOpen={() => setActiveLook(group.look)} />)}
       {unnumbered.map(record => <ReferenceCard key={record.id} record={record}
+        selected={selection.has(record.id)} onSelect={checked => selection.toggle([record.id], checked)}
         source={record.collection || 'Acquired reference'} disabled={disabled}
         {...(onRemove ? { onRemove: () => onRemove(record.id) } : {})} />)}
     </div>
@@ -486,7 +577,7 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
       <span>Page {page + 1}</span>
       <button className="secondary-button" disabled={(page + 1) * 50 >= count || loading} onClick={() => onPage(page + 1)}>Next images</button>
     </div>}
-    <LookViewer key={JSON.stringify(viewerKey)} groups={viewerGroups} allowComparison={allowComparison} group={activeGroup} index={activeIndex} total={viewerGroups.length} disabled={disabled}
+    <LookViewer picks={selection} key={JSON.stringify(viewerKey)} groups={viewerGroups} allowComparison={allowComparison} group={activeGroup} index={activeIndex} total={viewerGroups.length} disabled={disabled}
       loading={activeLook !== null && allLooks.isPending}
       error={activeLook !== null && allLooks.isError}
       onRetry={() => void allLooks.refetch()}
@@ -496,13 +587,16 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
   </section>;
 }
 
-function LookGroupCard({ group, disabled, onOpen }: { group: LookGroup; disabled: boolean; onOpen: () => void }) {
+function LookGroupCard({ group, disabled, onOpen, selection }: { selection: Selection; group: LookGroup; disabled: boolean; onOpen: () => void }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const record = group.records[0];
   if (!record) return null;
   const previewRecord = group.records.find(item => webLink(retainedPreview(item))) ?? record;
   const preview = webLink(retainedPreview(previewRecord));
-  return <article className="harvester-reference look-group-card">
+  const ids = group.records.map(row => row.id);
+  return <article className="harvester-reference look-group-card eye-selectable" data-selected={ids.some(selection.has)}>
+    <GroupPick selection={selection} ids={ids} label={'Select displayed photos of look ' + group.look}
+      text={ids.length === 1 ? 'Select' : 'Select ' + ids.length + ' photos'} disabled={disabled} overlay />
     <button type="button" className="look-group-trigger" disabled={disabled} onClick={onOpen} aria-label={'Open documented look ' + group.look}>
       <div className="harvester-preview">
         {preview && failedUrl !== preview ? <img src={preview} alt={previewRecord.title} loading="lazy" onError={() => setFailedUrl(preview)} /> : <div className="image-pending"><ImageIcon size={26} /><span>{record.asset_id ? 'Preview unavailable' : 'Link only'}</span>{record.asset_id && <small>Refresh to try again</small>}</div>}
@@ -517,7 +611,8 @@ function LookGroupCard({ group, disabled, onOpen }: { group: LookGroup; disabled
   </article>;
 }
 
-export function LookViewer({ group, groups, allowComparison = false, index, total, disabled, loading, error, onRetry, onClose, onNavigate, onRemove }: {
+export function LookViewer({ picks, group, groups, allowComparison = false, index, total, disabled, loading, error, onRetry, onClose, onNavigate, onRemove }: {
+  picks?: Selection;
   groups: LookGroup[];
   allowComparison?: boolean;
   group: LookGroup | null;
@@ -564,7 +659,7 @@ export function LookViewer({ group, groups, allowComparison = false, index, tota
           {error && <p role="alert">The full collection could not be loaded. <button type="button" className="secondary-button" onClick={onRetry}>Retry</button></p>}
           <div className="look-comparison-grid">
             {(["a", "b"] as const).map(side => <ComparisonPanel key={side} side={side.toUpperCase()}
-              groups={groups} selection={comparison[side]} otherLook={comparison[side === "a" ? "b" : "a"].look}
+              {...(picks ? { picks } : {})} groups={groups} selection={comparison[side]} otherLook={comparison[side === "a" ? "b" : "a"].look}
               disabled={disabled || loading || error}
               onChange={selection => setComparison(current => current ? { ...current, [side]: selection } : null)}
               {...(onRemove ? { onRemove } : {})} />)}
@@ -575,6 +670,12 @@ export function LookViewer({ group, groups, allowComparison = false, index, tota
           <button type="button" className="secondary-button" disabled={disabled || loading || error || index >= total - 1} onClick={() => onNavigate(index + 1)}>Next look<ChevronRight size={15} /></button>
         </div>
         <div className="harvester-actions">
+          {picks && <>
+            <GroupPick selection={picks} ids={group.records.map(row => row.id)} text="Select look"
+              label={'Select all photographs in look ' + group.look} disabled={disabled || loading || error} />
+            <span role="status">{picks.ids.length} selected</span>
+            {!!picks.ids.length && <button type="button" className="secondary-button" disabled={disabled} onClick={picks.clear}>Clear selection</button>}
+          </>}
           {first && unified && <PieceButton key={first.id} referenceId={first.id} disabled={disabled || loading || error}>Look inventory</PieceButton>}
           {allowComparison && <button type="button" className="secondary-button" disabled={!compareReady} onClick={startComparison}>Compare</button>}
         </div>
@@ -583,14 +684,18 @@ export function LookViewer({ group, groups, allowComparison = false, index, tota
         {enlargeUrl && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
           <img src={enlargeUrl} alt={'Look ' + group.look + ' enlarged'} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} />
         </div>}
-        <div className="look-viewer-grid">{group.records.map(record => <ReferenceCard key={record.id} record={record} source={record.collection || 'Acquired reference'} disabled={disabled} {...(onRemove ? { onRemove: () => onRemove(record.id) } : {})} />)}</div>
+        <div className="look-viewer-grid">{group.records.map(record => <ReferenceCard key={record.id}
+          record={record} source={record.collection || 'Acquired reference'} disabled={disabled}
+          {...(picks ? { selected: picks.has(record.id), onSelect: (checked: boolean) => picks.toggle([record.id], checked) } : {})}
+          {...(onRemove ? { onRemove: () => onRemove(record.id) } : {})} />)}</div>
         </>}
       </>}
     </DialogContent>
   </Dialog>;
 }
 
-function ComparisonPanel({ side, groups, selection, otherLook, disabled, onChange, onRemove }: {
+function ComparisonPanel({ picks, side, groups, selection, otherLook, disabled, onChange, onRemove }: {
+  picks?: Selection;
   side: string;
   groups: LookGroup[];
   selection: { look: number; photo: number };
@@ -619,6 +724,8 @@ function ComparisonPanel({ side, groups, selection, otherLook, disabled, onChang
       </select></label>
       <button type="button" className="secondary-button" aria-label={"Next look " + side} disabled={disabled || index < 0 || index >= available.length - 1} onClick={() => navigate(index + 1)}>Next<ChevronRight size={15} /></button>
     </div>
+    {picks && record && <GroupPick selection={picks} ids={[record.id]} disabled={disabled}
+      label={'Select photograph ' + (photo + 1) + ' of look ' + selection.look} text="Select photo" />}
     <div className="look-comparison-image">
       {preview && failedUrl !== preview ? <img src={preview} alt={record?.title || "Look " + selection.look} fetchPriority="high" onError={() => setFailedUrl(preview)} /> : <div className="image-pending"><ImageIcon size={26} /><span>{record?.asset_id ? "Preview unavailable" : "Link only"}</span></div>}
     </div>
@@ -653,13 +760,21 @@ export function CollectionGallery({ collectionId, userId }: { collectionId: stri
   const query = useQuery({ queryKey: ['collection-references', userId, collectionId, page], queryFn: () => load({ data: { collection_id: collectionId, page } }) });
   const mutation = useMutation({ mutationFn: remove, onSuccess: async () => {
     await client.invalidateQueries({ queryKey: ['collection-references', userId, collectionId] });
+    await client.invalidateQueries({ queryKey: ['imported-collection', userId] });
     await client.invalidateQueries({ queryKey: ['collection-summaries', userId] });
     await client.invalidateQueries({ queryKey: ['imported-collections', userId] });
   } });
   const records = query.data?.records ?? [];
+  useEffect(() => {
+    if (query.data && !query.isFetching && page > 0 && page * 50 >= query.data.count) {
+      setPage(Math.max(0, Math.ceil(query.data.count / 50) - 1));
+    }
+  }, [query.data, query.isFetching, page]);
   return <ReferencesPanel
+    userId={userId}
+    onUnlink={(ids, done) => mutation.mutate({ data: { collection_id: collectionId, reference_id: ids } }, { onSuccess: done })}
     heading="Collection references"
-    note="Documented looks open a larger viewer. Unnumbered references stay below; removing an assignment keeps the original reference."
+    note="Check a look to select its photos on this page. Open it to pick individual photos. Removing an assignment keeps the original reference."
     records={records}
     count={query.data?.count ?? 0}
     page={page}
@@ -667,7 +782,7 @@ export function CollectionGallery({ collectionId, userId }: { collectionId: stri
     loading={query.isPending}
     error={query.isError}
     onRetry={() => void query.refetch()}
-    disabled={mutation.isPending}
+    disabled={mutation.isPending || query.isFetching}
     onRemove={referenceId => mutation.mutate({ data: { collection_id: collectionId, reference_id: referenceId } })}
     emptyText="No references assigned yet."
     viewerKey={['collection-references', userId, collectionId]}
@@ -748,7 +863,6 @@ export function ImportedCollectionGallery({
   onBack: () => void;
 }) {
   const [page, setPage] = useState(0);
-  const client = useQueryClient();
   const load = useServerFn(listImportedCollectionReferences);
   const query = useQuery({
     queryKey: ["imported-collection", userId, collectionKey, page],
@@ -774,8 +888,8 @@ export function ImportedCollectionGallery({
           <h1>{title}</h1>
           <p>{importedSeason(summary)}</p>
           <p>
-            These references were imported from one collection page. Assigning individual references
-            moves them into a saved collection; anything unassigned stays here.
+            Check a look to select its photos on this page. Open it to pick individual photos.
+            Only the references you assign move into a saved collection.
           </p>
         </div>
       </div>
@@ -791,6 +905,7 @@ export function ImportedCollectionGallery({
         </p>
       )}
       <ReferencesPanel
+        userId={userId}
         allowComparison
         truncated={query.data?.truncated ?? false}
         heading="Imported looks"
@@ -811,18 +926,7 @@ export function ImportedCollectionGallery({
           );
           return all as unknown as ReferenceRecord[];
         }}
-      >
-        <AssignReferences
-          ids={records.map((record) => record.id)}
-          userId={userId}
-          disabled={query.isPending}
-          onAssigned={() => {
-            setPage(0);
-            void client.invalidateQueries({ queryKey: ["imported-collections", userId] });
-            void client.invalidateQueries({ queryKey: ["collection-summaries", userId] });
-          }}
-        />
-      </ReferencesPanel>
+      />
     </section>
   );
 }

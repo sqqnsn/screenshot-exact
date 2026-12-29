@@ -4,6 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock3, ExternalLink, Image, Play, RefreshCw } from 'lucide-react';
 import { deleteHarvesterItem, getHarvester, saveHarvesterSource, startHarvesterJob, runHarvesterStep, controlHarvesterJob } from '@/lib/harvester.functions';
+import { GroupPick, Pick, SelectionBar, SummaryExport, useSelection } from './selection';
 import { HarvesterDelete, type DeleteHandler } from '@/components/harvester-delete';
 import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
 import { HarvesterHtmlImport } from '@/components/harvester-html-import';
@@ -61,7 +62,6 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   const [filter, setFilter] = useState('');
   const [sourceFilter, setSourceFilter] = useState('all');
   const [tagFilter, setTagFilter] = useState('');
-  const [selected, setSelected] = useState<string[]>([]);
 
   useEffect(() => {
     mounted.current = true;
@@ -71,7 +71,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     const count = query.data?.recordCount;
     if (count === undefined) return;
     const lastPage = Math.max(0, Math.ceil(count / 50) - 1);
-    if (referencePage > lastPage) { setReferencePage(lastPage); setSelected([]); }
+    if (referencePage > lastPage) { setReferencePage(lastPage); }
   }, [query.data?.recordCount, referencePage]);
   // A collection page may still be cached while the Harvester is open.
   // Evict inactive results after writes so returning cannot flash deleted cards.
@@ -134,9 +134,8 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
         return { ...previous, sources: previous.sources.filter(row => !deleted.has(row.id)) };
       });
       if (kind === 'source' && deleted.has(sourceFilter)) setSourceFilter('all');
-      if (kind === 'reference') setSelected(previous => previous.filter(id => !deleted.has(id)));
       if (warnings.length) setError(warnings.join(' '));
-      if (deleted.size) setNotice(ids.length > 1 ? `Deleted ${deleted.size} of ${ids.length} references.` : successMessage);
+      if (deleted.size) setNotice(ids.length > 1 ? `Deleted ${deleted.size} of ${ids.length} ${kind}s.` : successMessage);
       // Refill the list from older entries. The query's error banner covers refresh failures.
       if (mounted.current) void query.refetch();
       return failures.length > 0 ? `${ids.length > 1 ? `Deleted ${deleted.size} of ${ids.length}. ` : ''}${failures[0]}` : null;
@@ -261,13 +260,19 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
       .join(' ').toLowerCase().includes(filter.trim().toLowerCase())
   );
   const pageTagIds = [...new Set([...(data?.records ?? []).flatMap(record => readGlossaryTags(record.raw_metadata).map(tag => tag.termId)), ...(tagFilter ? [tagFilter] : [])])];
-  const selectedRows = visible.filter(record => selected.includes(record.id));
-  const selectedIds = selectedRows.map(record => record.id);
-  const allSelected = visible.length > 0 && selectedIds.length === visible.length;
+  const listed = section === 'sources' ? data?.sources : section === 'jobs' ? data?.jobs : visible;
+  const selection = useSelection((listed ?? []).map(row => row.id), JSON.stringify(section === 'references'
+    ? [userId, section, referencePage, filter, sourceFilter, tagFilter] : [userId, section]));
+  const selectedRows = visible.filter(record => selection.has(record.id));
+  const selectedIds = selection.ids;
+  const protectedJob = data?.jobs.some(job => selection.has(job.id) &&
+    (activeStatuses.includes(job.status) || runningId === job.id));
+  const linkedSource = data?.jobs.some(job => selection.has(job.source_id)) ||
+    data?.records.some(record => selection.has(record.source_id));
 
   return <section className="harvester">
     <div className="page-heading">
-      <div><div className="eyebrow">THE HARVESTER</div><h1>{title}</h1>
+      <div><div className="eyebrow">{section === 'references' ? 'ARCHIVE' : 'THE HARVESTER'}</div><h1>{title}</h1>
         <p>{section === 'sources' ? 'Import a Vogue collection or add another source.' :
           section === 'jobs' ? 'Run and monitor an acquisition from this browser.' : 'Inspect recent acquired images and their source records.'}</p>
       </div>
@@ -296,13 +301,24 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
         </form>
         </details>
         <div>
-          <div className="section-heading"><h2>Saved sources</h2><span>{data.sources.length} shown</span></div>
+          <div className="section-heading"><h2>Saved sources</h2><span>{selection.only ? selectedIds.length : data.sources.length} shown</span></div>
           {!data.sources.length && <div className="empty-state harvester-panel"><h2>No sources yet</h2><p>Add a category to begin.</p></div>}
-          <div className="harvester-list">{data.sources.map(source => {
+          <SelectionBar selection={selection} noun="sources" disabled={!!action}>
+            <SummaryExport section="sources" rows={data.sources.filter(row => selection.has(row.id)).map(source => ({
+              title: source.name, group: source.adapter, detail: 'Saved source', status: source.enabled ? 'Enabled' : 'Disabled',
+            }))} />
+            {!!selectedIds.length && <>
+              <HarvesterDelete kind="source" ids={selectedIds} label="Selected sources" bulk
+                disabled={!!action || saving || !!linkedSource} onDelete={deleteItem} />
+              {linkedSource && <small>Only unused sources can be deleted.</small>}
+            </>}
+          </SelectionBar>
+          <div className="harvester-list">{data.sources.filter(row => selection.shows(row.id)).map(source => {
             const active = data.jobs.find(job => job.source_id === source.id && activeStatuses.includes(job.status));
             const parsed = sourceInput.safeParse(source);
             const manual = parsed.success ? parsed.data.rules.manual_html : undefined;
-            return <article className="harvester-panel harvester-source" key={source.id}>
+            return <article className="harvester-panel harvester-source eye-selectable" data-selected={selection.has(source.id)} key={source.id}>
+              <GroupPick selection={selection} ids={[source.id]} label={'Select ' + source.name} disabled={!!action} />
               <div className="harvester-line"><div><h3>{source.name}</h3><p>{source.adapter === 'commons' ? 'Wikimedia Commons' : manual ? (manual.pageUrl.startsWith('https://www.vogue.com/fashion-shows/') ? 'Vogue Runway' : 'Saved HTML') : source.adapter} · {source.query}</p></div><span className="harvester-status">{source.enabled ? 'Enabled' : 'Disabled'}</span></div>
               <p>{source.interval_seconds}s interval · {source.retain_images ? 'Eligible images + metadata' : 'Metadata only'}</p>
               {source.adapter === 'commons' && <a className="harvester-link" href={'https://commons.wikimedia.org/wiki/Category:' + encodeURIComponent(source.query.replace(/^Category:/i, '').replace(/ /g, '_'))} target="_blank" rel="noopener noreferrer">Open category <ExternalLink size={12} /></a>}
@@ -327,11 +343,23 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     </>}
     {data && section === 'jobs' && <>
       <div className="harvester-notice">Manual runs persist their progress. If a tab closes, reopen the queue and continue a pending job. A running job left by an interrupted request may need its existing lease to expire.</div>
+      <SelectionBar selection={selection} noun="jobs" disabled={!!action}>
+        <SummaryExport section="jobs" rows={data.jobs.filter(row => selection.has(row.id)).map(job => ({
+          title: sourceName(job.source_id), group: job.created_at, detail: job.acquired + ' new records', status: job.status,
+        }))} />
+        {!!selectedIds.length && <>
+          <HarvesterDelete kind="job" ids={selectedIds} label="Selected jobs" bulk
+            disabled={!!action || !!protectedJob} onDelete={deleteItem} />
+          {protectedJob && <small>Remove active jobs from your selection to delete finished jobs.</small>}
+        </>}
+      </SelectionBar>
       {!data.jobs.length ? <div className="empty-state harvester-panel"><h2>No acquisition jobs yet</h2><p>Start a saved source to create the first job.</p><Link to="/archive" search={{ section: 'sources', page: 0 }} className="primary-button">Open sources</Link></div> :
-        <div className="harvester-list">{data.jobs.map(job => {
+        <div className="harvester-list">{data.jobs.filter(row => selection.shows(row.id)).map(job => {
           const local = runningId === job.id;
           const active = activeStatuses.includes(job.status);
-          return <article key={job.id} className="harvester-panel harvester-job">
+          return <article key={job.id} className="harvester-panel harvester-job eye-selectable" data-selected={selection.has(job.id)}>
+            <GroupPick selection={selection} ids={[job.id]} disabled={!!action}
+              label={'Select ' + sourceName(job.source_id) + ' job from ' + new Date(job.created_at).toLocaleString()} />
             <div className="harvester-line"><div><h3>{sourceName(job.source_id)}</h3><p>{new Date(job.created_at).toLocaleString()}</p></div><span className="harvester-status" data-status={job.status}>{local ? 'Processing' : job.status}</span></div>
             <dl className="harvester-counts">
               <div><dt>Processed</dt><dd>{job.cursor}</dd></div>
@@ -357,35 +385,38 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     </>}
     {data && section === 'references' && <>
       <div className="harvester-filters">
-        <label>Search this page<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); setSelected([]); }} placeholder="Title, designer, attribution…" /></label>
-        <label>Source<select disabled={!!action} value={sourceFilter} onChange={event => { setSourceFilter(event.target.value); setSelected([]); }}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
-        <label>Dress or footwear tag on this page<select disabled={!!action} value={tagFilter} onChange={event => { setTagFilter(event.target.value); setSelected([]); }}>
+        <label>Search this page<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); }} placeholder="Title, designer, attribution…" /></label>
+        <label>Source<select disabled={!!action} value={sourceFilter} onChange={event => { setSourceFilter(event.target.value); }}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
+        <label>Dress or footwear tag on this page<select disabled={!!action} value={tagFilter} onChange={event => { setTagFilter(event.target.value); }}>
           <option value="">All tags</option>{pageTagIds.map(id => <option key={id} value={id}>{glossaryTermById.get(id)?.name ?? id}</option>)}
         </select></label>
       </div>
-      <div className="section-heading"><h2>Recent references</h2><span>{visible.length} shown · {data.recordCount} total · page {referencePage + 1}</span></div>
+      <div className="section-heading"><h2>Recent references</h2><span>{selection.only ? selectedIds.length : visible.length} shown · {data.recordCount} total · page {referencePage + 1}</span></div>
       <div className="harvester-actions" aria-label="Reference pages">
         <button type="button" className="secondary-button" disabled={referencePage === 0 || query.isFetching || !!action}
-          onClick={() => { setReferencePage(p => Math.max(0, p - 1)); setSelected([]); }}>Previous</button>
+          onClick={() => { setReferencePage(p => Math.max(0, p - 1)); }}>Previous</button>
         <button type="button" className="secondary-button" disabled={(referencePage + 1) * 50 >= data.recordCount || query.isFetching || !!action}
-          onClick={() => { setReferencePage(p => p + 1); setSelected([]); }}>Next</button>
+          onClick={() => { setReferencePage(p => p + 1); }}>Next</button>
       </div>
-      {visible.length > 0 && <div className="harvester-actions harvester-selection">
-        <button type="button" className="secondary-button" disabled={!!action} onClick={() => setSelected(allSelected ? [] : visible.map(record => record.id))}>{allSelected ? 'Clear selection' : 'Select all visible'}</button>
-        <span aria-live="polite">{selectedIds.length} selected</span>
+      <SelectionBar selection={selection} noun="references" disabled={!!action}>
         <ResearchReview key={JSON.stringify([userId, referencePage])} rows={selectedRows.length ? selectedRows : visible}
           selected={selectedRows.length > 0} disabled={!!action || query.isFetching}
           renderReference={record => <ReferenceCard record={record}
             source={sourceName(record.source_id)} disabled={!!action || query.isFetching} />} />
-        <ReferenceExport rows={selectedRows} disabled={!!action || query.isFetching} />
-        <AssignReferences ids={selectedIds} userId={userId} disabled={!!action} onAssigned={() => setSelected([])} />
-        <HarvesterDelete kind="reference" ids={selectedIds} label="Selected references" bulk disabled={!!action} onDelete={deleteItem} />
-      </div>}
+        {!!selectedIds.length && <>
+          <ReferenceExport rows={selectedRows} disabled={!!action || query.isFetching} />
+          <AssignReferences ids={selectedIds} userId={userId} disabled={!!action} onAssigned={() => {
+            selection.clear();
+            setNotice('References assigned. Original records are unchanged.');
+          }} />
+          <HarvesterDelete kind="reference" ids={selectedIds} label="Selected references" bulk disabled={!!action} onDelete={deleteItem} />
+        </>}
+      </SelectionBar>
       {!visible.length ? <div className="empty-state harvester-panel"><h2>{data.records.length ? 'No matching references' : 'No acquired references yet'}</h2><p>{data.records.length ? 'Change your search or source filter.' : 'Run an acquisition to populate this gallery.'}</p></div> :
-        <div className="harvester-gallery">{visible.map(record => (
+        <div className="harvester-gallery">{visible.filter(row => selection.shows(row.id)).map(record => (
           <ReferenceCard key={record.id} record={record} source={sourceName(record.source_id)}
-            disabled={!!action} onDelete={deleteItem} selected={selectedIds.includes(record.id)}
-            onSelect={checked => setSelected(previous => checked ? [...new Set([...previous, record.id])] : previous.filter(id => id !== record.id))} />
+            disabled={!!action} onDelete={deleteItem} selected={selection.has(record.id)}
+            onSelect={checked => selection.toggle([record.id], checked)} />
         ))}</div>}
     </>}
   </section>;
@@ -412,10 +443,7 @@ export function ReferenceCard({ record, source, disabled, onDelete, selected = f
     typeof importInfo['message'] === 'string' ? importInfo['message'] : null;
   return <article className="harvester-reference" data-selected={selected}>
     <div className="harvester-preview">
-      {onSelect && <label className="harvester-select-card">
-        <input type="checkbox" checked={selected} disabled={disabled} onChange={event => onSelect(event.target.checked)} aria-label={'Select ' + record.title} />
-        <span>Select</span>
-      </label>}
+      {onSelect && <Pick overlay label={'Select ' + record.title} checked={selected} disabled={disabled} onChange={onSelect} />}
       {preview && failedUrl !== preview ? <a href={preview} target="_blank" rel="noopener noreferrer" aria-label={'Open full image: ' + record.title}><img src={preview} alt={record.title} loading="lazy" onError={() => setFailedUrl(preview)} /></a> :
         <div className="image-pending"><Image size={26} /><span>{record.asset_id ? 'Preview unavailable' : 'Link only'}</span>{record.asset_id && <small>Refresh to try again</small>}</div>}
     </div>

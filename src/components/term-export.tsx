@@ -4,19 +4,21 @@ import { exportCatalog } from '@/lib/exports/catalog';
 import { selectBatch } from '@/lib/exports/select-batch';
 import { DownloadFile, ExportDialog } from './export-dialog';
 
-type Props = { scope: 'footwear' | 'dresses'; ids: string[] };
+type Props = { scope: 'footwear' | 'dresses'; ids: string[]; preselected?: boolean };
 
-export function TermExport({ scope, ids }: Props) {
+export function TermExport({ scope, ids, preselected = false }: Props) {
   return <ExportDialog
-    label={'Export terms (' + ids.length + ')'} title={scope === 'footwear' ? 'Footwear terms' : 'Dress terms'}
+    label={preselected ? 'Export selected (' + ids.length + ')' : 'Export terms (' + ids.length + ')'} title={scope === 'footwear' ? 'Footwear terms' : 'Dress terms'}
     disabled={!ids.length}
-    description="Choose from all matching terms, including results below Show more. Only selected terms and their link IDs are included. Studies, illustrations and notes stay out.">
-    <ChooseTerms key={JSON.stringify(ids)} scope={scope} ids={ids} />
+    description={preselected
+      ? "Review your selection. Only checked terms and their link IDs are included."
+      : "Choose from all matching terms, including results below Show more. Studies, illustrations and notes stay out."}>
+    <ChooseTerms key={JSON.stringify([ids, preselected])} preselected={preselected} scope={scope} ids={ids} />
   </ExportDialog>;
 }
 
-function ChooseTerms({ scope, ids }: Props) {
-  const [chosen, setChosen] = useState(() => new Set(ids.length === 1 ? ids : []));
+function ChooseTerms({ scope, ids, preselected = false }: Props) {
+  const [chosen, setChosen] = useState(() => new Set(preselected || ids.length === 1 ? ids : []));
   const catalog = useQuery({
     queryKey: ['export-vocabulary', 1], queryFn: exportCatalog, staleTime: Infinity, retry: false,
   });

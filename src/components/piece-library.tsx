@@ -5,6 +5,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { categories, statuses, searchPieces, type IndexItem, type Crop } from '@/lib/pieces';
 import { glossaryTermById } from '@/lib/footwear-glossary';
 import { getPieceCovers, listPieces } from '@/lib/pieces.functions';
+import { GroupPick, SelectionBar, SummaryExport, useSelection } from './selection';
 import { PieceButton } from './piece-button';
 
 const nameOf = (id: string) => glossaryTermById.get(id)?.name ?? id;
@@ -62,6 +63,8 @@ function Catalogue({ items, userId }: { items: IndexItem[]; userId: string }) {
   const last = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
   const current = Math.min(last, page);
   const visible = matches.slice(current * pageSize, (current + 1) * pageSize);
+  const keyOf = (item: IndexItem) => item.referenceId + '/' + item.id;
+  const selection = useSelection(visible.map(keyOf), JSON.stringify([userId, current, filters]));
   const ids = [...new Set(visible.map(p => p.referenceId))];
   const load = useServerFn(getPieceCovers);
   const covers = useQuery({
@@ -95,18 +98,27 @@ function Catalogue({ items, userId }: { items: IndexItem[]; userId: string }) {
     </details>}
     {covers.isError && <p role="alert">Previews unavailable. You can still open a study. <button type="button"
       className="secondary-button" onClick={() => void covers.refetch()}>Retry previews</button></p>}
+    <SelectionBar selection={selection} noun="pieces">
+      <SummaryExport section="pieces" rows={visible.filter(item => selection.has(keyOf(item))).map(item => ({
+        title: item.name, group: item.category, status: item.status,
+        detail: [item.show, item.look ? 'Look ' + item.look : 'Single reference', ...item.terms.map(nameOf)].join(' · '),
+      }))} />
+    </SelectionBar>
     {!matches.length ? <div className="empty-state"><h2>No matching pieces</h2><p>Try a shorter term or clear a filter.</p></div>
-      : <div className="piece-grid">{visible.map(item => {
+      : <div className="piece-grid">{visible.filter(item => selection.shows(keyOf(item))).map(item => {
         const url = covers.data?.find(i => i.id === item.referenceId)?.url;
-        return <PieceButton key={item.referenceId + item.id} referenceId={item.referenceId} pieceId={item.id} className="piece-tile">
-          <Cover key={url ?? 'empty'} url={url ?? null} crop={item.crop} pending={covers.isPending} />
-          <span className="piece-tile-copy">
-            <small>{item.category} · {item.status}</small>
-            <strong>{item.name}</strong>
-            <span>{item.show}</span>
-            <span>{item.look ? 'Look ' + item.look : 'Single reference'} · {item.photos} {item.photos === 1 ? 'photo' : 'photos'}</span>
-          </span>
-        </PieceButton>;
+        return <div className="eye-selectable" key={keyOf(item)} data-selected={selection.has(keyOf(item))}>
+          <GroupPick selection={selection} ids={[keyOf(item)]} label={'Select ' + item.name + ' in ' + item.show} overlay />
+          <PieceButton referenceId={item.referenceId} pieceId={item.id} className="piece-tile">
+            <Cover key={url ?? 'empty'} url={url ?? null} crop={item.crop} pending={covers.isPending} />
+            <span className="piece-tile-copy">
+              <small>{item.category} · {item.status}</small>
+              <strong>{item.name}</strong>
+              <span>{item.show}</span>
+              <span>{item.look ? 'Look ' + item.look : 'Single reference'} · {item.photos} {item.photos === 1 ? 'photo' : 'photos'}</span>
+            </span>
+          </PieceButton>
+        </div>;
       })}</div>}
     {last > 0 && <div className="private-pagination">
       <button className="secondary-button" type="button" disabled={current === 0} onClick={() => setPage(current - 1)}>Previous</button>

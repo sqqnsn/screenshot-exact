@@ -20,10 +20,11 @@ export const assignCollectionReferences = createServerFn({ method: 'POST' })
 
 export const removeCollectionReference = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator(v => z.object({ collection_id: z.uuid(), reference_id: z.uuid() }).parse(v))
+  .inputValidator(v => z.object({ collection_id: z.uuid(), reference_id: z.union([z.uuid(), z.array(z.uuid()).min(1).max(50)]) }).parse(v))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from('collection_references').delete()
-      .eq('collection_id', data.collection_id).eq('reference_id', data.reference_id).eq('user_id', context.userId);
+      .eq('collection_id', data.collection_id).eq('user_id', context.userId)
+      .in('reference_id', Array.isArray(data.reference_id) ? data.reference_id : [data.reference_id]);
     if (error) throw new Error('The assignment could not be removed. Please retry.');
     return { ok: true };
   });

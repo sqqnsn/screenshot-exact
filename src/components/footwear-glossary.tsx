@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { GroupPick, SelectionBar, useSelection } from './selection';
 import { TermExport } from '@/components/term-export';
 import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient } from '@tanstack/react-query';
@@ -25,6 +26,9 @@ export function FootwearGlossary() {
   const [category, setCategory] = useState('');
   const [limit, setLimit] = useState(40);
   const matches = useMemo(() => searchFootwearTerms(query, category), [query, category]);
+  const shown = matches.slice(0, limit);
+  const selection = useSelection(shown.map(term => term.id), JSON.stringify([query, category]));
+  const picked = selection.ids.length > 0;
   return <section>
     <div className="page-heading"><div><div className="eyebrow">REFERENCE LIBRARY</div>
       <h1>Footwear glossary</h1><p>Browse the vocabulary used to classify footwear in The Eye.</p></div></div>
@@ -36,30 +40,34 @@ export function FootwearGlossary() {
         <option value="">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}
       </select></label>
     </div>
-    <div className="harvester-actions">
-      <p aria-live="polite">{matches.length} matching terms</p>
-      <TermExport scope="footwear" ids={matches.map(term => term.id)} />
-    </div>
-    <div className="harvester-panel">{matches.slice(0, limit).map(term => <details key={term.id} style={{ padding: '0.75rem 0' }}>
-      <summary><strong>{term.name}</strong> · {term.category}</summary>
-      <p>{term.definition}</p>
-      {term.recognize && <p><strong>Recognize</strong> {term.recognize}</p>}
-      {term.caution && <p><strong>Distinction</strong> {term.caution}</p>}
-      {!!term.aliases.length && <p><strong>Also called</strong> {term.aliases.join(', ')}</p>}
-      {!!term.related.length && <p><strong>Related</strong> {term.related.map(id => footwearTermById.get(id)?.name).filter(Boolean).join(' · ')}</p>}
-      {!!term.plateIds.length && <p><strong>Plates</strong> {term.plateIds.map(id => plateById.get(id)?.title).filter(Boolean).join(' · ')}</p>}
-      {(studiesByTerm.get(term.id) ?? []).map(study => <details key={study.collection + ':' + study.record.id}>
-        <summary>Study · {study.collection} · {study.record.name}</summary>
-        <p>{study.record.definition}</p><p>{study.record.recognize}</p><p>{study.record.caution}</p>
-        <ul>{(study.record.breakdown ?? []).map(topic => <li key={topic}>{topic}</li>)}</ul>
-        <a className="harvester-link" href={study.sourceUrl} target="_blank" rel="noopener noreferrer">Open original study</a>
-      </details>)}
-      {term.sourceIds.map(id => { const source = sourceById.get(id); return source ? <p key={id}>
-        <a className="harvester-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.publisher} · {source.title}</a>
-      </p> : null; })}
-      <a className="harvester-link" href={term.sourceUrl} target="_blank" rel="noopener noreferrer">Open original reference</a>
-    </details>)}</div>
-    {limit < matches.length && <button className="secondary-button" onClick={() => setLimit(n => n + 40)}>Show more</button>}
+    <p aria-live="polite">{matches.length} matching terms</p>
+    <SelectionBar selection={selection} noun="footwear terms">
+      <TermExport scope="footwear" ids={picked ? selection.ids : matches.map(term => term.id)} preselected={picked} />
+    </SelectionBar>
+    <div className="harvester-panel">{shown.filter(term => selection.shows(term.id)).map(term =>
+      <div className="eye-selectable eye-choice-row" data-selected={selection.has(term.id)} key={term.id}>
+        <GroupPick selection={selection} ids={[term.id]} label={'Select ' + term.name} />
+        <details style={{ padding: '0.75rem 0' }}>
+          <summary><strong>{term.name}</strong> · {term.category}</summary>
+          <p>{term.definition}</p>
+          {term.recognize && <p><strong>Recognize</strong> {term.recognize}</p>}
+          {term.caution && <p><strong>Distinction</strong> {term.caution}</p>}
+          {!!term.aliases.length && <p><strong>Also called</strong> {term.aliases.join(', ')}</p>}
+          {!!term.related.length && <p><strong>Related</strong> {term.related.map(id => footwearTermById.get(id)?.name).filter(Boolean).join(' · ')}</p>}
+          {!!term.plateIds.length && <p><strong>Plates</strong> {term.plateIds.map(id => plateById.get(id)?.title).filter(Boolean).join(' · ')}</p>}
+          {(studiesByTerm.get(term.id) ?? []).map(study => <details key={study.collection + ':' + study.record.id}>
+            <summary>Study · {study.collection} · {study.record.name}</summary>
+            <p>{study.record.definition}</p><p>{study.record.recognize}</p><p>{study.record.caution}</p>
+            <ul>{(study.record.breakdown ?? []).map(topic => <li key={topic}>{topic}</li>)}</ul>
+            <a className="harvester-link" href={study.sourceUrl} target="_blank" rel="noopener noreferrer">Open original study</a>
+          </details>)}
+          {term.sourceIds.map(id => { const source = sourceById.get(id); return source ? <p key={id}>
+            <a className="harvester-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.publisher} · {source.title}</a>
+          </p> : null; })}
+          <a className="harvester-link" href={term.sourceUrl} target="_blank" rel="noopener noreferrer">Open original reference</a>
+        </details>
+      </div>)}</div>
+    {!selection.only && limit < matches.length && <button className="secondary-button" onClick={() => setLimit(n => n + 40)}>Show more</button>}
   </section>;
 }
 
