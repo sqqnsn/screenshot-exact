@@ -22,7 +22,7 @@ import { glossaryTermById, readGlossaryTags } from '@/lib/footwear-glossary';
 type Snapshot = Awaited<ReturnType<typeof getHarvester>>;
 type RecordRow = Snapshot['records'][number];
 type JobAction = 'pause' | 'retry' | 'cancel';
-type Section = Exclude<PrivateArchiveSection, "overview" | "collections" | "pieces" | "glossary" | "dresses">;
+type Section = Extract<PrivateArchiveSection, "sources" | "jobs" | "references">;
 const activeStatuses = ['pending', 'running', 'paused'];
 
 function message(error: unknown, fallback: string) {

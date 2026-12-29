@@ -24,7 +24,7 @@ export function normalizeArchivePage(value: unknown): number {
 }
 
 export type PrivateArchiveSection =
-  "overview" | "collections" | "sources" | "jobs" | "references" | "pieces" | "glossary" | "dresses";
+  "overview" | "collections" | "sources" | "jobs" | "references" | "pieces" | "glossary" | "footwear" | "dresses";
 export function normalizePrivateSection(value: unknown): PrivateArchiveSection {
   return value === "overview" ||
     value === "sources" ||
@@ -32,6 +32,7 @@ export function normalizePrivateSection(value: unknown): PrivateArchiveSection {
     value === "references" ||
     value === "pieces" ||
     value === "glossary" ||
+    value === "footwear" ||
     value === "dresses"
     ? value
     : "collections";

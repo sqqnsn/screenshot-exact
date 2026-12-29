@@ -29,6 +29,7 @@ import {
 } from "@/components/collection-library";
 import { FootwearGlossary } from "@/components/footwear-glossary";
 
+const FootwearAtlas = lazy(() => import("@/components/footwear-atlas"));
 const DressAtlas = lazy(() => import("@/components/dress-atlas"));
 const PieceLibrary = lazy(() => import("@/components/piece-library"));
 const api = getRouteApi("/_authenticated/archive");
@@ -40,8 +41,9 @@ const navigation: { title: string; items: { value: PrivateArchiveSection; label:
     { value: "pieces", label: "Pieces" },
   ] },
   { title: "Study", items: [
-    { value: "glossary", label: "Footwear glossary" },
     { value: "dresses", label: "Dress plates" },
+    { value: "footwear", label: "Footwear plates" },
+    { value: "glossary", label: "Footwear glossary" },
   ] },
   { title: "Harvester", items: [
     { value: "sources", label: "Sources & imports" },
@@ -100,6 +102,10 @@ export function PrivateArchive() {
       ) : section === "pieces" ? (
         <Suspense fallback={<p role="status">Opening pieces…</p>}>
           <PieceLibrary key={user.id} userId={user.id} />
+        </Suspense>
+      ) : section === "footwear" ? (
+        <Suspense fallback={<p role="status">Opening footwear plates…</p>}>
+          <FootwearAtlas key={user.id} />
         </Suspense>
       ) : section === "glossary" ? (
         <FootwearGlossary key={user.id} />

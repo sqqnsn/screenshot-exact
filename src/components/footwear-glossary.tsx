@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { footwearPlates } from '@/lib/footwear-plates';
 import { GroupPick, SelectionBar, useSelection } from './selection';
 import { TermExport } from '@/components/term-export';
 import { useServerFn } from '@tanstack/react-start';
@@ -31,7 +33,9 @@ export function FootwearGlossary() {
   const picked = selection.ids.length > 0;
   return <section>
     <div className="page-heading"><div><div className="eyebrow">REFERENCE LIBRARY</div>
-      <h1>Footwear glossary</h1><p>Browse the vocabulary used to classify footwear in The Eye.</p></div></div>
+      <h1>Footwear glossary</h1><p>Browse the vocabulary used to classify footwear in The Eye.</p></div>
+      <Link className="secondary-button" to="/archive" search={{ section: 'footwear', page: 0 }}>Footwear plates</Link>
+    </div>
     <p><a className="harvester-link" href={manifest.origin} target="_blank" rel="noopener noreferrer">VESPRÉ Shoe Reference</a>
       {' · '}{manifest.glossaryEntries} glossary entries · {manifest.studies} studies · {manifest.plates} plates</p>
     <div className="archive-form">
@@ -50,6 +54,11 @@ export function FootwearGlossary() {
         <details style={{ padding: '0.75rem 0' }}>
           <summary><strong>{term.name}</strong> · {term.category}</summary>
           <p>{term.definition}</p>
+          {footwearPlates.filter(plate => plate.terms.includes(term.id)).map(plate =>
+            <p key={plate.id}><Link className="harvester-link" to="/archive"
+              search={{ section: 'footwear', page: 0, plate: plate.id }}>
+              {plate.id} · Study the {plate.name.toLowerCase()}
+            </Link></p>)}
           {term.recognize && <p><strong>Recognize</strong> {term.recognize}</p>}
           {term.caution && <p><strong>Distinction</strong> {term.caution}</p>}
           {!!term.aliases.length && <p><strong>Also called</strong> {term.aliases.join(', ')}</p>}
