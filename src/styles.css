@@ -142,6 +142,27 @@ main { max-width: 1600px; padding: 46px 43px 0; margin: 0 auto; }.page-heading {
   .look-viewer-grid { grid-template-columns: 1fr; }
 }
 
+/* Side-by-side comparison reuses the collection viewer. */
+.look-comparison-toolbar, .look-comparison-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.look-comparison-toolbar { border-block: 1px solid var(--border); padding-block: 12px; }
+.look-comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.look-comparison-panel { min-width: 0; padding: 0 16px; }
+.look-comparison-panel + .look-comparison-panel { border-left: 1px solid var(--border); }
+.look-comparison-panel h3 { font: 26px var(--font-editorial); margin: 0 0 12px; }
+.look-comparison-controls label { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.look-comparison-controls select { background: var(--background); color: var(--foreground); border: 1px solid var(--border); padding: 8px; max-width: 100%; }
+.look-comparison-image { height: min(60dvh, 760px); margin: 14px 0; display: flex; align-items: center; justify-content: center; }
+.look-comparison-image img { width: 100%; height: 100%; object-fit: contain; }
+.look-comparison-metadata { font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.look-comparison-metadata p { margin: 8px 0; }
+.look-comparison-metadata pre { white-space: pre-wrap; font-size: 11px; }
+@media(max-width:700px) {
+  .look-comparison-grid { grid-template-columns: 1fr; gap: 20px; }
+  .look-comparison-panel { padding: 0; }
+  .look-comparison-panel + .look-comparison-panel { border-left: 0; border-top: 1px solid var(--border); padding-top: 20px; }
+  .look-comparison-image { height: 60dvh; }
+}
+
 /* Signed-in collection library and overview */
 .library-heading, .library-search { margin-bottom: 26px; }
 .library-heading h1 { margin: 0; }

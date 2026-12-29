@@ -16,3 +16,7 @@
 - [x] Private collection assignments and non-destructive removal.
 - [x] Reuse reference selection and show collection galleries with documented ordering.
 - [x] Essential validation and basic smoke check — creation, assignment, mobile link-only gallery and removal passed; temporary data cleaned up. Actual retained-image previews not exercised (no existing acquired images).
+
+## EYE-020 — Runway comparison
+- [x] Add imported-only comparison with independent look/photo controls and existing source metadata.
+- [x] Focused comparison check and basic build validation — seven tests passed; live Look 12 → 45, swap, mobile, exit and reopen verified.

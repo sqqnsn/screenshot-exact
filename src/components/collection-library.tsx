@@ -421,7 +421,7 @@ export function CollectionLibrary({
 
 // ----- References panel -----------------------------------------------------
 
-function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry, disabled, onRemove, heading, note, emptyText, children, viewerKey, loadAll }: {
+function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry, disabled, onRemove, heading, note, emptyText, children, viewerKey, loadAll, allowComparison = false }: {
   records: ReferenceRecord[];
   count: number;
   page: number;
@@ -435,6 +435,7 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
   note?: string;
   emptyText: string;
   children?: ReactNode;
+  allowComparison?: boolean;
   viewerKey: unknown[];
   loadAll: () => Promise<ReferenceRecord[]>;
 }) {
@@ -477,7 +478,7 @@ function ReferencesPanel({ records, count, page, onPage, loading, error, onRetry
       <span>Page {page + 1}</span>
       <button className="secondary-button" disabled={(page + 1) * 50 >= count || loading} onClick={() => onPage(page + 1)}>Next images</button>
     </div>}
-    <LookViewer group={activeGroup} index={activeIndex} total={viewerGroups.length} disabled={disabled}
+    <LookViewer key={JSON.stringify(viewerKey)} groups={viewerGroups} allowComparison={allowComparison} group={activeGroup} index={activeIndex} total={viewerGroups.length} disabled={disabled}
       loading={activeLook !== null && allLooks.isPending}
       error={activeLook !== null && allLooks.isError}
       onRetry={() => void allLooks.refetch()}
@@ -508,7 +509,9 @@ function LookGroupCard({ group, disabled, onOpen }: { group: LookGroup; disabled
   </article>;
 }
 
-function LookViewer({ group, index, total, disabled, loading, error, onRetry, onClose, onNavigate, onRemove }: {
+export function LookViewer({ group, groups, allowComparison = false, index, total, disabled, loading, error, onRetry, onClose, onNavigate, onRemove }: {
+  groups: LookGroup[];
+  allowComparison?: boolean;
   group: LookGroup | null;
   index: number;
   total: number;
@@ -520,28 +523,110 @@ function LookViewer({ group, index, total, disabled, loading, error, onRetry, on
   onNavigate: (index: number) => void;
   onRemove?: (referenceId: string) => void;
 }) {
+  const [comparison, setComparison] = useState<{ a: { look: number; photo: number }; b: { look: number; photo: number } } | null>(null);
+  useEffect(() => { if (!group) setComparison(null); }, [group]);
+  const close = () => { setComparison(null); onClose(); };
+  const compareReady = allowComparison && !disabled && !loading && !error && groups.length >= 2;
+  const startComparison = () => {
+    const other = groups[index + 1] ?? groups[index - 1];
+    if (group && other && compareReady) setComparison({ a: { look: group.look, photo: 0 }, b: { look: other.look, photo: 0 } });
+  };
   const enlargeRecord = group ? group.records.find(record => webLink(retainedPreview(record))) : undefined;
   const enlargeUrl = enlargeRecord ? webLink(retainedPreview(enlargeRecord)) : null;
-  return <Dialog open={group !== null} onOpenChange={open => { if (!open) onClose(); }}>
+  return <Dialog open={group !== null} onOpenChange={open => { if (!open) close(); }}>
     <DialogContent className="look-viewer-dialog">
       {group && <>
         <div className="look-viewer-heading">
-          <div><div className="eyebrow">RUNWAY LOOK</div><DialogTitle>Look {group.look}</DialogTitle><DialogDescription>{group.records.length} {group.records.length === 1 ? 'photograph' : 'photographs'} · Source credits and original links stay with each photograph.</DialogDescription></div>
+          <div><div className="eyebrow">RUNWAY LOOK</div><DialogTitle>{comparison ? "Look comparison" : "Look " + group.look}</DialogTitle><DialogDescription>{group.records.length} {group.records.length === 1 ? 'photograph' : 'photographs'} · Source credits and original links stay with each photograph.</DialogDescription></div>
           <span className="harvester-status">{index + 1} of {total}</span>
         </div>
+        {comparison ? <>
+          <div className="look-comparison-toolbar" aria-label="Comparison controls">
+            <button type="button" className="secondary-button" onClick={() => setComparison({ a: comparison.b, b: comparison.a })}>Swap sides</button>
+            <button type="button" className="secondary-button" onClick={() => {
+              const next = groups.findIndex(item => item.look === comparison.a.look);
+              if (next >= 0) onNavigate(next);
+              setComparison(null);
+            }}>Exit comparison</button>
+            <button type="button" className="secondary-button" onClick={close}>Close viewer</button>
+          </div>
+          {loading && <p role="status">Loading all looks and photographs…</p>}
+          {error && <p role="alert">The full collection could not be loaded. <button type="button" className="secondary-button" onClick={onRetry}>Retry</button></p>}
+          <div className="look-comparison-grid">
+            {(["a", "b"] as const).map(side => <ComparisonPanel key={side} side={side.toUpperCase()}
+              groups={groups} selection={comparison[side]} otherLook={comparison[side === "a" ? "b" : "a"].look}
+              disabled={disabled || loading || error}
+              onChange={selection => setComparison(current => current ? { ...current, [side]: selection } : null)}
+              {...(onRemove ? { onRemove } : {})} />)}
+          </div>
+        </> : <>
         <div className="look-viewer-nav" aria-label="Look navigation">
           <button type="button" className="secondary-button" disabled={disabled || loading || error || index <= 0} onClick={() => onNavigate(index - 1)}><ChevronLeft size={15} />Previous look</button>
           <button type="button" className="secondary-button" disabled={disabled || loading || error || index >= total - 1} onClick={() => onNavigate(index + 1)}>Next look<ChevronRight size={15} /></button>
         </div>
+        {allowComparison && <button type="button" className="secondary-button" disabled={!compareReady} onClick={startComparison}>Compare</button>}
         {loading && <p role="status">Loading all looks and photographs…</p>}
         {error && <p role="alert">The full collection could not be loaded. <button type="button" className="secondary-button" onClick={onRetry}>Retry</button></p>}
         {enlargeUrl && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
           <img src={enlargeUrl} alt={'Look ' + group.look + ' enlarged'} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain' }} />
         </div>}
         <div className="look-viewer-grid">{group.records.map(record => <ReferenceCard key={record.id} record={record} source={record.collection || 'Acquired reference'} disabled={disabled} {...(onRemove ? { onRemove: () => onRemove(record.id) } : {})} />)}</div>
+        </>}
       </>}
     </DialogContent>
   </Dialog>;
+}
+
+function ComparisonPanel({ side, groups, selection, otherLook, disabled, onChange, onRemove }: {
+  side: string;
+  groups: LookGroup[];
+  selection: { look: number; photo: number };
+  otherLook: number;
+  disabled: boolean;
+  onChange: (selection: { look: number; photo: number }) => void;
+  onRemove?: (referenceId: string) => void;
+}) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const group = groups.find(item => item.look === selection.look);
+  const photo = Math.min(selection.photo, Math.max(0, (group?.records.length ?? 0) - 1));
+  const record = group?.records[photo];
+  const available = groups.filter(item => item.look !== otherLook);
+  const index = available.findIndex(item => item.look === selection.look);
+  const navigate = (next: number) => { const target = available[next]; if (target) onChange({ look: target.look, photo: 0 }); };
+  const preview = record ? webLink(retainedPreview(record)) : null;
+  const sourceUrl = record ? webLink(record.source_url) : null;
+  const licenseUrl = record ? webLink(record.license_url) : null;
+  const imageLink = record ? webLink(record.image_url) : null;
+  return <section className="look-comparison-panel" aria-label={"Look " + side}>
+    <div className="harvester-line"><h3>{side} · Look {selection.look}</h3><span>{photo + 1} / {group?.records.length ?? 0}</span></div>
+    <div className="look-comparison-controls">
+      <button type="button" className="secondary-button" aria-label={"Previous look " + side} disabled={disabled || index <= 0} onClick={() => navigate(index - 1)}><ChevronLeft size={15} />Previous</button>
+      <label>Look {side}<select aria-label={"Select look " + side} value={selection.look} disabled={disabled} onChange={event => onChange({ look: Number(event.target.value), photo: 0 })}>
+        {available.map(item => <option key={item.look} value={item.look}>Look {item.look}</option>)}
+      </select></label>
+      <button type="button" className="secondary-button" aria-label={"Next look " + side} disabled={disabled || index < 0 || index >= available.length - 1} onClick={() => navigate(index + 1)}>Next<ChevronRight size={15} /></button>
+    </div>
+    <div className="look-comparison-image">
+      {preview && failedUrl !== preview ? <img src={preview} alt={record?.title || "Look " + selection.look} fetchPriority="high" onError={() => setFailedUrl(preview)} /> : <div className="image-pending"><ImageIcon size={26} /><span>{record?.asset_id ? "Preview unavailable" : "Link only"}</span></div>}
+    </div>
+    {(group?.records.length ?? 0) > 1 && <div className="look-comparison-controls">
+      <button type="button" className="secondary-button" aria-label={"Previous photograph " + side} disabled={disabled || photo <= 0} onClick={() => onChange({ ...selection, photo: photo - 1 })}>Previous photograph</button>
+      <button type="button" className="secondary-button" aria-label={"Next photograph " + side} disabled={disabled || photo >= (group?.records.length ?? 0) - 1} onClick={() => onChange({ ...selection, photo: photo + 1 })}>Next photograph</button>
+    </div>}
+    {record && <div className="look-comparison-metadata">
+      {record.collection && <p>{record.collection}</p>}
+      <p>{[record.designer, record.fashion_house, record.season].filter(Boolean).join(" · ")}</p>
+      {record.attribution && <p><strong>Attribution:</strong> {record.attribution}</p>}
+      {record.license && <p>License: {licenseUrl ? <a href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license}</a> : record.license}</p>}
+      {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
+      <details><summary>Original metadata</summary><pre>{JSON.stringify(record.raw_metadata, null, 2)}</pre></details>
+      <div className="look-comparison-controls">
+        {sourceUrl && <a className="harvester-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">Original source <ExternalLink size={12} /></a>}
+        {!record.asset_id && imageLink && <a className="harvester-link" href={imageLink} target="_blank" rel="noopener noreferrer">Image link <ExternalLink size={12} /></a>}
+        {onRemove && <button type="button" className="secondary-button" disabled={disabled} onClick={() => onRemove(record.id)}>Remove from collection</button>}
+      </div>
+    </div>}
+  </section>;
 }
 
 // ----- Galleries ------------------------------------------------------------
@@ -692,6 +777,7 @@ export function ImportedCollectionGallery({
         </p>
       )}
       <ReferencesPanel
+        allowComparison
         heading="Imported looks"
         records={records}
         count={count}
