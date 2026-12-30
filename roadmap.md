@@ -67,3 +67,8 @@ Working branch `dev/eye-002-manual-harvester`. This is the current planning docu
 - Six offline gallery tests passed on [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483), including capture of show facts before slideshow navigation. This docs pass did not run an application build, live reimport or database tests.
 
 See [developer guide](docs/DEVELOPMENT.md#verification) for the repeatable check matrix. Update this roadmap when a feature lands, a check changes the evidence, or the user changes priorities. Keep dated changes in [CHANGELOG.md](CHANGELOG.md).
+
+## Reviewed footwear integration · 30 December 2026
+
+- In progress: shared validated recipes and resolution, planned drawing layers and F04–F09 geometry, seven lessons, eight chapter guides, focused checks and documentation.
+- Preserve the 233 terms, 145 legacy studies, 37 legacy plates, dress taxonomy, existing selection and export behavior. No data writes or deployment.

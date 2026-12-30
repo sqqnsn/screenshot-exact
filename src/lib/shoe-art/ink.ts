@@ -1,8 +1,9 @@
 // Components are drawn in a fixed 600 × 500 studio window. Paths and color
 // stops come exclusively from this module and the four drawing modules.
 export type Style = 'pump' | 'sandal' | 'sling'
-export type Finish = 'Patent' | 'Leather' | 'Suede' | 'Satin' | 'Transparent'
-export type Drawing = { style: Style; worn: boolean; finish: Finish }
+import type { Finish, Parts } from '../footwear-contract'
+export type { Finish } from '../footwear-contract'
+export type Drawing = { style: Style; worn: boolean; finish: Finish; parts: Parts }
 
 export const outline = '#402433', blush = '#f7dac3', shadow = '#8c5260', gilt = '#e9bd80'
 export const g = (name: string) => 'url(#' + name + ')'

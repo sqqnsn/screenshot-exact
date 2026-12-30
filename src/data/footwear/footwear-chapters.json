@@ -1,0 +1,203 @@
+[
+  {
+    "key": "families",
+    "lead": "Does the shoe belong to a familiar family, or a specialist silhouette?",
+    "guide": "Start with the toe and heel outline, then check the opening and how the foot is held. Compare specialist shapes last. A silhouette cannot confirm material or comfort.",
+    "units": [
+      "G01",
+      "G24",
+      "G26",
+      "G27",
+      "G31",
+      "G18",
+      "G14",
+      "G15",
+      "G16",
+      "G39",
+      "G40",
+      "G41",
+      "G42"
+    ],
+    "start": [
+      "shoe:classic-pump",
+      "shoe:ballet-flat",
+      "shoe:penny-loafer"
+    ],
+    "next": [
+      "toes",
+      "heels"
+    ]
+  },
+  {
+    "key": "toes",
+    "lead": "What outline does the toe make, and where does the upper end?",
+    "guide": "View from directly above. Follow the outer edge to the tip, then note where the upper stops. A three-quarter angle distorts the outline. Internal reinforcement needs separate evidence.",
+    "units": [
+      "G05",
+      "G17",
+      "G06",
+      "A18",
+      "A19"
+    ],
+    "start": [
+      "shoe:round-toe",
+      "shoe:almond-toe",
+      "shoe:peep-toe"
+    ],
+    "next": [
+      "heels",
+      "families"
+    ]
+  },
+  {
+    "key": "heels",
+    "lead": "How does the heel meet the ground, and how high does it lift the rear?",
+    "guide": "Begin at the heel base and note its width. Follow the rear up to the seat, then compare rear and forefoot heights. Photos rarely give exact measurements.",
+    "units": [
+      "G07",
+      "A13",
+      "A16",
+      "A15",
+      "A14",
+      "G23",
+      "G25",
+      "A29",
+      "G44"
+    ],
+    "start": [
+      "shoe:kitten-heel",
+      "shoe:block-heel",
+      "shoe:flat-heel"
+    ],
+    "next": [
+      "soles",
+      "toes"
+    ]
+  },
+  {
+    "key": "straps",
+    "lead": "How does the upper cross the foot, and where does it fasten?",
+    "guide": "Look down at the forefoot and instep. Follow each strap to its fastening or toe post, then check the rear. A buckle may sit out of view.",
+    "units": [
+      "G04",
+      "G28",
+      "G29",
+      "G30",
+      "G20",
+      "G12",
+      "A20",
+      "A26"
+    ],
+    "start": [
+      "shoe:mary-jane",
+      "shoe:ankle-strap",
+      "shoe:t-strap"
+    ],
+    "next": [
+      "uppers",
+      "backs"
+    ]
+  },
+  {
+    "key": "uppers",
+    "lead": "How far up the foot does the upper reach, and what is left open?",
+    "guide": "Trace the front opening and note the vamp's depth. Check exposed sides, panels and surface texture. Interior layers and fiber composition need separate evidence.",
+    "units": [
+      "G02",
+      "A01",
+      "A03",
+      "A06",
+      "A02",
+      "A27",
+      "G13",
+      "G19",
+      "G33",
+      "G34",
+      "G35",
+      "G43"
+    ],
+    "start": [
+      "shoe:vamp",
+      "shoe:cap-toe",
+      "shoe:dorsay"
+    ],
+    "next": [
+      "toes",
+      "straps"
+    ]
+  },
+  {
+    "key": "soles",
+    "lead": "What sits beneath the foot, and how thick is each layer?",
+    "guide": "Read the profile and separate forefoot thickness from heel lift. Compare the sole waist with the foot arch. Hidden layers and construction need a section or maker's specification.",
+    "units": [
+      "G08",
+      "A10",
+      "A11",
+      "A17",
+      "A22",
+      "A21",
+      "A25",
+      "A24",
+      "A23",
+      "A12",
+      "A08",
+      "A09",
+      "G09",
+      "G11",
+      "G22",
+      "G32",
+      "G38"
+    ],
+    "start": [
+      "shoe:outsole",
+      "shoe:platform",
+      "shoe:flatform"
+    ],
+    "next": [
+      "heels",
+      "boots"
+    ]
+  },
+  {
+    "key": "backs",
+    "lead": "Is the heel held by a cup, a strap, or left bare?",
+    "guide": "Check the rear for a visible cup, strap or opening. Follow the edge toward the sides. A heel counter is an internal stiffener and cannot be confirmed from outside.",
+    "units": [
+      "G03",
+      "A07",
+      "A04",
+      "A05",
+      "G21"
+    ],
+    "start": [
+      "shoe:slingback",
+      "shoe:heel-cup",
+      "shoe:heel-counter"
+    ],
+    "next": [
+      "heels",
+      "straps"
+    ]
+  },
+  {
+    "key": "boots",
+    "lead": "How far up the leg does the shaft reach, and how does it close?",
+    "guide": "Locate the shaft top and note where it ends on the leg. Look for a closure or pull-on opening, then inspect the sole. Height alone cannot confirm purpose.",
+    "units": [
+      "G10",
+      "A28",
+      "G36",
+      "G37"
+    ],
+    "start": [
+      "shoe:chelsea-boot",
+      "shoe:ankle-boot",
+      "shoe:knee-high-boot"
+    ],
+    "next": [
+      "soles",
+      "families"
+    ]
+  }
+]

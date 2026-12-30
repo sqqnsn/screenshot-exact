@@ -5,7 +5,8 @@ import { top } from './shoe-art/top'
 import { quarter } from './shoe-art/quarter'
 
 export const views = { quarter: 'Three-quarter', side: 'Side', top: 'Top', rear: 'Rear' }
-export type View = keyof typeof views
+import type { View } from './footwear-contract'
+export type { View } from './footwear-contract'
 const angles = { side, quarter, top, rear }
 
 // Keep the floor and camera fixed when toggling the foot. The artwork is

@@ -1,0 +1,11 @@
+[
+{"id":"F01","parent":null,"patch":{"profile":"highPump","heel":"stiletto","toe":"pointed","vamp":"low","sides":"full","back":"cup","ankleBand":false,"tBar":false,"capSeam":false,"pennyStrap":false}},
+{"id":"F02","parent":null,"patch":{"profile":"highSandal","heel":"stiletto","toe":"open","vamp":"band","sides":"open","back":"upright","ankleBand":true,"tBar":false,"capSeam":false,"pennyStrap":false}},
+{"id":"F03","parent":null,"patch":{"profile":"low","heel":"kitten","toe":"almond","vamp":"low","sides":"open","back":"sling","ankleBand":false,"tBar":false,"capSeam":true,"pennyStrap":false}},
+{"id":"F04","parent":"F01","patch":{"sides":"cutaway"}},
+{"id":"F05","parent":"F02","patch":{"tBar":true}},
+{"id":"F06","parent":"F03","patch":{"vamp":"extended","back":"bare"}},
+{"id":"F07","parent":"F01","patch":{"heel":"block"}},
+{"id":"F08","parent":"F03","patch":{"profile":"level","heel":"minimal"}},
+{"id":"F09","parent":"F08","patch":{"vamp":"apron","toe":"closedUnspecified","sides":"full","back":"cup","capSeam":false,"pennyStrap":true}}
+]

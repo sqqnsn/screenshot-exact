@@ -1,0 +1,100 @@
+[
+  {
+    "key": "cutaway",
+    "title": "Cutaway Sides Below the Instep",
+    "labels": [
+      "Filled sides",
+      "Cutaway sides"
+    ],
+    "question": "Are the sides continuous, or is there a gap behind the vamp?",
+    "look": "Trace the side edge from the vamp toward the heel cup. Look for exposed skin.",
+    "reveal": "Left keeps both sides covered. Right opens both sides between vamp and heel cup. Toe, heel and rise stay the same.",
+    "weakView": "top",
+    "limit": "From above, the foot can hide the side opening. Check the side view.",
+    "related": "retention"
+  },
+  {
+    "key": "connector",
+    "title": "Strap Joining the Two Bands",
+    "labels": [
+      "Separate bands",
+      "Joined bands"
+    ],
+    "question": "Does a narrow strip connect the forefoot band to the ankle band?",
+    "look": "Follow the strip over the instep from the forefoot band to the ankle band.",
+    "reveal": "Left leaves the instep bare between bands. Right adds a lengthwise strip over it. The ankle band and rear upright stay the same.",
+    "weakView": "rear",
+    "limit": "From behind, the foot hides the front strip. Check the top view for both joins.",
+    "related": "retention"
+  },
+  {
+    "key": "retention",
+    "title": "Back Strap and Vamp Coverage",
+    "labels": [
+      "Strap and buckle",
+      "Extended vamp"
+    ],
+    "question": "What changes at the heel and over the instep?",
+    "look": "Compare the strap behind the heel and the rear edge of the vamp over the instep.",
+    "reveal": "Left uses a buckled strap behind the heel. Right leaves the heel bare and extends the vamp over the instep.",
+    "weakView": "rear",
+    "limit": "From behind, the vamp’s reach is hard to see. Check the side view for its rear edge.",
+    "related": "rise"
+  },
+  {
+    "key": "heelShape",
+    "title": "Heel Width at the Ground",
+    "labels": [
+      "Slender stiletto",
+      "Broad block"
+    ],
+    "question": "How wide is the heel where it meets the ground?",
+    "look": "Compare each heel’s width where it touches the floor.",
+    "reveal": "Left touches down at a narrow tip. Right has a broad contact area. Heel height stays the same.",
+    "weakView": "side",
+    "limit": "The side view shows front-to-back depth. Check the rear view for width across the heel.",
+    "related": "rise"
+  },
+  {
+    "key": "rise",
+    "title": "Rear Lift of the Heel",
+    "labels": [
+      "Kitten heel",
+      "Minimal lift"
+    ],
+    "question": "How much higher is the heel seat than the forefoot?",
+    "look": "Compare the height of the heel seat and the sole beneath the ball of the foot.",
+    "reveal": "Left raises the heel seat on a kitten heel. Right lowers it toward forefoot level and refits the slingback to the flatter stance.",
+    "weakView": "rear",
+    "limit": "From behind, the forefoot is hard to see. Check the side view to compare the two heights.",
+    "related": "heelShape"
+  },
+  {
+    "key": "saddle",
+    "title": "Slot Across the Vamp Strap",
+    "labels": [
+      "No saddle strap",
+      "Slotted saddle strap"
+    ],
+    "question": "Is there a narrow strap with a slot across the vamp?",
+    "look": "Look down at the vamp for a raised strap and the slot in its middle.",
+    "reveal": "Right has a slotted saddle strap. Left has no saddle strap. The shoes also differ at the back and along the sides.",
+    "weakView": "side",
+    "limit": "The side view can hide the slot. Check the top view to see it in the saddle strap.",
+    "related": "retention"
+  },
+  {
+    "key": "outline",
+    "title": "Toe Shape from Above",
+    "labels": [
+      "Pointed tip",
+      "Rounded almond tip"
+    ],
+    "question": "Does the toe end in a sharp point or a soft tip?",
+    "look": "Follow each toe’s outer edge from its widest point toward the tip.",
+    "reveal": "Left tapers to a sharp point. Right narrows into a rounded almond tip. The heels and backs also differ, so focus on the toe outlines.",
+    "weakView": "side",
+    "limit": "From the side, the toe’s width is hard to judge. Check the top view for the taper.",
+    "related": "cutaway"
+  }
+]
