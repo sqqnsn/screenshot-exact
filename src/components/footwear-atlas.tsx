@@ -7,6 +7,8 @@ import { TermExport } from './term-export'
 import { footwearTermById } from '@/lib/footwear-glossary'
 import { finishes, footwearPlates, plateFor, type FootwearPlate } from '@/lib/footwear-plates'
 import { footwearDrawing, views, type View } from '@/lib/footwear-drawing'
+import { footwearRecipes } from '@/lib/footwear-recipes'
+import { resolveFootwear } from '@/lib/resolve-footwear'
 import type { Finish } from '@/lib/shoe-art/ink'
 import './footwear-atlas.css'
 
@@ -24,7 +26,9 @@ function Drawing({ item, options }: { item: FootwearPlate; options: Options }) {
   const finish = coating(item, options)
   const label = [item.name, views[options.view] + ' view', options.worn ? 'worn' : 'shoe only',
     item.shade, finishName(finish), item.notes[options.view]].join('. ')
-  const svg = footwearDrawing({ style: item.style, worn: options.worn, finish }, options.view, id)
+  const resolved = resolveFootwear(item.id, footwearRecipes)
+  if (!resolved.ok) return <span className="fa-art" role="status">Artwork unavailable: {resolved.issue} at {resolved.at}.</span>
+  const svg = footwearDrawing({ style: item.style, worn: options.worn, finish, parts: resolved.parts }, options.view, id)
   return <span className="fa-art" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: svg }} />
 }
 

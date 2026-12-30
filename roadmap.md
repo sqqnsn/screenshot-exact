@@ -72,3 +72,4 @@ See [developer guide](docs/DEVELOPMENT.md#verification) for the repeatable check
 
 - In progress: shared validated recipes and resolution, planned drawing layers and F04–F09 geometry, seven lessons, eight chapter guides, focused checks and documentation.
 - Preserve the 233 terms, 145 legacy studies, 37 legacy plates, dress taxonomy, existing selection and export behavior. No data writes or deployment.
+- Drawing-input repair verified 30 December UTC: atlas passes resolved recipe parts; three focused tests cover current F01–F03 drawings across four views, five finishes and both worn states. Platform build reports `build OK`. Visual acceptance and the remaining integration are still open.

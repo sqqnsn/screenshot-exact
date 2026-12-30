@@ -4,6 +4,8 @@ Milestones on the working development branch. Dates are Pacific time (UTC−08:0
 
 ## 29 December 2026
 
+- Footwear drawing input repair (30 December UTC): pass validated, resolved plate parts to the required drawing contract; display resolution failures without fabricated defaults. Added focused drawing-input regression coverage. Broader footwear integration and visual acceptance remain open.
+
 | Change | Evidence and limits | Revision |
 | --- | --- | --- |
 | Show metadata capture and review | Captures facts before slideshow navigation, offers documented/title/URL evidence and review for selected photos. Existing packages and records remain unchanged. Six offline walker tests passed after the change. Signed-in import and persistence remain open. | [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483) |
