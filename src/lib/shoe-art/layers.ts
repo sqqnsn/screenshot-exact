@@ -9,7 +9,7 @@ export type Geometry = Partial<Record<LayerId, (art: Drawing) => string>>
 export function renderLayers(art: Drawing, view: View, geometry: Geometry) {
   return planFootwearLayers(art.parts, view, art.worn, art.finish).map(step => {
     const draw = geometry[step.part]
-    if (!draw) return ''
+    if (!draw) throw new Error('Missing footwear geometry: ' + view + '/' + step.part)
     const finish = step.material === 'fixed' && art.finish === 'Transparent' ? 'Leather'
       : step.material === 'fixed' ? art.finish : step.material
     return '<g data-layer="' + step.part + '" data-material="' + step.material + '">' + draw({ ...art, finish }) + '</g>'
@@ -60,4 +60,55 @@ export const penny: Record<View, string> = {
 }
 export function pennyStrap(a: Drawing, view: View) {
   return '<g fill-rule="evenodd">' + fabric(a, penny[view], '', 'band') + '</g>' + seam(view === 'top' ? 'M212 275Q281 254 374 269' : view === 'side' ? 'M334 384Q374 369 411 379' : view === 'quarter' ? 'M320 361Q366 380 411 337' : 'M238 369Q300 354 362 369')
+}
+
+// Partition the original closed upper rather than painting it whole under a
+// different label. Every window is in the existing shoe-local camera space.
+export function panel(view: View, part: 'cup' | 'flank' | 'vamp' | 'toeCap', content: string, low = false) {
+  const cuts = view === 'top' ? [104, low ? 205 : 285, 368]
+    : view === 'quarter' ? [161, 300, 420] : [159, 305, 440]
+  const [back = 0, front = 0, toe = 0] = cuts
+  const start = part === 'cup' ? -100 : part === 'flank' ? back : part === 'vamp' ? front : toe
+  const end = part === 'cup' ? back : part === 'flank' ? front : part === 'vamp' ? toe : 700
+  const shape = view === 'top' ? `M-100 ${start}H700V${end}H-100Z` : `M${start} -100H${end}V700H${start}Z`
+  return clip('panel-' + part, shape, content)
+}
+
+export function farClosed(a: Drawing, view: View, content: string) {
+  if (a.parts.sides === 'full') return content
+  return panel(view, 'vamp', content) + panel(view, 'toeCap', content) +
+    (a.parts.back === 'cup' ? panel(view, 'cup', content) : '')
+}
+
+// Extend only the vamp; the retained toe, sole and foot paths are unchanged.
+export function extendedVamp(a: Drawing, view: View) {
+  const shapes: Record<View, string> = {
+    side: 'M218 321Q283 326 364 356L337 399Q263 373 190 385Z',
+    quarter: 'M223 274Q287 295 392 302L368 352Q286 357 188 329Z',
+    top: 'M215 205Q277 242 351 207L367 262Q300 310 207 240Z',
+    rear: 'M222 340Q300 318 378 340L375 370Q300 352 225 370Z',
+  }
+  return fabric(a, shapes[view]) + seam(view === 'top' ? 'M217 210Q278 249 352 212'
+    : view === 'side' ? 'M220 325Q288 331 361 360'
+    : view === 'quarter' ? 'M226 279Q296 306 389 307' : 'M227 343Q300 323 374 343')
+}
+
+export function loaferUpper(a: Drawing, view: View) {
+  const shapes: Record<View, string> = {
+    side: 'M71 278Q109 292 150 311Q232 330 320 359Q363 339 400 358Q488 384 552 418Q562 430 543 436C449 461 361 453 303 423Q243 390 190 385L76 375Z',
+    quarter: 'M79 217Q138 205 209 278Q272 327 339 318Q377 273 413 294C455 314 532 389 526 419Q523 466 442 464C371 464 307 431 272 386Q230 345 188 329L90 298Z',
+    top: 'M284 27C338 27 352 62 350 122Q349 188 382 266C420 362 368 471 310 471C244 471 182 368 196 291Q222 166 213 120C207 61 230 27 284 27Z M283 36C333 36 347 70 343 115Q335 156 348 204Q283 236 225 204Q229 179 222 113C216 63 237 36 283 36Z',
+    rear: 'M225 337Q300 361 374 337Q386 410 356 435Q300 452 244 435Q214 411 225 337Z',
+  }
+  return '<g fill-rule="evenodd">' + fabric(a, shapes[view]) + '</g>'
+}
+
+export function apron(a: Drawing, view: View) {
+  const seams: Record<View, string> = {
+    side: 'M321 368Q369 351 400 368Q495 393 531 418Q444 442 332 410Z',
+    quarter: 'M305 350Q377 309 413 321Q500 381 511 416Q511 452 448 451Q367 451 314 392Z',
+    top: 'M218 223Q276 251 356 223Q393 333 347 425Q308 475 258 423Q199 341 218 223Z',
+    rear: 'M235 357Q300 336 365 357',
+  }
+  return seam(seams[view], '#9d6253', 1.4)
 }
