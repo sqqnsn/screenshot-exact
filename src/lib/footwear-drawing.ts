@@ -15,6 +15,18 @@ const angles = { side, quarter, top, rear }
 export function footwearDrawing(drawing: Drawing, view: View, id: string) {
   const prefix = 'vp' + id.replace(/[^A-Za-z0-9_-]/g, '') + '-'
   const svg = pigments(drawing) + angles[view](drawing)
+  // Some panels reuse a local clip name. Scope each definition to its occurrence
+  // as well as to the mounted drawing so adjacent panels cannot share a mask.
+  const ids = new Map<string, string>()
+  let sequence = 0
+  const scoped = svg.replace(/id="([^"]+)"|url\(#([^)]+)\)/g, (match, definition: string | undefined, reference: string | undefined) => {
+    if (definition) {
+      const id = prefix + (++sequence) + '-' + definition
+      ids.set(definition, id)
+      return 'id="' + id + '"'
+    }
+    return reference ? 'url(#' + (ids.get(reference) ?? prefix + reference) + ')' : match
+  })
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-    svg.replace(/(url\(#|id=")/g, '$1'+prefix) + '</svg>'
+    scoped + '</svg>'
 }

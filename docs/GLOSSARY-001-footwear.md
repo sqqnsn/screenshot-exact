@@ -29,3 +29,19 @@ owner-scoped reference `raw_metadata`. Saving preserves other metadata and
 rejects conflicting updates. This release does not change the database schema,
 automatically classify images, tag individual garments within a look, or
 synchronize browser-local notes from Shoe Reference.
+
+## Illustrated studies and learning
+
+Open **Archive → Footwear** for the shoe studies, eight chapter guides and
+seven guided comparisons. A chapter or comparison can be linked directly.
+Starting terms open the corresponding glossary definition in the chapter.
+The comparison controls share the viewing angle, foot visibility and finish.
+The study angle and weaker angle buttons return to the prescribed views.
+
+F01–F09 identify illustrations only. Chapter unit codes organize the existing
+vocabulary and are never saved or exported as tags. Term selection and export
+continue to use the original `shoe:` IDs. The 233 terms, 145 studies and 37
+legacy plates remain unchanged.
+
+The drawings are controlled illustrations. The new views still need review
+against authorized on-foot references before visual accuracy can be claimed.

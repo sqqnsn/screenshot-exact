@@ -1,4 +1,4 @@
-import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, extendedVamp, loaferUpper, apron } from './layers'
+import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, loaferUpper, apron } from './layers'
 import { type Drawing, p, g, line, seam, shade, glint, skin, leg, tendon, brass, edge, lining, floor, buckle, fabric, oval, blush, outline } from './ink'
 
 const heelTip = (x:number,w:number) =>
@@ -116,7 +116,10 @@ function sandal(a: Drawing) {
 }
 
 function sling(a: Drawing) {
-  const shell = 'M190 385Q244 369 284 378C317 386 338 367 364 356Q396 353 427 366C461 377 535 399 552 418Q562 430 543 436C449 461 361 453 303 423Q243 390 190 385Z'
+  const shell = (a.parts.vamp === 'extended'
+    ? 'M190 385Q194 350 216 326Q231 312 253 322Q309 348 364 356'
+    : 'M190 385Q244 369 284 378C317 386 338 367 364 356') +
+    'Q396 353 427 366C461 377 535 399 552 418Q562 430 543 436C449 461 361 453 303 423Q243 390 190 385Z'
     return shadows(141,41) + renderLayers(a, 'side', {
     heel: a => a.parts.heel === 'minimal' ? minimalHeel('side') : (p('M85 380C126 397 139 424 125 447L155 447Q131 406 195 393L189 376Z',g('shaft'),outline,1.6) +
       line('M116 394Q146 423 132 444',blush,1.65,.76) +
@@ -152,7 +155,7 @@ function sling(a: Drawing) {
       line('M205 382C330 377 292 389 363 359Q388 354 427 368','#ffedd0',1.7) +
       seam('M213 383Q315 394 345 370Q367 354 404 366','#a36e5b') +
       line('M302 391Q317 407 315 428','#93614d',1.1) +
-      line('M308 390Q323 409 320 429',blush,1.4)), true) + (a.parts.vamp === 'extended' ? extendedVamp(a, 'side') : '')),
+      line('M308 390Q323 409 320 429',blush,1.4)), true, a.parts.vamp === 'extended')),
     toeCap: a => stance(a, 'side', panel('side', 'toeCap', a.parts.vamp === 'apron' ? loaferUpper(a, 'side') : (fabric(a,shell,'M339 378Q393 350 454 382Q393 360 356 376Z M455 393Q504 404 537 420L497 408Z','upper','M299 348Q327 420 298 500H600V348Z') +
       line('M205 382C330 377 292 389 363 359Q388 354 427 368','#ffedd0',1.7) +
       seam('M213 383Q315 394 345 370Q367 354 404 366','#a36e5b') +

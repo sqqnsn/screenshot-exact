@@ -136,3 +136,32 @@ When recording work, include revision, environment, command or steps, pass/fail 
 5. Update the related feature documentation, roadmap and dated changelog. Record observed evidence and open work. A synced commit and a published deployment are distinct events.
 
 Do not put user archive images, signed links, credentials, personal annotations, live database extracts or raw private research in handoff artifacts.
+
+## Footwear atlas integration
+
+- `src/lib/footwear-contract.ts` defines the shared recipe and layer types.
+  `footwear-recipes.ts` validates bundled data and `resolve-footwear.ts`
+  resolves inheritance. A failed resolution remains visible to the reader.
+- `plan-footwear-layers.ts` controls pass order, visibility and material.
+  The four modules under `src/lib/shoe-art` supply geometry. The drawing
+  wrapper scopes SVG definitions to each drawing and each definition.
+- `footwear-plates.ts` contains the illustrated studies. The learning module
+  joins the reviewed chapter and comparison copy to stable glossary IDs.
+  Unit codes and plate IDs are navigation identifiers only.
+- `footwear-atlas.tsx` contains the existing free comparison and the guided
+  studies. The archive route validates chapter, lesson and term links.
+  Exports continue to receive glossary IDs only.
+
+Run the focused checks with
+`bun run test -- src/test/footwear-drawing-input.test.ts src/test/footwear-learning.test.ts src/test/footwear-recipe-layers.test.ts src/test/footwear-learning-view.test.tsx`,
+then `bun run typecheck` and `bun run build`.
+
+The integration was checked locally with TypeScript 5.9.3 for the pure drawing,
+resolver and layer modules, the 36 standalone resolver/layer tests, chapter
+mapping validation, and generation of 360 SVG variants with unique and
+resolved IDs. A rendered contact sheet was inspected. The UI also passed an
+isolated TypeScript check with dependency stubs. Full application typechecking,
+Vitest and the production build were not run in the local environment because
+package installation was blocked. Run them in the project environment.
+Visual comparison against on-foot photographs and signed-in browser checks
+remain open.

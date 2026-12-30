@@ -70,6 +70,11 @@ See [developer guide](docs/DEVELOPMENT.md#verification) for the repeatable check
 
 ## Reviewed footwear integration · 30 December 2026
 
-- In progress: shared validated recipes and resolution, planned drawing layers and F04–F09 geometry, seven lessons, eight chapter guides, focused checks and documentation.
+- Implemented: shared validated recipes and resolution, drawing layers and F04–F09 geometry, seven lessons, eight chapter guides, focused tests and documentation. Full application checks and on-foot visual acceptance remain open.
 - Preserve the 233 terms, 145 legacy studies, 37 legacy plates, dress taxonomy, existing selection and export behavior. No data writes or deployment.
 - Drawing-input repair verified 30 December UTC: atlas passes resolved recipe parts; three focused tests cover current F01–F03 drawings across four views, five finishes and both worn states. Platform build reports `build OK`. Visual acceptance and the remaining integration are still open.
+
+- Local verification covered 36 standalone resolver/layer tests, strict compilation
+  of the drawing modules, the 73-unit/233-term chapter mapping and 360 SVG
+  variants. Full application typecheck, Vitest, build and signed-in browser
+  verification remain open in the project environment. No deployment was made.

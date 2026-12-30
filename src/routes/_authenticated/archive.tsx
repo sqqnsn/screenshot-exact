@@ -3,14 +3,21 @@ import { queryOptions } from '@tanstack/react-query';
 import { listPrivateCollections } from '@/lib/private-archive.functions';
 import { normalizeArchivePage, normalizePrivateSection, privateCollectionsKey, type PrivateArchiveSection } from '@/lib/private-archive';
 import { plateFor } from '@/lib/footwear-plates';
+import { chapterTerms, isChapterKey, isLessonKey, type ChapterKey, type LessonKey } from '@/lib/footwear-learning';
 import { PrivateArchive } from '@/components/private-archive';
 export const Route = createFileRoute('/_authenticated/archive')({
- validateSearch: (s: Record<string, unknown>): { page?: number; section?: PrivateArchiveSection; plate?: string } => ({
+ validateSearch: (s: Record<string, unknown>): {
+   page?: number; section?: PrivateArchiveSection; plate?: string; chapter?: ChapterKey; lesson?: LessonKey; term?: string
+ } => ({
    page: normalizeArchivePage(s['page']), section: normalizePrivateSection(s['section']),
    ...(s['section'] === 'dresses' && typeof s['plate'] === 'string' && /^D[0-9]{2}(?:[.][0-9]{2})?$/.test(s['plate'])
      ? { plate: s['plate'] } : {}),
-   ...(s['section'] === 'footwear' && typeof s['plate'] === 'string' && plateFor(s['plate'])
-     ? { plate: s['plate'] } : {}),
+   ...(s['section'] === 'footwear' && isLessonKey(s['lesson']) ? { lesson: s['lesson'] } : {}),
+   ...(s['section'] === 'footwear' && !isLessonKey(s['lesson']) && isChapterKey(s['chapter'])
+     ? { chapter: s['chapter'], ...(typeof s['term'] === 'string' && chapterTerms(s['chapter']).includes(s['term'])
+       ? { term: s['term'] } : {}) } : {}),
+   ...(s['section'] === 'footwear' && !isLessonKey(s['lesson']) && !isChapterKey(s['chapter']) &&
+     typeof s['plate'] === 'string' && plateFor(s['plate']) ? { plate: s['plate'] } : {}),
  }),
   loaderDeps: ({ search }) => ({
     page: search.section === "overview" ? 0 : (search.page ?? 0),

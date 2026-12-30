@@ -1,4 +1,4 @@
-import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, extendedVamp, loaferUpper, apron } from './layers'
+import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, loaferUpper, apron } from './layers'
 import { type Drawing, p, g, line, seam, shade, glint, skin, leg, tendon, brass, edge, lining, floor, buckle, fabric, oval, blush, outline, stamp, group } from './ink'
 
 function archShadow() {
@@ -126,7 +126,10 @@ function tangentLines() {
 }
 
 function sling(a: Drawing) {
-  const upper = 'M188 329C259 333 286 363 339 351C388 339 379 279 413 294C455 314 532 389 526 419Q523 466 442 464C371 464 307 431 272 386Q230 345 188 329Z'
+  const upper = (a.parts.vamp === 'extended'
+    ? 'M188 329Q197 294 223 274Q238 267 261 280C301 299 336 320 364 316Q394 305 413 294'
+    : 'M188 329C259 333 286 363 339 351C388 339 379 279 413 294') +
+    'C455 314 532 389 526 419Q523 466 442 464C371 464 307 431 272 386Q230 345 188 329Z'
     return archShadow() + renderLayers(a, 'quarter', {
     heel: a => a.parts.heel === 'minimal' ? minimalHeel('quarter') : (p('M98 301Q142 321 124 356Q139 365 155 356C137 325 163 324 198 323Z',g('shaft'),outline,1.5) +
       brass('M124 354Q140 358 155 354V359Q143 366 123 359Z') +
@@ -158,7 +161,7 @@ function sling(a: Drawing) {
     vamp: a => stance(a, 'quarter', panel('quarter', 'vamp', a.parts.vamp === 'apron' ? loaferUpper(a, 'quarter') : (fabric(a,upper,'M341 360Q381 345 391 315Q383 362 341 366Z M398 381Q476 353 506 398Q465 360 398 392Z','upper','M251 325L347 248L568 246V500H281Z') +
       seam('M213 334C286 347 321 381 368 344C391 327 390 288 412 300','#9f6959') +
       line('M215 330Q314 366 351 348Q376 337 392 302','#ffefd7',2) +
-      line('M444 459Q514 459 521 414','#ffdec0',1.7)), true) + (a.parts.vamp === 'extended' ? extendedVamp(a, 'quarter') : '')),
+      line('M444 459Q514 459 521 414','#ffdec0',1.7)), true, a.parts.vamp === 'extended')),
     toeCap: a => stance(a, 'quarter', panel('quarter', 'toeCap', a.parts.vamp === 'apron' ? loaferUpper(a, 'quarter') : (fabric(a,upper,'M341 360Q381 345 391 315Q383 362 341 366Z M398 381Q476 353 506 398Q465 360 398 392Z','upper','M251 325L347 248L568 246V500H281Z') +
       seam('M213 334C286 347 321 381 368 344C391 327 390 288 412 300','#9f6959') +
       line('M215 330Q314 366 351 348Q376 337 392 302','#ffefd7',2) +

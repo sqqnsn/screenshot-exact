@@ -64,11 +64,12 @@ export function pennyStrap(a: Drawing, view: View) {
 
 // Partition the original closed upper rather than painting it whole under a
 // different label. Every window is in the existing shoe-local camera space.
-export function panel(view: View, part: 'cup' | 'flank' | 'vamp' | 'toeCap', content: string, low = false) {
+export function panel(view: View, part: 'cup' | 'flank' | 'vamp' | 'toeCap', content: string, low = false, extended = false) {
   const cuts = view === 'top' ? [104, low ? 205 : 285, 368]
     : view === 'quarter' ? [161, 300, 420] : [159, 305, 440]
   const [back = 0, front = 0, toe = 0] = cuts
-  const start = part === 'cup' ? -100 : part === 'flank' ? back : part === 'vamp' ? front : toe
+  const extendedStart = view === 'top' ? 197 : view === 'quarter' ? 188 : 190
+  const start = part === 'cup' ? -100 : part === 'flank' ? back : part === 'vamp' ? (extended ? extendedStart : front) : toe
   const end = part === 'cup' ? back : part === 'flank' ? front : part === 'vamp' ? toe : 700
   const shape = view === 'top' ? `M-100 ${start}H700V${end}H-100Z` : `M${start} -100H${end}V700H${start}Z`
   return clip('panel-' + part, shape, content)
@@ -78,19 +79,6 @@ export function farClosed(a: Drawing, view: View, content: string) {
   if (a.parts.sides === 'full') return content
   return panel(view, 'vamp', content) + panel(view, 'toeCap', content) +
     (a.parts.back === 'cup' ? panel(view, 'cup', content) : '')
-}
-
-// Extend only the vamp; the retained toe, sole and foot paths are unchanged.
-export function extendedVamp(a: Drawing, view: View) {
-  const shapes: Record<View, string> = {
-    side: 'M218 321Q283 326 364 356L337 399Q263 373 190 385Z',
-    quarter: 'M223 274Q287 295 392 302L368 352Q286 357 188 329Z',
-    top: 'M215 205Q277 242 351 207L367 262Q300 310 207 240Z',
-    rear: 'M222 340Q300 318 378 340L375 370Q300 352 225 370Z',
-  }
-  return fabric(a, shapes[view]) + seam(view === 'top' ? 'M217 210Q278 249 352 212'
-    : view === 'side' ? 'M220 325Q288 331 361 360'
-    : view === 'quarter' ? 'M226 279Q296 306 389 307' : 'M227 343Q300 323 374 343')
 }
 
 export function loaferUpper(a: Drawing, view: View) {

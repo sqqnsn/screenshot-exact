@@ -4,6 +4,13 @@ Milestones on the working development branch. Dates are Pacific time (UTC−08:0
 
 ## 29 December 2026
 
+- Integrated the four footwear deliverables into the atlas. Added F04–F09
+  studies, seven guided comparisons, eight chapter guides and links to existing
+  terms. Preserved the glossary, selection and export namespaces. Local checks
+  covered 36 standalone tests, strict drawing-module compilation, all chapter
+  mappings and 360 SVG variants. Full application checks and on-foot visual
+  acceptance remain open. No deployment was made.
+
 - Footwear drawing input repair (30 December UTC): pass validated, resolved plate parts to the required drawing contract; display resolution failures without fabricated defaults. Added focused drawing-input regression coverage. Broader footwear integration and visual acceptance remain open.
 
 | Change | Evidence and limits | Revision |

@@ -10,10 +10,18 @@ import { footwearDrawing, views, type View } from '@/lib/footwear-drawing'
 import { footwearRecipes } from '@/lib/footwear-recipes'
 import { resolveFootwear } from '@/lib/resolve-footwear'
 import type { Finish } from '@/lib/shoe-art/ink'
+import {
+  chapterNames, chapterFor, chapterTerms, termsForUnit, isChapterKey, lessonLinks, lessonFor,
+  footwearChapters, footwearLessons, isLessonKey, type ChapterKey, type LessonKey,
+} from '@/lib/footwear-learning'
 import './footwear-atlas.css'
 
 const archive = getRouteApi('/_authenticated/archive')
 const locationFor = (plate?: string) => ({ section: 'footwear' as const, page: 0, ...(plate ? { plate } : {}) })
+const chapterLocation = (chapter: ChapterKey, term?: string) => ({
+  section: 'footwear' as const, page: 0, chapter, ...(term ? { term } : {}),
+})
+const lessonLocation = (lesson: LessonKey) => ({ section: 'footwear' as const, page: 0, lesson })
 const angles = Object.keys(views) as View[]
 type Options = { view: View; worn: boolean; finish: Finish | 'Original' }
 type Settings = { options: Options; update: (changes: Partial<Options>) => void }
@@ -166,8 +174,110 @@ function Study({ item, settings }: { item: FootwearPlate; settings: Settings }) 
   </>
 }
 
+function LearningIndex() {
+  return <section className="fa-learning" aria-label="Footwear learning">
+    <h2>Study the details</h2>
+    <nav className="fa-index" aria-label="Footwear chapters">
+      {(Object.keys(chapterNames) as ChapterKey[]).map(key =>
+        <Link key={key} to="/archive" search={chapterLocation(key)}>{chapterNames[key]}</Link>)}
+    </nav>
+    <h3>Guided comparisons</h3>
+    <nav className="fa-index" aria-label="Guided comparisons">
+      {footwearLessons.map(lesson => isLessonKey(lesson.key) &&
+        <Link key={lesson.key} to="/archive" search={lessonLocation(lesson.key)}>{lesson.title}</Link>)}
+    </nav>
+  </section>
+}
+
+function ChapterStudy({ chapter, term }: { chapter: ChapterKey; term: string | undefined }) {
+  const data = chapterFor(chapter)
+  const ids = chapterTerms(chapter)
+  const selection = useSelection(ids, chapter)
+  const active = term && ids.includes(term) ? footwearTermById.get(term) : undefined
+  const picked = selection.ids.length > 0
+  if (!data) return <p role="status">Chapter unavailable.</p>
+  return <section className="fa-learning" aria-label="Footwear chapter">
+    <Link className="secondary-button" to="/archive" search={locationFor()}>All footwear studies</Link>
+    <h2>{chapterNames[chapter]}</h2>
+    <h3>{data.lead}</h3>
+    <p>{data.guide}</p>
+    <nav className="fa-index" aria-label="Starting terms">
+      {data.start.map(id => <Link key={id} to="/archive" search={chapterLocation(chapter, id)}
+        aria-current={term === id ? 'page' : undefined}>{footwearTermById.get(id)?.name ?? id}</Link>)}
+    </nav>
+    {active && <section className="fa-notes" aria-label="Selected glossary term">
+      <h3>{active.name}</h3><p>{active.definition}</p>
+      {active.recognize && <p>{active.recognize}</p>}
+      {active.caution && <p>{active.caution}</p>}
+      <a className="harvester-link" href={active.sourceUrl} target="_blank" rel="noopener noreferrer">Original reference</a>
+      <TermExport scope="footwear" ids={[active.id]} preselected />
+    </section>}
+    <SelectionBar selection={selection} noun="chapter terms">
+      <TermExport scope="footwear" ids={picked ? selection.ids : ids} preselected={picked} />
+    </SelectionBar>
+    {data.units.map(unit => {
+      const members = termsForUnit(unit).map(id => footwearTermById.get(id)).filter(item => item !== undefined)
+      const visible = members.filter(item => selection.shows(item.id))
+      if (!visible.length) return null
+      return <details key={unit} className="fa-unit">
+        <summary>{members[0]?.category ?? 'Details'} · {members.length} terms</summary>
+        {visible.map(item =>
+          <div className="eye-selectable eye-choice-row" key={item.id} data-selected={selection.has(item.id)}>
+            <GroupPick selection={selection} ids={[item.id]} label={'Select ' + item.name} />
+            <Link to="/archive" search={chapterLocation(chapter, item.id)}>{item.name}</Link>
+          </div>)}
+      </details>
+    })}
+    <nav className="fa-index" aria-label="Related chapters">
+      {data.next.filter(isChapterKey).map(key =>
+        <Link key={key} to="/archive" search={chapterLocation(key)}>{chapterNames[key]}</Link>)}
+    </nav>
+  </section>
+}
+
+function LessonStudy({ lesson }: { lesson: LessonKey }) {
+  const copy = lessonFor(lesson)
+  const link = lessonLinks[lesson]
+  const [options, setOptions] = useState<Options>({ view: link.view, worn: true, finish: 'Original' })
+  const [revealed, setRevealed] = useState(false)
+  const settings: Settings = { options, update: changes => setOptions(previous => ({ ...previous, ...changes })) }
+  const left = plateFor(link.left), right = plateFor(link.right)
+  if (!copy || !left || !right) return <p role="status">Comparison artwork is unavailable.</p>
+  const focal = footwearTermById.get(link.focal)
+  return <section className="fa-learning" aria-label="Guided footwear comparison">
+    <Link className="secondary-button" to="/archive" search={locationFor()}>All footwear studies</Link>
+    <h2>{copy.title}</h2>
+    <h3>{copy.question}</h3><p>{copy.look}</p>
+    <Controls {...settings} />
+    <div className="fa-index">
+      <button type="button" className="secondary-button" onClick={() => settings.update({ view: link.view })}>Study angle</button>
+      {isView(copy.weakView) && <button type="button" className="secondary-button"
+        onClick={() => settings.update({ view: copy.weakView as View })}>Weaker angle</button>}
+    </div>
+    <div className="fa-grid" data-count={2}>
+      {[left, right].map((item, index) => <figure key={item.id}>
+        <Drawing item={item} options={options} />
+        <figcaption><strong>{copy.labels[index]}</strong><p>{item.name}</p></figcaption>
+      </figure>)}
+    </div>
+    <button type="button" className="secondary-button" aria-expanded={revealed}
+      onClick={() => setRevealed(value => !value)}>{revealed ? 'Hide explanation' : 'Reveal difference'}</button>
+    {revealed && <div className="fa-notes">
+      <p>{copy.reveal}</p><p>{copy.limit}</p>
+      {focal && <p><strong>{focal.name}</strong> · {focal.definition}</p>}
+    </div>}
+    <nav className="fa-index" aria-label="Related study">
+      <Link to="/archive" search={chapterLocation(link.chapter)}>{chapterNames[link.chapter]}</Link>
+      {isLessonKey(copy.related) && <Link to="/archive" search={lessonLocation(copy.related)}>
+        {lessonFor(copy.related)?.title ?? 'Related comparison'}</Link>}
+    </nav>
+  </section>
+}
+
+const isView = (value: string): value is View => Object.hasOwn(views, value)
+
 export default function FootwearAtlas() {
-  const { plate } = archive.useSearch()
+  const { plate, chapter, lesson, term } = archive.useSearch()
   const item = plateFor(plate)
   const selection = useSelection(footwearPlates.map(entry => entry.id), 'footwear-plates')
   const [options, setOptions] = useState<Options>({ view: 'quarter', finish: 'Original', worn: false })
@@ -177,15 +287,18 @@ export default function FootwearAtlas() {
       <div>
         <span className="fa-caption">VESPRÉ &nbsp; / &nbsp; THE EYE &nbsp; · &nbsp; {item ? item.id : 'Study'}</span>
         <h1>{item ? item.name : 'Footwear plates'}</h1>
-        <p>{item ? item.feature : 'Three silhouettes, four angles. Follow the line from toe to heel.'}</p>
+        <p>{item ? item.feature : 'Explore shoe studies, chapter guides and component comparisons.'}</p>
       </div>
       <div className="harvester-actions">
         {item && <Link className="secondary-button" to="/archive" search={locationFor()}>All footwear plates</Link>}
         <Link className="secondary-button" to="/archive" search={{ section: 'glossary', page: 0 }}>Footwear glossary</Link>
       </div>
     </header>
-    <Controls {...settings} />
-    {item ? <Study item={item} settings={settings} /> : <Directory settings={settings} selection={selection} />}
+    {!chapter && !lesson && <Controls {...settings} />}
+    {lesson ? <LessonStudy key={lesson} lesson={lesson} />
+      : chapter ? <ChapterStudy key={chapter} chapter={chapter} term={term} />
+      : item ? <Study item={item} settings={settings} />
+      : <><Directory settings={settings} selection={selection} /><LearningIndex /></>}
     <footer>Illustrations show possible combinations. Use a maker’s specifications for measurements and material identification. Exports contain glossary terms only.</footer>
   </section>
 }

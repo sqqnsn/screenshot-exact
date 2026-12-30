@@ -1,4 +1,4 @@
-import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, extendedVamp, loaferUpper, apron } from './layers'
+import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, loaferUpper, apron } from './layers'
 import { type Drawing, p, g, line, seam, shade, glint, skin, leg, tendon, brass, edge, lining, floor, buckle, fabric, oval, blush, outline, group } from './ink'
 
 // Seen from the back, the sole is behind the heel shaft. Keep a common

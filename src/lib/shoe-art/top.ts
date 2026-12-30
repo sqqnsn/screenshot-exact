@@ -1,4 +1,4 @@
-import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, extendedVamp, loaferUpper, apron } from './layers'
+import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, loaferUpper, apron } from './layers'
 import { type Drawing, p, g, line, seam, shade, glint, skin, tendon, edge, lining, floor, buckle, fabric, oval, blush, stamp, group } from './ink'
 
 const open = 'M285 27C342 27 357 57 351 133C346 184 359 221 382 270C407 325 414 422 384 451C350 481 249 461 220 433C192 406 187 325 204 249C217 185 217 156 213 106C211 55 234 27 285 27Z'
@@ -97,7 +97,10 @@ function sandal(a: Drawing) {
 }
 
 function sling(a: Drawing) {
-    return '' + renderLayers(a, 'top', {
+    const shell = a.parts.vamp === 'extended'
+    ? 'M216 197C237 218 260 241 283 243Q325 245 351 207C400 296 404 376 344 454C272 524 156 365 207 240Z'
+    : 'M216 197C223 223 210 257 249 286C280 310 335 309 357 282Q370 258 351 207C400 296 404 376 344 454C272 524 156 365 207 240Z'
+  return '' + renderLayers(a, 'top', {
     sole: a => edge(almond),
     bed: a => group('translate(5 4) scale(.984 .98)',lining(almond)) +
       seam('M228 123C199 7 365 -3 338 130Q333 165 365 262M226 125Q231 189 218 244','#9e6b55'),
@@ -110,22 +113,22 @@ function sling(a: Drawing) {
       seam('M214 376Q289 360 385 368','#a96956'),
     farUpper: () => '<desc>Occluded in this projection</desc>',
     farSling: () => '<desc>Occluded in this projection</desc>',
-    flank: a => panel('top', 'flank', a.parts.vamp === 'apron' ? loaferUpper(a, 'top') : (fabric(a,'M216 197C223 223 210 257 249 286C280 310 335 309 357 282Q370 258 351 207C400 296 404 376 344 454C272 524 156 365 207 240Z',
+    flank: a => panel('top', 'flank', a.parts.vamp === 'apron' ? loaferUpper(a, 'top') : (fabric(a,shell,
       'M209 314Q210 389 272 443Q216 368 220 320Z M319 302Q371 300 366 271Q362 310 319 310Z','crown','M0 388Q305 345 600 368V500H0Z') +
       line('M236 275C269 330 393 311 357 234','#ffefd8',2) +
       seam('M225 257C231 326 381 339 367 262','#9d614e') +
       line('M229 398Q315 555 382 381','#ffeed6',1.5,.6)), true),
-    cup: a => panel('top', 'cup', a.parts.vamp === 'apron' ? loaferUpper(a, 'top') : (fabric(a,'M216 197C223 223 210 257 249 286C280 310 335 309 357 282Q370 258 351 207C400 296 404 376 344 454C272 524 156 365 207 240Z',
+    cup: a => panel('top', 'cup', a.parts.vamp === 'apron' ? loaferUpper(a, 'top') : (fabric(a,shell,
       'M209 314Q210 389 272 443Q216 368 220 320Z M319 302Q371 300 366 271Q362 310 319 310Z','crown','M0 388Q305 345 600 368V500H0Z') +
       line('M236 275C269 330 393 311 357 234','#ffefd8',2) +
       seam('M225 257C231 326 381 339 367 262','#9d614e') +
       line('M229 398Q315 555 382 381','#ffeed6',1.5,.6)), true),
-    vamp: a => panel('top', 'vamp', a.parts.vamp === 'apron' ? loaferUpper(a, 'top') : (fabric(a,'M216 197C223 223 210 257 249 286C280 310 335 309 357 282Q370 258 351 207C400 296 404 376 344 454C272 524 156 365 207 240Z',
+    vamp: a => panel('top', 'vamp', a.parts.vamp === 'apron' ? loaferUpper(a, 'top') : (fabric(a,shell,
       'M209 314Q210 389 272 443Q216 368 220 320Z M319 302Q371 300 366 271Q362 310 319 310Z','crown','M0 388Q305 345 600 368V500H0Z') +
       line('M236 275C269 330 393 311 357 234','#ffefd8',2) +
       seam('M225 257C231 326 381 339 367 262','#9d614e') +
-      line('M229 398Q315 555 382 381','#ffeed6',1.5,.6)), true) + (a.parts.vamp === 'extended' ? extendedVamp(a, 'top') : ''),
-    toeCap: a => panel('top', 'toeCap', a.parts.vamp === 'apron' ? loaferUpper(a, 'top') : (fabric(a,'M216 197C223 223 210 257 249 286C280 310 335 309 357 282Q370 258 351 207C400 296 404 376 344 454C272 524 156 365 207 240Z',
+      line('M229 398Q315 555 382 381','#ffeed6',1.5,.6)), true, a.parts.vamp === 'extended'),
+    toeCap: a => panel('top', 'toeCap', a.parts.vamp === 'apron' ? loaferUpper(a, 'top') : (fabric(a,shell,
       'M209 314Q210 389 272 443Q216 368 220 320Z M319 302Q371 300 366 271Q362 310 319 310Z','crown','M0 388Q305 345 600 368V500H0Z') +
       line('M236 275C269 330 393 311 357 234','#ffefd8',2) +
       seam('M225 257C231 326 381 339 367 262','#9d614e') +
