@@ -4,6 +4,10 @@ Milestones on the working development branch. Dates are Pacific time (UTC−08:0
 
 ## 29 December 2026
 
+- **Show metadata reliability** · [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) builds on `867cc38c`. Partial or ambiguous seasons, designer placeholders and facts from another identified Vogue show could enter a review. Conflicting evidence could pass without a choice. The review now holds those fields for correction or clearing and retains the original claims separately.
+- Fixed missing partial-gallery warnings, loss of distinct numbered looks sharing a photo, stale queued selections, duplicate-insert counts and reloads that dropped fragment links or restored cleared fields from older imports. Existing references and IDs stay intact. The database schema is unchanged.
+- [Offline verification](docs/DEVELOPMENT.md#metadata-reliability-check) passed for the walker, review, persistence simulation, reload and export. Native Vitest, typecheck, build, Chromium and signed-in Supabase checks remain open. No deployment, live acquisition or backfill.
+
 - Integrated the four footwear deliverables into the atlas. Added F04–F09
   studies, seven guided comparisons, eight chapter guides and links to existing
   terms. Preserved the glossary, selection and export namespaces. Local checks

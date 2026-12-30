@@ -48,7 +48,14 @@ The workflow first landed in [`867cc38c`](https://github.com/sqqnsn/screenshot-e
 
 [harvester-html-import.tsx](../src/components/harvester-html-import.tsx) provides the review and photo selection. [reviewed-import.ts](../src/lib/harvester/reviewed-import.ts) creates a manual package only on confirmation. Reviewed values flow to the selected photos' structured fields. The package preserves the original title and structured metadata, per-field review origins, photo source, look number, credit and rights status. Photographer credits are independent of designer evidence.
 
-There is no migration or historical backfill in this feature. Existing packages and resumed jobs retain their original values. The next acceptance step is a controlled live import with persistence and evidence checks. See [EYE-002](EYE-002-manual-harvester.md#review-a-runway-import) for the user workflow.
+[Reliability follow-up](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) extends the existing path. A partial or ambiguous season stays in evidence. Conflicts require a selection, correction or explicit clear. Selecting a listed value keeps its original provenance. A page may name a collection independently of the generated runway label. The existing `collection` field remains a display name.
+
+- `newSourceInput` checks new submissions against the supplied title, URL, structured claims, approved fields and distinct selected photo IDs. This is a consistency check. It cannot independently authenticate saved HTML. Existing packages still load through `sourceInput`.
+- Source rules preserve the original claims in `manual_html.metadata`. The adapter copies allowlisted claims into `raw_metadata.show_evidence` alongside `show_review`, `page_title`, per-photo extraction, the gallery stop reason when available and any preview truncation flag. Page excerpts stay out of this evidence. JSON reference exports keep the four fields and continue to exclude private raw metadata.
+- The processor checks each reviewed queue entry against its source before writing. Reference deduplication uses the owner, source ID and external ID. A duplicate keeps its saved fields and evidence. The job warns on a field mismatch and counts an insert lost to a concurrent writer as a duplicate. File deduplication by owner and hash remains separate. Saving a fresh source is a new import.
+- Imported collection keys ignore slide fragments while source records keep the supplied saved-HTML link. If the latest record has a confirmed review, its fields stay together, including blanks. Older unreviewed groups keep their fallback behavior.
+
+See [EYE-002](EYE-002-manual-harvester.md#review-a-runway-import) for the review steps. No migration or historical backfill is involved.
 
 ### Jobs, image storage and rights
 
@@ -126,6 +133,34 @@ For the local Chromium fixture see [browser service checks](../services/vogue-br
 Existing test files live in [src/test](../src/test), including `show-metadata.test.ts`, `show-review.test.tsx`, `gallery-service.test.ts`, `look-comparison.test.tsx`, `library.test.ts`, `collection-library.test.tsx` and `private-archive.test.ts`. The service has its own tests. Tests committed to the repo may await execution. A later change can invalidate an earlier live check.
 
 When recording work, include revision, environment, command or steps, pass/fail outcome and remaining gaps. The six offline walker tests passed at [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483) during this documentation pass. No application build, live acquisition or new data write was made by this pass.
+
+### Metadata reliability check
+
+On 29 December 2026 the review started at `b24b3570` and tested the code in [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) against the *Metadata Extraction & Validation* specification in The Eye — Engineering Lab. All inputs were synthetic. No live gallery request, archive mutation or deployment was made.
+
+| Check | Result and scope |
+| --- | --- |
+| `node --test services/vogue-browser/gallery.test.mjs` | 8 passed, including pre-navigation capture, a missing next view and distinct documented numbers sharing an image. |
+| `show-metadata`, `harvester-extractor`, `gallery-service` and `library` test files | 31 passed in a temporary Node 24 harness using Node test hooks, Playwright assertions, Zod 4.4.3 and LinkeDOM. The project dependency versions and Vitest runner were unavailable. |
+| React review form | Two local React 19.2.7 and LinkeDOM scenarios passed with a fixture gallery response. Changing caption permission retained the edited designer and one-photo selection. A title/URL conflict disabled confirmation until an alternative and explicit blank were chosen. |
+| Source, job and library handlers | Five temporary SQLite scenarios passed with simulated Supabase queries, authentication context and leases. Checked equivalent static/saved/gallery evidence, two of three selected photos through interrupted replay and database reopen, JSON export, an existing conflicting record, a changed queue and a second show sharing a look/photo with a simulated insert race. |
+| Local syntax and patch | Babel transpiled the 15 changed TS/TSX modules. `git diff --check` passed. Neither check establishes type safety. |
+
+**Still open.** Package registry access returned HTTP 403, Bun was unavailable and the installed Chromium launcher lacked its executable. In the project environment with dependencies and a matching browser, run
+
+~~~sh
+bun run test -- src/test/show-metadata.test.ts src/test/show-review.test.tsx src/test/harvester-extractor.test.ts src/test/gallery-service.test.ts src/test/library.test.ts
+node --test services/vogue-browser/gallery.test.mjs services/vogue-browser/browser.test.mjs
+bun run typecheck
+bun run build
+~~~
+
+**M16 signed-in acceptance.** Use a separate test account and isolated Supabase project. No live test account was used in this review.
+
+1. Import an authorized three-photo saved HTML fixture with a Vogue collection URL, a title and structured season that disagree, an explicit credit and no designer. Choose the title season, clear the conflicting generated collection and select only photos 1 and 3. Keep image retention off for this pass.
+2. Pause after the first write, resume, then hard-reload. Compare the saved source and both owner-scoped `harvester_records` rows. Verify house, season, null designer, null collection, `show_review` origins, rejected evidence, source and image URLs, documented look numbers, credits and unconfirmed rights. Photo 2 must be absent.
+3. Search the loaded references page by house and season. Reopen the imported group, check the intentional blanks and export both rows to JSON. Restart the **same saved source**. Require zero new records, two skipped duplicates, the same IDs and unchanged metadata.
+4. Separately check a small authorized incomplete gallery, a populated collection name, retained preview access, mobile review and second-owner isolation. Confirm the stop warning, search by collection and verify the source and evidence after reload. Keep the 131 historical references untouched.
 
 ## Change and handoff workflow
 

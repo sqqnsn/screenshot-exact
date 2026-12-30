@@ -4,10 +4,11 @@
 
 1. Open Sources & imports. Retrieve a full Vogue gallery, retrieve the static page, or read saved HTML. The gallery reader captures the collection page before opening its slideshow. Older gallery services can still provide a title and URL.
 2. Under **Review show details**, check the fashion house, season and year, collection, and designer. A documented field comes from a page tag or structured data. Other suggestions come from a runway title or a recognized Vogue URL. The importer never treats a house, photographer or article author as a designer.
-3. Compare any conflicting evidence. A single documented value takes priority. Conflicting suggestions or competing documented values leave a field blank. Edit or clear any field. Correcting the house or season clears a suggested collection name that used the old value. **Use documented only** drops suggestions and manual edits. **Reset details** restores the initial preview.
-4. Select the photos and storage options. **Confirm details & import** applies the visible values to those photos only. Check the result under Saved sources → Extracted page metadata. The reference retains its own source, look number, credit and rights status.
+3. Resolve each conflict by choosing a listed value, typing a correction or selecting **Leave blank**. A season needs one recognized term and a year, such as **Pre-Fall 2027**. A partial label remains visible as evidence. Changing the house or season clears a dependent suggestion. If you selected a conflicting collection label, correct or clear it too. **Use documented only** drops guesses and manual edits. **Reset details** restores the original preview.
+4. Check gallery warnings and numbered coverage before selecting photos. A partial gallery can still supply useful photos. A missing number stays unknown. **Confirm details & import** applies the reviewed fields only to the selected photos. Check **Saved sources → Extracted page metadata** for the decision, original claims and any incomplete walk.
+5. Reopen the references and compare the four fields, credit, look and rights. Restarting the same saved source skips existing references. A job warning reports different saved show values. Saving another source creates a separate import, even if an image file is reused.
 
-The new review applies to newly prepared imports. Previously saved source packages and jobs keep their original values when resumed. No backfill or schema migration is involved. The rules store the season with its year when available, the collection name, and the origin of each reviewed field. The original page title and structured metadata stay separate from manual edits.
+The new checks apply to newly prepared imports. Previously saved packages retain their original values. A queued photo that no longer matches its reviewed source pauses before a write. No migration or backfill is involved.
 
 ## Wikimedia Commons workflow
 

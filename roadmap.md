@@ -19,7 +19,7 @@ Working branch `dev/eye-002-manual-harvester`. This is the current planning docu
 | --- | --- | --- |
 | Foundation and access (EYE-001) | Implemented. Owner-scoped records, authenticated routes and a fictional public demo. Initial audit recorded. | Repeat two-user authorization, signed-media isolation and reload checks as features change. |
 | Acquisition (EYE-002, SRC-001–004) | Implemented. Manual Commons, saved HTML, static Vogue and browser gallery retrieval. Bounded jobs, optional retention, progress and delete controls. | Validate source reliability, partial results, rights and repeat-import deduplication with controlled live cases. |
-| Show metadata review | Implemented first pass in [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483). Capture landing-page facts, propose house/season/collection, preserve unknown designer and review before import. Six offline gallery checks passed at this revision. | Test real show imports through acquisition and persistence. Improve extraction only from observed failures. Existing data repair is deferred. |
+| Show metadata review | Implemented first pass in [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483). Follow-up in [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) requires explicit conflict decisions, retains supporting evidence, checks resumed selections and preserves reviewed blanks on reload. Offline verification below. | Run [M16 in an isolated account](docs/DEVELOPMENT.md#metadata-reliability-check). Live acquisition, signed-in persistence and storage remain open. Existing data repair is deferred. |
 | Library (LIB-001) | Implemented. Private collections, assignment/removal, imported collection grouping, live overview and paginated references. Manual collection creation, assignment, mobile link-only gallery and removal previously passed. | Signed-in retained-image checks, same-number collision across shows in mixed manual collections, imported index/paging limits. |
 | Look viewer and comparison (EYE-020) | Implemented. Cross-page grouping, photo controls, side-by-side imported comparison and jump-to-look. Seven focused comparison tests and prior mobile swap/exit/reopen passed; jump selector has isolated verification. | Integrated signed-in validation including incomplete/unnumbered records and narrow screens. |
 | Research review (EYE-007) | Implemented. Read-only gaps for show fields, credits, look numbering and classification; scope is reported. | Improve workflow from a detected gap to a documented correction. Do not silently fill missing fields. |
@@ -32,9 +32,9 @@ Working branch `dev/eye-002-manual-harvester`. This is the current planning docu
 
 ### P0 — Make acquisition trustworthy
 
-1. Exercise the newly committed show-review flow with authorized runway cases, including ambiguous names, conflicts, missing designers and an incomplete gallery.
-2. Verify the confirmed values survive source creation, job execution, deduplication decisions and reload into structured reference fields. Check provenance and ensure photograph credits remain distinct from designer attribution.
-3. Resolve any observed parser or workflow defect. Use reproducible fixtures and explicit evidence whenever possible. Keep review per show and avoid bulk repair until approved.
+1. Run the project checks and [isolated import procedure](docs/DEVELOPMENT.md#metadata-reliability-check). Reopen two selected photos after a retry and compare the four fields and their origins with the saved source. Include an intentional clear and a missing designer.
+2. Verify the current authorized gallery service separately. Check partial coverage warnings, photo credits, private storage and same-source replay. Keep the original 131 references outside this exercise.
+3. Investigate further failures with small reproducible fixtures. Different saved sources retain separate reference identities even if they share an asset.
 
 **Acceptance gate:** a selected show can be reviewed, imported into an isolated archive, reopened and found by its confirmed metadata. Unknown fields remain unknown. Unselected images and unrelated shows are excluded. No existing collection is rewritten as part of the extraction work.
 
@@ -60,6 +60,8 @@ Working branch `dev/eye-002-manual-harvester`. This is the current planning docu
 - Public distribution or a licensed public-media catalog. Resolve access, rights, retention, attribution and privacy separately.
 
 ## Verification record
+
+- [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) passed eight Node gallery tests. A temporary Node harness passed 31 focused TypeScript cases, two React form scenarios and five SQLite checks using a simulated Supabase client. The checks covered conflicting and missing fields, incomplete galleries, two selected photos out of three, replay, a competing insert, reload and JSON export. [Scope and gaps](docs/DEVELOPMENT.md#metadata-reliability-check). No live import or archive changes.
 
 - Earlier live library smoke check covered assignments, removal and mobile link-only viewing. It did not exercise retained-image previews.
 - Earlier EYE-020 checks covered seven focused comparison tests and live look 12 to 45, swap, mobile, exit and reopening.
