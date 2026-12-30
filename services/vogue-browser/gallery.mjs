@@ -58,17 +58,21 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
     });
     if (!valid.length) { stoppedBecause = 'no-slides'; break; }
     // A static grid can contain many photos; compare the visible set, not just new URLs.
-    const fingerprint = [...new Set(valid.flatMap(v => v.variants.map(x => x.id)))].sort().join('|');
+    const fingerprint = [...new Set(valid.flatMap(v => v.variants.map(x => x.id + ':' + (v.image.lookNumber || ''))))].sort().join('|');
     slidesRead++;
     for (const { image, variants } of valid) {
       if (Number.isInteger(image.galleryTotal) && image.galleryTotal > 0) galleryTotals.add(image.galleryTotal);
       for (const v of variants) {
-        if (!photos.has(v.id) && photos.size >= 100) continue;
-        let p = photos.get(v.id);
+        // A CDN variant is a duplicate only within a compatible look.
+        const first = photos.get(v.id);
+        const key = first?.lookNumber && image.lookNumber && first.lookNumber !== image.lookNumber
+          ? v.id + '|' + image.lookNumber : v.id;
+        if (!photos.has(key) && photos.size >= 100) continue;
+        let p = photos.get(key);
         if (!p) {
           p = { url: v.url, width: v.width, alternatives: new Set(), lookNumber: image.lookNumber || null,
             credit: image.credit || null, caption: image.caption || null, alt: image.alt || null };
-          photos.set(v.id, p);
+          photos.set(key, p);
         } else {
           if (v.width > p.width) { p.alternatives.add(p.url); p.url = v.url; p.width = v.width; }
           else if (v.url !== p.url) p.alternatives.add(v.url);
@@ -102,6 +106,13 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
     lookNumber: p.lookNumber, credit: p.credit, caption: p.caption, alt: p.alt, sourceOrder: i + 1,
   }));
   if (images.some(i => !i.width)) warnings.push('Some image sizes could not be determined.');
+  if (images.length && stoppedBecause === 'no-slides') warnings.push('The next view had no supported photos. The gallery may be incomplete.');
+  if (galleryTotals.size > 1) warnings.push('The displayed gallery totals disagree. Confirm the selected looks.');
+  if (galleryTotals.size === 1 && stoppedBecause !== 'gallery-complete') {
+    const [total] = galleryTotals;
+    const found = new Set(images.map(image => image.lookNumber).filter(n => n > 0 && n <= total));
+    if (found.size < total) warnings.push(`Incomplete gallery. Found ${found.size} of ${total} numbered looks.`);
+  }
   if (stoppedBecause === 'deadline' || stoppedBecause === 'max-slides' || stoppedBecause === 'image-limit') warnings.push('The walk hit a limit and may be incomplete.');
   if (stoppedBecause === 'repeat') warnings.push('A slide repeated; the gallery may have looped or failed to advance.');
   if (!images.length) return { ok: false, code: 'NO_IMAGES_FOUND',

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { archivePageSchema } from './private-archive';
-import { canonicalVogueCollectionUrl, runwayCompare, yearFromText } from './imported-collection-utils';
+import { canonicalVogueCollectionUrl, importedShowDetails, runwayCompare } from './imported-collection-utils';
 
 export const assignCollectionReferences = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
@@ -164,9 +164,6 @@ export const listImportedCollections = createServerFn({ method: "GET" })
       else groups.set(key, [row]);
     }
 
-    const pick = (values: (string | null)[]) =>
-      values.find((value) => typeof value === "string" && value.length > 0) ?? "";
-
     const summaries = await Promise.all(
       [...groups.entries()].map(async ([key, records]) => {
         const ordered = [...records].sort(runwayCompare);
@@ -181,20 +178,9 @@ export const listImportedCollections = createServerFn({ method: "GET" })
             .createSignedUrl(storagePath, 300);
           coverPreviewUrl = signed?.data?.signedUrl ?? null;
         }
-        const house = pick(records.map((record) => record.fashion_house));
-        const collection = pick(records.map((record) => record.collection));
-        const season = pick(records.map((record) => record.season));
-        const title = (ordered[0]?.title ?? "")
-          .replace(/\s*·\s*(?:Look|Image candidate)\s+\d+$/i, "")
-          .replace(/\s*\|\s*Vogue\s*$/i, "")
-          .trim();
         return {
           key,
-          house,
-          collection,
-          season,
-          title,
-          year: yearFromText(season) ?? yearFromText(key),
+          ...importedShowDetails(records, ordered[0]!, key),
           // The scan is newest-first. Runway order is only for the cover and gallery.
           importedAt: records[0]!.created_at,
           latestSourceId: records[0]!.source_id,

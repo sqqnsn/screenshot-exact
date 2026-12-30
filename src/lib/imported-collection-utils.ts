@@ -6,7 +6,9 @@ export function canonicalVogueCollectionUrl(value: unknown): string | null {
   if (url.protocol !== 'https:') return null;
   if (url.hostname.toLowerCase() !== 'www.vogue.com') return null;
   if (url.username || url.password || url.port) return null;
-  if (url.search || url.hash) return null;
+  // Saved HTML may identify a particular slide. Keep the fragment on the
+  // source record, but use the same show identity as the retrieval paths.
+  if (url.search) return null;
   if (!VOGUE_COLLECTION_PATH.test(url.pathname)) return null;
   return ('https://www.vogue.com' + url.pathname.replace(/\/$/, '')).toLowerCase();
 }
@@ -14,6 +16,28 @@ export function canonicalVogueCollectionUrl(value: unknown): string | null {
 export function yearFromText(value: string): number | null {
   const match = value.match(/\b(1[89]\d{2}|20\d{2})\b/);
   return match ? Number(match[1]) : null;
+}
+
+type ShowRecord = {
+  fashion_house: string | null; collection: string | null; season: string | null;
+  title: string; raw_metadata: unknown;
+};
+
+// The library scan is newest first. A reviewed show is one decision, including
+// its blanks. Only legacy summaries need the older per-field and URL fallbacks.
+export function importedShowDetails(records: ShowRecord[], cover: ShowRecord, key: string) {
+  const latest = records[0]!;
+  const raw = latest.raw_metadata;
+  const review = raw && typeof raw === 'object' && 'show_review' in raw ? raw.show_review : null;
+  const reviewed = review && typeof review === 'object' && 'confirmed' in review && review.confirmed === true;
+  const pick = (field: 'fashion_house' | 'collection' | 'season') =>
+    (reviewed ? latest[field] : records.find(record => record[field])?.[field]) ?? '';
+  const season = pick('season');
+  const title = (reviewed ? latest : cover).title
+    .replace(/\s*·\s*(?:Look|Image candidate)\s+\d+$/i, '')
+    .replace(/\s*\|\s*Vogue\s*$/i, '').trim();
+  return { house: pick('fashion_house'), collection: pick('collection'), season, title,
+    year: yearFromText(season) ?? (reviewed ? null : yearFromText(key)) };
 }
 
 type OrderedRecord = { id: string; sequence_kind: string; look_number: number | null; created_at: string; raw_metadata: unknown };

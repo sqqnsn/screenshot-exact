@@ -31,7 +31,7 @@ const categories: Record<string, string> = {
 const compact = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const yearPattern = /\b(?:18|19|20)\d{2}\b/;
 export function showYear(value: string) {
-  return value.match(yearPattern)?.[0] ?? null;
+  return (readSeason(value)?.season ?? value).match(yearPattern)?.[0] ?? null;
 }
 
 function readSeason(text: string) {
@@ -43,6 +43,15 @@ function readSeason(text: string) {
   return { season: name + ' ' + parts[2], category };
 }
 
+function usableText(value: string) {
+  return !!value.trim() && !/<[^>]*>/.test(value) &&
+    !/^(?:unknown|n\s*\/?\s*a|not (?:known|available|documented|applicable)|[-–—]+)$/i.test(value.trim());
+}
+
+export function usableShowValue(key: ShowField, value: string) {
+  return usableText(value) && value.length <= fieldLimits[key] && (key !== 'season' || !!readSeason(value));
+}
+
 function fromTitle(title: string | null, vogue: boolean) {
   const clean = title?.replace(/\s*(?:\||–|—|-)\s*Vogue(?: Runway)?\s*$/i, '')
     .replace(/\s+(?:Fashion Show|Collection|Runway)(?:\s+(?:Photos|Slideshow))?$/i, '').trim();
@@ -52,7 +61,7 @@ function fromTitle(title: string | null, vogue: boolean) {
   const house = match[1]!.trim();
   const show = readSeason(match[2]!);
   // Outside a recognised Vogue collection URL require the runway category.
-  if (!show || (!vogue && !show.category) || !/^\p{L}[\p{L}\p{M}\p{N} &.'’+/-]{0,99}$/u.test(house)
+  if (!show || (!vogue && !show.category) || !usableShowValue('house', house) || !/^\p{L}[\p{L}\p{M}\p{N} &.'’+/-]{0,99}$/u.test(house)
     || /\b(?:review|photos?|look|best|from|at|for|by|shows?|vogue|runway|collection|fashion)\b/i.test(house)) return null;
   return { house, ...show, collection: [house, show.season, show.category].filter(Boolean).join(' ') };
 }
@@ -69,7 +78,7 @@ function fromUrl(url: string | null, titleHouse?: string) {
   const house = titleHouse && compact(titleHouse) === compact(name) ? titleHouse :
     words.every(word => /^[a-z]{2,}$/.test(word)) && name.length <= 100
       ? words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '';
-  const collection = house ? [house, show.season, show.category].filter(Boolean).join(' ') : '';
+  const collection = usableShowValue('house', house) ? [house, show.season, show.category].filter(Boolean).join(' ') : '';
   return { house, ...show, collection, slug: name };
 }
 
@@ -80,26 +89,32 @@ function comparable(value: string) {
     .replace(/(?:fallwinter|autumnwinter|autumn)(?=\d{4})/, 'fall');
 }
 
-function choose(options: Evidence[], limit: number, blocked = false): Suggestion {
+// Only inferred labels are built from the printed house and season. A named
+// collection or a manual title can use independent wording.
+export function matchesShowLabel(label: string, house: string | null, season: string | null) {
+  if (!house || !season) return false;
+  const prefix = compact(house) + comparable(readSeason(season)?.season ?? season);
+  return comparable(label).startsWith(prefix);
+}
+
+function choose(options: Evidence[], key: ShowField, blocked = false): Suggestion {
   const choices: Evidence[] = [];
   for (const option of options) {
-    if (option.value && !choices.some(c => comparable(c.value) === comparable(option.value))) choices.push(option);
+    if (usableShowValue(key, option.value) && !choices.some(c =>
+      key === 'season' || key === 'collection' ? comparable(c.value) === comparable(option.value)
+        : c.value.normalize().toLowerCase() === option.value.normalize().toLowerCase())) choices.push(option);
   }
   const first = choices[0];
-  const conflict = choices.length > 1 || blocked || (first && first.value.length > limit);
-  // Preserve a single documented field, even if a weaker clue disagrees.
-  // Conflicting guesses and conflicting source fields need human resolution.
-  const keep = first && first.value.length <= limit &&
-    (!conflict || (first.origin === 'documented' && choices[1]?.origin !== 'documented'));
-  return { value: keep ? first.value : '', origin: keep ? first.origin : 'unknown', alternatives: conflict ? choices : [] };
+  if (!first || blocked || choices.length > 1) return { value: '', origin: 'unknown', alternatives: choices };
+  return { ...first, alternatives: [] };
 }
 
 export function suggestShow({ fields, title }: ShowFacts, pageUrl: string): Suggestions {
   const documented = (...keys: string[]): Evidence[] => keys.flatMap(key =>
     fields.filter(([k]) => k === key).map(([, value]) => ({ value, origin: 'documented' as const })));
-  const url = canonicalVogueCollectionUrl(pageUrl.split('#')[0]);
+  const url = canonicalVogueCollectionUrl(pageUrl);
   const printed = fromTitle(title, !!url);
-  const names = documented('house', 'fashion:house', 'brand');
+  const names = documented('house', 'fashion:house', 'brand').filter(e => usableShowValue('house', e.value));
   const path = fromUrl(url, printed?.house || names[0]?.value);
   // A short title can omit the line, e.g. "Example Fall 2025". In that
   // case the more specific matching URL supplies the collection label.
@@ -111,30 +126,41 @@ export function suggestShow({ fields, title }: ShowFacts, pageUrl: string): Sugg
   ];
   const years = [...new Set(documented('year', 'fashion:year').map(e => e.value).filter(v => showYear(v) === v))];
   const periods = documented('season', 'fashion:season');
-  const dated = periods.map(({ value, origin }) => ({
-    value: !showYear(value) && years.length === 1 ? value + ' ' + years[0] : value, origin,
-  }));
+  const dated: Evidence[] = [];
+  const partial: Evidence[] = [];
+  for (const period of periods) {
+    const full = readSeason(period.value);
+    const named = seasons[compact(period.value)];
+    if (full) dated.push({ ...period, value: full.season });
+    else if (typeof named === 'string' && years.length === 1) dated.push({ ...period, value: named + ' ' + years[0] });
+    else if (usableText(period.value)) partial.push(period);
+  }
   const hints = inferred('season').filter(e => e.value);
-  const yearMismatch = years.length > 1 || years.some(year =>
-    (dated.length ? dated : hints).some(e => showYear(e.value) && showYear(e.value) !== year));
-  // A documented "Spring" is compatible with a tentative "Spring 2026".
-  // The date still needs confirmation and never becomes a documented fact.
-  const completesPeriod = !years.length && dated.length > 0 && hints.length > 0 &&
-    dated.every(e => !showYear(e.value) && hints.every(h =>
-      comparable(e.value + ' ' + showYear(h.value)) === comparable(h.value)));
+  const complete = [...dated, ...hints];
+  const yearMismatch = years.length > 1 || years.some(year => complete.some(e => showYear(e.value) !== year));
+  // A bare term can corroborate a title but cannot document its year.
+  const mismatch = partial.length > 1 || partial.some(({ value }) => {
+    const name = seasons[compact(value)];
+    return complete.some(e => showYear(value) === value ? showYear(e.value) !== value :
+      typeof name !== 'string' || comparable(name + ' ' + showYear(e.value)) !== comparable(e.value));
+  });
   const unresolvedName = !!path && !path.house && !!printed && compact(printed.house) !== compact(path.slug);
-  const house = choose([...names, ...inferred('house')], fieldLimits.house, unresolvedName);
-  const season: Suggestion = yearMismatch
-    ? { value: '', origin: 'unknown', alternatives: [
-        ...periods, ...years.map(value => ({ value, origin: 'documented' as const })), ...hints,
-      ] }
-    : choose(completesPeriod ? hints : [...dated, ...hints], fieldLimits.season);
-  if (completesPeriod && dated.length === 1) season.partial = dated[0]!.value;
-  const collection = choose([
-    ...documented('collection', 'collection-name', 'collectionname', 'fashion:collection'),
-    ...inferred('collection'),
-  ], fieldLimits.collection, !!(house.alternatives.length || season.alternatives.length));
-  const designer = choose(documented('designer', 'fashion:designer'), fieldLimits.designer);
+  const house = choose([...names, ...inferred('house')], 'house', unresolvedName);
+  const season = choose(complete, 'season', yearMismatch || mismatch);
+  if (yearMismatch || mismatch) {
+    season.alternatives.push(...partial, ...years.map(value => ({ value, origin: 'documented' as const })));
+  } else if (partial[0] || (!complete.length && years[0])) {
+    season.partial = partial[0]?.value ?? years[0]!;
+  }
+  // A named collection can have its own title. Generate a display label only
+  // as a fallback, and never prefill it from disputed house/season evidence.
+  const titles = documented('collection', 'collection-name', 'collectionname', 'fashion:collection')
+    .filter(e => usableShowValue('collection', e.value));
+  const generated = inferred('collection');
+  const disputed = !!(house.alternatives.length || season.alternatives.length);
+  const collection = titles.length && !titles.some(e => fromTitle(e.value, !!url))
+    ? choose(titles, 'collection') : choose([...titles, ...generated], 'collection', disputed);
+  const designer = choose(documented('designer', 'fashion:designer'), 'designer');
   return { house, season, collection, designer };
 }
 
@@ -142,16 +168,21 @@ export function documentedOnly(suggestions: Suggestions) {
   const edits: Edits = {};
   for (const field of showFields) {
     const suggestion = suggestions[field];
-    if (suggestion.origin !== 'documented') edits[field] = suggestion.partial ?? '';
+    if (suggestion.origin !== 'documented' && suggestion.value) edits[field] = '';
   }
   return edits;
 }
 
 function reviewedField(suggestion: Suggestion, edit?: string) {
   const value = (edit ?? suggestion.value).trim().replace(/\s+/g, ' ');
-  const origin: Origin = value === suggestion.value ? suggestion.origin :
-    value === suggestion.partial ? 'documented' : value ? 'manual' : 'cleared';
+  const matched = suggestion.alternatives.find(option => option.value === value);
+  const origin: Origin = !value && edit !== undefined ? 'cleared' :
+    value === suggestion.value ? suggestion.origin : matched?.origin ?? 'manual';
   return { value, origin };
+}
+
+export function pendingConflicts(suggestions: Suggestions, edits: Edits) {
+  return showFields.filter(key => suggestions[key].alternatives.length && edits[key] === undefined);
 }
 
 // A proposed full collection name embeds the house and season. Discard

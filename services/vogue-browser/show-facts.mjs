@@ -7,7 +7,7 @@ export const showKeys = [
   'photographer', 'credit', 'datepublished',
 ];
 
-export function readShowFacts(keys, root = document, retainText = false) {
+export function readShowFacts(keys, root = document, retainText = false, pageUrl = root.URL) {
   const clean = value => typeof value === 'string' || typeof value === 'number'
     ? String(value).replace(/\s+/g, ' ').trim().slice(0, 1000) || null : null;
   const fields = [];
@@ -29,6 +29,17 @@ export function readShowFacts(keys, root = document, retainText = false) {
   }
   let title = meta.get('og:title') || meta.get('twitter:title') || clean(root.querySelector('title')?.textContent);
   let description = retainText ? meta.get('description') || meta.get('og:description') || meta.get('twitter:description') || null : null;
+  // A JSON-LD graph can include neighbouring runway shows. Only compare
+  // explicit collection routes, never an author URL or a photo identifier.
+  function runwayPath(value) {
+    if (typeof value !== 'string' || !value) return null;
+    try {
+      const url = new URL(value, pageUrl);
+      if (url.origin !== 'https://www.vogue.com') return null;
+      return url.pathname.match(/^\/fashion-shows\/[\w-]+\/[\w-]+(?=\/|$)/i)?.[0].toLowerCase() ?? null;
+    } catch { return null; }
+  }
+  const showPath = runwayPath(pageUrl);
   function inspect(node, depth = 0) {
     if (depth > 3 || !node || typeof node !== 'object') return;
     if (Array.isArray(node)) {
@@ -36,6 +47,10 @@ export function readShowFacts(keys, root = document, retainText = false) {
       return;
     }
     const kind = [node['@type']].flat().filter(v => typeof v === 'string');
+    if (showPath && [node.url, node['@id']].some(value => {
+      const path = runwayPath(value);
+      return path && path !== showPath;
+    })) return;
     if (!kind.length || kind.some(v => /^(?:https?:\/\/schema\.org\/)?(?:Collection(?:Page)?|WebPage|FashionShow|Event|Article|NewsArticle)$/i.test(v))) {
       for (const [k, v] of Object.entries(node)) {
         const key = k.toLowerCase();
@@ -50,6 +65,7 @@ export function readShowFacts(keys, root = document, retainText = false) {
     if (Array.isArray(node['@graph'])) inspect(node['@graph'], depth + 1);
   }
   for (const el of Array.from(root.querySelectorAll('script[type="application/ld+json"]')).slice(0, 20)) {
+    if (el.closest('aside, nav, footer, [data-ad], [itemtype$="/Product"]')) continue;
     const json = el.textContent || '';
     if (json.length <= 200000) try { inspect(JSON.parse(json)); } catch { /* Ignore malformed structured data. */ }
   }

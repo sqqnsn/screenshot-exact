@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { sourceInput } from './harvester/contracts';
+import { newSourceInput } from './harvester/contracts';
 import type { Json } from '@/integrations/supabase/types';
 
 export const deleteHarvesterItem = createServerFn({ method: 'POST' })
@@ -27,7 +27,7 @@ export const getHarvester = createServerFn({method:'GET'}).middleware([requireSu
  const rows=await Promise.all((records.data??[]).map(async row=>{const path=row.harvester_assets?.storage_path;const result=path?await context.supabase.storage.from('archive-images').createSignedUrl(path,300):null;return {...row,preview_url:result?.data?.signedUrl??null};}));
  return {sources:sources.data??[],jobs:jobs.data??[],records:rows,recordCount:records.count??0};
 });
-export const saveHarvesterSource=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({id:z.uuid().optional(),source:sourceInput}).parse(v)).handler(async({data,context})=>{
+export const saveHarvesterSource=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>z.object({id:z.uuid().optional(),source:newSourceInput}).parse(v)).handler(async({data,context})=>{
  const values={...data.source,rules:data.source.rules as NonNullable<Json>,next_run_at:data.source.schedule==='manual'?null:new Date(Date.now()+(data.source.schedule==='daily'?86400000:604800000)).toISOString()};
  const query=data.id?context.supabase.from('harvester_sources').update(values).eq('id',data.id).eq('user_id',context.userId):context.supabase.from('harvester_sources').insert({...values,user_id:context.userId});const {data:row,error}=await query.select('id').single();if(error)throw new Error('Source rules could not be saved.');return row;
 });

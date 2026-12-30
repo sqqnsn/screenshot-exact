@@ -74,3 +74,18 @@ test('reads the landing page before navigation replaces its show details', async
   assert.equal(result.title, 'Example Resort 2028');
   assert.deepEqual(result.fields, [['designer', 'A. Example']]);
 });
+
+test('a missing next view reports incomplete numbered coverage without inventing a look', async () => {
+  const p = port([[{ src: photo('one', 1200), lookNumber: 1, galleryTotal: 3 }], []]);
+  const result = await walkGallery(p, page, { pacingMs: 0 });
+  assert.equal(result.stoppedBecause, 'no-slides');
+  assert.deepEqual(result.images.map(i => i.lookNumber), [1]);
+  assert.ok(result.warnings.some(w => w.includes('1 of 3')));
+});
+
+test('same photo on distinct documented looks survives variant deduplication', async () => {
+  const p = port([[1, 2].map(lookNumber => ({ src: photo('shared', 1200), lookNumber, galleryTotal: 2 }))]);
+  const result = await walkGallery(p, page, { pacingMs: 0 });
+  assert.equal(result.stoppedBecause, 'gallery-complete');
+  assert.deepEqual(result.images.map(i => i.lookNumber), [1, 2]);
+});

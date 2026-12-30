@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { fieldLimits, origins } from './show-metadata';
+import { fieldLimits, matchesShowLabel, origins, showFields, showYear, suggestShow, usableShowValue } from './show-metadata';
 const nullableText = z.string().max(1000).nullable();
 const extraction = z.object({
   sourceOrder: z.number().int().min(1), occurrences: z.array(z.number().int().min(1)).max(500),
@@ -20,6 +20,7 @@ const manualHtml = z.object({
   metadata: z.record(z.string().max(100), z.string().max(1000)),
   headings: z.array(z.string().max(500)).max(15), excerpts: z.array(z.string().max(1000)).max(3),
   truncated: z.boolean(),
+  gallery_stop: z.string().max(80).optional(),
 });
 const packageRecord = z.object({
   external_id: z.string().min(1).max(200), title: z.string().min(1).max(500),
@@ -59,6 +60,28 @@ export const sourceInput = z.object({
       (record.collection ?? null) === page.collection);
   }, { message: 'Selected photographs must use the confirmed details for this show.' });
 export type SourceInput = z.infer<typeof sourceInput>;
+
+// Keep sourceInput compatible with stored packages and paused jobs. Apply the
+// stricter review contract only when accepting a new source from the browser.
+export const newSourceInput = sourceInput.refine(({ rules }) => {
+  const page = rules.manual_html;
+  if (!page) return true;
+  const review = page.show_review;
+  if (!review || page.year !== showYear(page.season ?? '')) return false;
+  if (['title', 'url'].includes(review.collection) && !matchesShowLabel(page.collection ?? '', page.house, page.season)) return false;
+  const records = rules.package_records ?? [];
+  if (new Set(records.map(r => r.external_id)).size !== records.length ||
+    new Set(records.map(r => r.extraction?.sourceOrder)).size !== records.length) return false;
+  const fields: [string, string][] = Object.entries(page.metadata).map(([key, value]) => [key.replace(/\[2\]$/, ''), value]);
+  const suggestions = suggestShow({ title: page.title, fields }, page.pageUrl);
+  return showFields.every(key => {
+    const value = page[key], origin = review[key], proposed = suggestions[key];
+    if (origin === 'cleared') return value === null;
+    if (origin === 'unknown') return value === null && !proposed.value && !proposed.alternatives.length;
+    if (!value || !usableShowValue(key, value)) return false;
+    return origin === 'manual' || [proposed, ...proposed.alternatives].some(e => e.origin === origin && e.value === value);
+  });
+}, { message: 'Check the reviewed fields, their evidence and the selected photos before saving.' });
 export interface Candidate { external_id: string; title: string; source_url: string; image_url: string | null; description: string; fashion_house: string | null; designer: string | null; collection: string | null; season: string | null; look_number: number | null; attribution: string; license: string; license_url: string; rights: 'authorized' | 'restricted' | 'unconfirmed'; raw_metadata: Record<string, unknown>; }
 export interface SourceAdapter { discover(source: SourceInput): Promise<Candidate[]>; }
 export const plainText = (value: string) => value.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();

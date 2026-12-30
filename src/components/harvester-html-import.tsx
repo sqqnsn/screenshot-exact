@@ -6,7 +6,7 @@ import { VOGUE_CAPTURE_BOOKMARKLET } from '@/lib/harvester/vogue-capture';
 import { MAX_HTML_BYTES } from '@/lib/harvester/html-limits';
 import { extractPage, type ExtractedPage } from '@/lib/harvester/extract-page';
 import { buildReviewedImport } from '@/lib/harvester/reviewed-import';
-import { documentedOnly, fieldLabels, fieldLimits, originLabels, reviewShow, showFields, type Edits } from '@/lib/harvester/show-metadata';
+import { documentedOnly, fieldLabels, fieldLimits, originLabels, pendingConflicts, reviewShow, showFields, usableShowValue, type Edits } from '@/lib/harvester/show-metadata';
 import { allowedMediaUrl, allowedVogueMediaUrl, type SourceInput } from '@/lib/harvester/contracts';
 
 function CandidatePreview({ image, pageUrl }: {
@@ -90,7 +90,8 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     if (!result || !selected.length || selected.length > 100 || busy || disabled) return;
     setBusy(true); setError('');
     try {
-      const source = await buildReviewedImport(result, edits, selected, retainImages);
+      const page = galleryInfo ? { ...result, gallery_stop: galleryInfo.stoppedBecause } : result;
+      const source = await buildReviewedImport(page, edits, selected, retainImages);
       await onSave(source);
       setHtml(''); setPageUrl(''); setRetainText(false); setRetainImages(false); setManualOpen(false); reset();
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save the import.'); }
@@ -98,6 +99,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   }
 
   const review = result && reviewShow(result.suggestions, edits);
+  const pending = result ? pendingConflicts(result.suggestions, edits) : [];
   return <div className="archive-form harvester-panel">
     <h2>Import a collection</h2>
     <label>Collection URL<input type="url" value={pageUrl} maxLength={4096} disabled={busy}
@@ -171,9 +173,16 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
             </label>
             {key === 'collection' && edits.collection === undefined && origin === 'cleared' &&
               <p className="show-review-warning">The suggested name used the previous house or season. Enter a new name if known.</p>}
-            {!!suggestion.alternatives.length && <p className="show-review-warning">
-              Check {fieldLabels[key].toLowerCase()} · {suggestion.alternatives.map(e => originLabels[e.origin] + ' “' + e.value + '”').join(' · ')}
-            </p>}
+            {suggestion.partial && <p>Partial evidence · {suggestion.partial}</p>}
+            {!!suggestion.alternatives.length && <div className="show-review-warning">
+              {pending.includes(key) && <p>Choose a value, enter a correction or leave this field blank.</p>}
+              {suggestion.alternatives.map(e => usableShowValue(key, e.value) ?
+                <button key={e.value} type="button" className="harvester-link"
+                  onClick={() => setEdits({ ...edits, [key]: e.value })}>{originLabels[e.origin]} “{e.value}”</button>
+                : <p key={e.value}>Partial or ambiguous evidence · {e.value}</p>)}
+              <button type="button" className="secondary-button" aria-label={'Leave ' + fieldLabels[key].toLowerCase() + ' blank'}
+                onClick={() => setEdits({ ...edits, [key]: '' })}>Leave blank</button>
+            </div>}
           </div>;
         })}
         <div className="harvester-actions">
@@ -183,7 +192,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       </fieldset>
       {!!result.images.length && <div aria-label="Collection preview"
         style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(90px,1fr))',gap:8}}>
-        {result.images.slice(0,6).map(img => <CandidatePreview key={img.url} image={img} pageUrl={result.pageUrl} />)}
+        {result.images.slice(0,6).map(img => <CandidatePreview key={img.sourceOrder} image={img} pageUrl={result.pageUrl} />)}
       </div>}
       <p>{result.images.length} candidates found · {selected.length} selected</p>
       {result.images.length > 100 && <p>Each import can save up to 100 references. Review the selection to choose which ones.</p>}
@@ -232,7 +241,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
             }
           }} />Include page captions and short excerpts</label>
       </details>
-      <button type="button" className="primary-button" disabled={disabled || busy || !selected.length}
+      <button type="button" className="primary-button" disabled={disabled || busy || !selected.length || !!pending.length}
         onClick={() => void save()}>{busy ? 'Starting import…' : `Confirm details & import ${selected.length}`}</button>
       <small>Keep the Harvester open while the import runs.</small>
     </div>}

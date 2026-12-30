@@ -85,7 +85,7 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
   const template = document.createElement('template');
   template.innerHTML = html;
   const root = template.content;
-  const { title, description, fields } = readShowFacts(showKeys, root, allowTextRetention);
+  const { title, description, fields } = readShowFacts(showKeys, root, allowTextRetention, base);
   const metadata: Record<string, string> = {};
   for (const [key, value] of fields) {
     // The reader keeps up to two distinct claims per key. Preserve both

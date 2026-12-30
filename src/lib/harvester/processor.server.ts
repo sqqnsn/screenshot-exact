@@ -1,10 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { adapters } from './registry.server';
+import { candidateForStep } from './package.server';
 import { retainImage } from './images.server';
 import { downloadImage } from './download-image.server';
 import { sourceInput, allowedMediaUrl, allowedVogueMediaUrl, type Candidate } from './contracts';
 type Client = SupabaseClient<Database>;
+const duplicateWarning = 'An existing reference had different show details. Its values were kept. Review the saved source and reference.';
 export async function processJob(client:Client, jobId:string) {
  const token=crypto.randomUUID(); const { data: claims,error:claimError }=await client.rpc('claim_harvester_job',{p_job_id:jobId,p_token:token}); if(claimError) throw claimError; const job=claims?.[0]; if(!job) return { done:true, note:'Job is paused, complete or already processing.' };
  let sourceLocked=false;
@@ -17,8 +19,13 @@ export async function processJob(client:Client, jobId:string) {
   if(!lock){await finish({status:'pending'});return {done:false,delay:source.interval_seconds*1000};} sourceLocked=true;
   const config=sourceInput.parse(source);
   if(job.candidates===null) { const candidates=await adapters[config.adapter].discover(config); await finish({candidates:candidates as unknown as Json,status:candidates.length?'pending':'completed',error:candidates.length?null:'No direct photographs found in this category/package.'}); return {done:!candidates.length,delay:source.interval_seconds*1000}; }
-  const candidates=job.candidates as unknown as Candidate[]; const item=candidates[job.cursor]; if(!item){await finish({status:'completed'});return {done:true};}
-  const {data:existing,error:existingError}=await client.from('harvester_records').select('id').eq('user_id',job.user_id).eq('source_id',job.source_id).eq('external_id',item.external_id).maybeSingle(); if(existingError)throw existingError;
+  phase='checking the queued reference';
+  const candidates=job.candidates as unknown as Candidate[];
+  const item=candidateForStep(config,candidates,job.cursor);
+  if(!item){await finish({status:'completed'});return {done:true};}
+  const findExisting = () => client.from('harvester_records').select('id,fashion_house,designer,collection,season')
+    .eq('user_id',job.user_id).eq('source_id',job.source_id).eq('external_id',item.external_id).maybeSingle();
+  let {data:existing,error:existingError}=await findExisting(); if(existingError)throw existingError;
   let duplicate=Boolean(existing); let assetId:string|null=null;
   let imageIssue: { code: string; message: string } | null = null;
   const imageHost = item.image_url && allowedMediaUrl(item.image_url) ? 'upload.wikimedia.org' :
@@ -55,10 +62,27 @@ export async function processJob(client:Client, jobId:string) {
   // Re-read the persisted pause state immediately before committing progress.
   const {data:state,error:stateError}=await client.from('harvester_jobs').select('status,lease_token').eq('id',job.id).single(); if(stateError)throw stateError;
   if(state.status!=='running'||state.lease_token!==token)return {done:true};
-  if(!existing){const {error:writeError}=await client.from('harvester_records').upsert({...item,raw_metadata:metadata as NonNullable<Json>,user_id:job.user_id,source_id:job.source_id,asset_id:assetId,sequence_kind:item.look_number?'documented':'unknown'},{onConflict:'user_id,source_id,external_id',ignoreDuplicates:true});if(writeError)throw writeError;}
+  if(!existing){
+   const {data:inserted,error:writeError}=await client.from('harvester_records').upsert({
+    ...item,raw_metadata:metadata as NonNullable<Json>,user_id:job.user_id,source_id:job.source_id,asset_id:assetId,
+    sequence_kind:item.look_number?'documented':'unknown',
+   },{onConflict:'user_id,source_id,external_id',ignoreDuplicates:true}).select('id');
+   if(writeError)throw writeError;
+   // Another write can win between the lookup and ON CONFLICT DO NOTHING.
+   if(!inserted?.length){
+    const winner=await findExisting();
+    if(winner.error || !winner.data)throw new Error('Could not confirm the saved reference. Retry this job.');
+    existing=winner.data;
+    duplicate=true;
+   }
+  }
+  const mismatch=config.rules.manual_html?.show_review && existing &&
+    (existing.fashion_house!==item.fashion_house || existing.designer!==item.designer ||
+     existing.collection!==item.collection || existing.season!==item.season);
+  const warning=mismatch || job.error===duplicateWarning ? duplicateWarning : null;
   const cursor=job.cursor+1, skipped=job.skipped+(imageIssue ? 1 : 0);
   const done=cursor>=candidates.length;
-  await finish({cursor,acquired:job.acquired+(existing?0:1),duplicates:job.duplicates+(duplicate?1:0),skipped,status:done?'completed':'pending',error:null});
+  await finish({cursor,acquired:job.acquired+(existing?0:1),duplicates:job.duplicates+(duplicate?1:0),skipped,status:done?'completed':'pending',error:warning});
   return {done,delay:source.interval_seconds*1000,...(done && skipped ? {note:`Import finished with ${skipped} images kept as links. View references for details.`} : {})};
  }catch(error){
   const detail=error && typeof error==='object' && 'message' in error ? String(error.message) : '';

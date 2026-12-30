@@ -1,11 +1,13 @@
 import { webcrypto } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sourceInput } from '@/lib/harvester/contracts';
+import { newSourceInput, sourceInput } from '@/lib/harvester/contracts';
 import { extractPage } from '@/lib/harvester/extract-page';
 import { retrieveVogueGallery } from '@/lib/harvester/gallery-service.server';
-import { packageAdapter } from '@/lib/harvester/package.server';
+import { candidateForStep, packageAdapter } from '@/lib/harvester/package.server';
+import { processJob } from '@/lib/harvester/processor.server';
 import { buildReviewedImport } from '@/lib/harvester/reviewed-import';
 import { documentedOnly, reviewShow } from '@/lib/harvester/show-metadata';
+import { canonicalVogueCollectionUrl, importedShowDetails } from '@/lib/imported-collection-utils';
 
 const url = 'https://www.vogue.com/fashion-shows/spring-2028-ready-to-wear/aster';
 const title = '<title>Aster Spring 2028 Ready-to-Wear Fashion Show | Vogue</title>';
@@ -74,18 +76,19 @@ describe('collection evidence', () => {
     expect(mixed.suggestions.season.alternatives.map(item => item.value)).not.toContain('Fall 2027');
   });
 
-  it('keeps a documented value above a conflicting clue and drops dependent guesses', () => {
+  it('shows the documented alternative first without approving a disputed house or label', () => {
     const show = extractPage(title + '<meta name="fashion:house" content="Other">', url).suggestions;
-    expect(show.house).toMatchObject({ value: 'Other', origin: 'documented' });
+    expect(show.house).toMatchObject({ value: '', origin: 'unknown' });
+    expect(show.house.alternatives[0]).toEqual({ value: 'Other', origin: 'documented' });
     expect(show.house.alternatives.length).toBeGreaterThan(1);
     expect(show.collection.value).toBe('');
   });
 
-  it('can discard all suggestions, retaining a documented partial season', () => {
+  it('keeps partial evidence out of the confirmed season when discarding suggestions', () => {
     const show = extractPage(title + '<meta name="season" content="Spring">', url).suggestions;
-    expect(show.season).toMatchObject({ value: 'Spring 2028', origin: 'title' });
+    expect(show.season).toMatchObject({ value: 'Spring 2028', origin: 'title', partial: 'Spring' });
     expect(reviewShow(show, documentedOnly(show))).toMatchObject({
-      house: { value: '' }, season: { value: 'Spring', origin: 'documented' },
+      house: { value: '' }, season: { value: '', origin: 'cleared' },
       collection: { value: '' }, designer: { value: '' },
     });
   });
@@ -101,7 +104,24 @@ describe('collection evidence', () => {
       expect(page.images).toHaveLength(1);
       expect(page.description).toBeNull();
       expect(page.suggestions.house.value).toBe('Aster');
-      expect(page.suggestions.designer.value).toBe(fields ? 'A & B"><img src="/oops.jpg">' : '');
+      expect(page.metadata['designer']).toBe(fields ? 'A & B"><img src="/oops.jpg">' : undefined);
+      expect(page.suggestions.designer.value).toBe('');
+    }
+  });
+
+  it('ignores a neighbouring show, placeholders, bylines and credits as designer evidence', () => {
+    const page = extractPage(title + '<meta name="designer" content="N/A"><meta name="author" content="Editor">' +
+      '<script type="application/ld+json">{"@graph":[{"@type":"FashionShow","url":"/fashion-shows/fall-2027/other",' +
+      '"designer":"Someone else","season":"Fall 2027"},{"@type":"FashionShow","brand":"Aster"}]}</script>' + images, url);
+    expect(page.suggestions.designer).toEqual({ value: '', origin: 'unknown', alternatives: [] });
+    expect(page.suggestions.season.value).toBe('Spring 2028');
+    expect(page.images[0]?.credit).toBe('Studio A');
+  });
+
+  it('retains distinct named seasons and requires a year for the show', () => {
+    for (const value of ['Pre-Fall 2027', 'Resort 2027', 'Spring/Summer 2027', 'Autumn/Winter 2027']) {
+      const page = extractPage('<meta name="season" content="' + value + '">', 'https://example.test/');
+      expect(page.suggestions.season).toMatchObject({ value, origin: 'documented' });
     }
   });
 });
@@ -109,6 +129,109 @@ describe('collection evidence', () => {
 describe('reviewed imports', () => {
   beforeEach(() => { vi.stubGlobal('crypto', webcrypto); });
   afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('retains incomplete or ambiguous seasons only as evidence', async () => {
+    for (const value of ['2011', 'Spring', 'Fall 2010 / Spring 2011', 'Spring or Fall 2011']) {
+      const page = extractPage('<meta name="season" content="' + value + '">' + images, 'https://example.test/');
+      const source = await buildReviewedImport(page, {}, [1], false);
+      expect(source.rules.manual_html).toMatchObject({ season: null, year: null });
+      const [row] = await packageAdapter.discover(source);
+      expect(row).toMatchObject({ season: null, raw_metadata: { show_evidence: { season: value } } });
+      await expect(buildReviewedImport(page, { season: value }, [1], false)).rejects.toThrow(/season and year/);
+    }
+  });
+
+  it('requires conflict decisions and preserves the chosen origin, rejected evidence and intentional clears', async () => {
+    const page = extractPage(title + '<meta name="season" content="Fall 2028">' +
+      '<meta name="designer" content="A"><meta name="designer" content="B">' + images, url);
+    expect(page.suggestions.season.value).toBe('');
+    await expect(buildReviewedImport(page, {}, [1], false)).rejects.toThrow(/conflicting/);
+    const edits = { season: 'Spring 2028', designer: '', collection: '' };
+    await expect(buildReviewedImport(page, { ...edits, season: 'Fall 2028', collection: 'Aster Spring 2028 Ready-to-Wear' },
+      [1], false)).rejects.toThrow(/different house or season/);
+    const source = await buildReviewedImport(page, edits, [1], false);
+    const sourcePage = source.rules.manual_html!;
+    expect(sourcePage.show_review).toMatchObject({ season: 'title', designer: 'cleared', collection: 'cleared' });
+    const [row] = await packageAdapter.discover(sourceInput.parse(JSON.parse(JSON.stringify(source))));
+    expect(row).toMatchObject({ designer: null, collection: null, season: 'Spring 2028', raw_metadata: {
+      show_evidence: { season: 'Fall 2028', designer: 'A', 'designer[2]': 'B' }, show_review: sourcePage.show_review,
+    } });
+    expect(reviewShow(page.suggestions, { season: 'Fall 2028' }).season.origin).toBe('documented');
+    sourcePage.show_review!.season = 'documented';
+    expect(newSourceInput.safeParse(source).success).toBe(false);
+    delete sourcePage.show_review;
+    expect(newSourceInput.safeParse(source).success).toBe(false);
+    expect(sourceInput.safeParse(source).success).toBe(true);
+  });
+
+  it('rejects stale selections and changed queue snapshots, keeping the original show and photo IDs', async () => {
+    const page = extractPage(title + images, url);
+    for (const selected of [[1, 99], [1, 1], []]) {
+      await expect(buildReviewedImport(page, {}, selected, false)).rejects.toThrow(/selection/);
+    }
+    const source = await buildReviewedImport(page, {}, [1, 3], false);
+    const queue = await packageAdapter.discover(source);
+    expect(candidateForStep(source, queue, 1)).toEqual(queue[1]);
+    expect(() => candidateForStep(source, queue.slice(1), 0)).toThrow(/confirmed source/);
+    expect(() => candidateForStep(source, [...queue].reverse(), 0)).toThrow(/confirmed source/);
+    queue[1]!.raw_metadata['show_review'] = { ...source.rules.manual_html?.show_review, house: 'manual' };
+    expect(() => candidateForStep(source, queue, 1)).toThrow(/confirmed source/);
+    queue[0]!.season = 'Fall 2027';
+    expect(() => candidateForStep(source, queue, 0)).toThrow(/confirmed source/);
+    source.rules.package_records![1]!.external_id = source.rules.package_records![0]!.external_id;
+    expect(newSourceInput.safeParse(source).success).toBe(false);
+  });
+
+  it('groups slide fragments without restoring an older label or the URL year after a clear', async () => {
+    const original = url + '#look-7';
+    const page = extractPage(title + images, original);
+    const source = await buildReviewedImport(page, { season: '' }, [1], false);
+    const [latest] = await packageAdapter.discover(source);
+    expect(latest?.source_url).toBe(original);
+    expect(canonicalVogueCollectionUrl(original)).toBe(url);
+    const old = { title: 'Older · Look 1', fashion_house: 'Older', season: 'Spring 2028', collection: 'Older', raw_metadata: {} };
+    expect(importedShowDetails([latest!, old], old, url)).toEqual({
+      title: 'Aster', house: 'Aster', season: '', collection: '', year: null,
+    });
+    expect(importedShowDetails([{ ...old, season: null }], old, url).year).toBe(2028);
+  });
+
+  it('counts a concurrent insert as a duplicate and warns about a different saved decision', async () => {
+    const source = await buildReviewedImport(extractPage(title + images, url), {}, [1], false);
+    const candidates = await packageAdapter.discover(source);
+    const job = { id: 'job', source_id: 'source', user_id: 'owner', candidates, cursor: 0, acquired: 0, duplicates: 0, skipped: 0 };
+    let token = '', reads = 0;
+    const progress: Record<string, unknown>[] = [];
+    const winner = { ...candidates[0]!, id: 'existing', season: 'Fall 2028' };
+    const client = {
+      rpc(name: string, args: { p_token: string }) {
+        if (name === 'claim_harvester_source') return { data: true };
+        token = args.p_token;
+        return { data: [job] };
+      },
+      from(table: string) {
+        return {
+          select() { return this; }, eq() { return this; },
+          single() { return { data: table === 'harvester_sources' ? source : { status: 'running', lease_token: token } }; },
+          maybeSingle() { return { data: ++reads === 1 ? null : winner }; },
+          upsert(row: unknown, options: unknown) {
+            expect(row).toMatchObject({ season: 'Spring 2028', raw_metadata: { show_review: { season: 'title' } } });
+            expect(options).toEqual({ onConflict: 'user_id,source_id,external_id', ignoreDuplicates: true });
+            return { select: () => ({ data: [] }) };
+          },
+          update(values: Record<string, unknown>) {
+            if (table === 'harvester_jobs') progress.push(values);
+            if (table === 'harvester_records') throw new Error('Existing references must stay untouched');
+            return this;
+          },
+        };
+      },
+    };
+    await processJob(client as unknown as Parameters<typeof processJob>[0], job.id);
+    expect(progress).toHaveLength(1);
+    expect(progress[0]).toMatchObject({ status: 'completed', acquired: 0, duplicates: 1, cursor: 1 });
+    expect(progress[0]?.['error']).toContain('values were kept');
+  });
 
   it('applies one decision to the selected records through serialization and discovery', async () => {
     const page = extractPage(title + images, url);

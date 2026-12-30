@@ -327,6 +327,9 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
               {source.adapter === 'commons' && <a className="harvester-link" href={'https://commons.wikimedia.org/wiki/Category:' + encodeURIComponent(source.query.replace(/^Category:/i, '').replace(/ /g, '_'))} target="_blank" rel="noopener noreferrer">Open category <ExternalLink size={12} /></a>}
               {manual && <details><summary>Extracted page metadata</summary>
                 <a className="harvester-link" href={manual.pageUrl} target="_blank" rel="noopener noreferrer">Source page <ExternalLink size={12} /></a>
+                {manual.gallery_stop && manual.gallery_stop !== 'gallery-complete' &&
+                  <p>Gallery completeness unverified · {manual.gallery_stop}</p>}
+                {manual.truncated && <p>The preview reached its extraction limit.</p>}
                 {review ? showFields.map(key =>
                   <p key={key}>{fieldLabels[key]} · {manual[key] ? manual[key] + ' · ' : ''}{originLabels[review[key]]}</p>
                 ) : <p>{[manual.house, manual.designer, manual.season, manual.year, manual.collection].filter(Boolean).join(' · ')}</p>}

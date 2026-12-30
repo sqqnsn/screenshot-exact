@@ -48,3 +48,25 @@ it('reviews one show, preserves edits and selection across text options, and sav
   ]);
   await waitFor(() => expect(screen.queryByText('Review show details')).toBeNull());
 });
+
+it('blocks confirmation until conflicting fields are chosen or explicitly cleared', async () => {
+  vi.stubGlobal('crypto', webcrypto);
+  const onSave = vi.fn(async (_source: SourceInput) => {});
+  render(<HarvesterHtmlImport onSave={onSave} disabled={false} />);
+  fireEvent.change(screen.getByLabelText('Collection URL'), {
+    target: { value: 'https://www.vogue.com/fashion-shows/fall-2028-ready-to-wear/aster' },
+  });
+  fireEvent.click(screen.getByText('Retrieve full Vogue gallery'));
+  const confirm = await screen.findByRole('button', { name: 'Confirm details & import 2' });
+  expect(confirm).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Suggested from title “Spring 2028”' }));
+  expect(confirm).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Leave collection blank' }));
+  expect(confirm).toBeEnabled();
+  fireEvent.click(confirm);
+  await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+  expect(onSave.mock.calls[0]![0].rules.manual_html).toMatchObject({
+    gallery_stop: 'gallery-complete', season: 'Spring 2028', collection: null,
+    show_review: { season: 'title', collection: 'cleared', designer: 'unknown' },
+  });
+});

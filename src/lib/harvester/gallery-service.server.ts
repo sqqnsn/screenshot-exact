@@ -89,12 +89,15 @@ function formatGallery(pageUrl: string, data: GalleryReply, httpOk: boolean): Ga
   if (data.pageUrl !== pageUrl || !Array.isArray(data.images)) return fail('BROWSER_RESPONSE_INVALID', 'The browser service returned an invalid collection.');
   const figures: string[] = [];
   const seen = new Set<string>();
+  let dropped = data.images.length > 100;
   for (const image of data.images.slice(0, 100)) {
-    if (!image || typeof image !== 'object') continue;
+    if (!image || typeof image !== 'object') { dropped = true; continue; }
     const url = validPhoto(image.url);
-    if (!url || seen.has(url)) continue;
-    seen.add(url);
+    if (!url) { dropped = true; continue; }
     const look = Number.isInteger(image.lookNumber) && Number(image.lookNumber) > 0 ? String(image.lookNumber) : '';
+    const key = url + '|' + look;
+    if (seen.has(key)) continue;
+    seen.add(key);
     const credit = typeof image.credit === 'string' ? image.credit.slice(0, 1000) : '';
     const alt = typeof image.alt === 'string' ? image.alt.slice(0, 500) : '';
     const caption = typeof image.caption === 'string' ? image.caption.slice(0, 1000) : '';
@@ -114,7 +117,13 @@ function formatGallery(pageUrl: string, data: GalleryReply, httpOk: boolean): Ga
   }).join('') : '';
   const html = '<!doctype html><html><head><title>' + escapeHtml(title) + '</title>' + fields + '</head><body><main>' +
     figures.join('') + '</main></body></html>';
-  return { ok: true, pageUrl, html, warnings, stoppedBecause: data.stoppedBecause || 'unknown',
+  let stoppedBecause = typeof data.stoppedBecause === 'string' && /^[a-z-]{1,80}$/.test(data.stoppedBecause)
+    ? data.stoppedBecause : 'unknown';
+  if (dropped && stoppedBecause === 'gallery-complete') {
+    stoppedBecause = 'photos-omitted';
+    warnings.push('Some photos were unsupported or exceeded the limit. Check the remaining selection.');
+  }
+  return { ok: true, pageUrl, html, warnings, stoppedBecause,
     slidesRead: Number.isFinite(data.slidesRead) ? Number(data.slidesRead) : 0,
     diagnostics: { viewAllSelector: data.diagnostics?.viewAllSelector ?? null, nextSelector: data.diagnostics?.nextSelector ?? null } };
 }

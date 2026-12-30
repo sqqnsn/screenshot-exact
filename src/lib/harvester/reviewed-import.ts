@@ -1,6 +1,6 @@
-import { sourceInput, type SourceInput } from './contracts';
+import { newSourceInput, type SourceInput } from './contracts';
 import type { ExtractedPage } from './extract-page';
-import { reviewShow, showYear, type Edits } from './show-metadata';
+import { matchesShowLabel, pendingConflicts, reviewShow, showFields, showYear, usableShowValue, type Edits } from './show-metadata';
 
 async function stableId(value: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
@@ -13,12 +13,26 @@ export async function buildReviewedImport(
   result: ExtractedPage, edits: Edits, selected: number[], retainImages: boolean,
 ): Promise<SourceInput> {
   const { images, suggestions, ...original } = result;
-  const { house, season, collection, designer } = reviewShow(suggestions, edits);
+  if (pendingConflicts(suggestions, edits).length) throw new Error('Choose or clear each conflicting show detail.');
+  const reviewed = reviewShow(suggestions, edits);
+  const { house, season, collection, designer } = reviewed;
+  if (season.value && !usableShowValue('season', season.value)) {
+    throw new Error('Enter one named season and year, such as Spring 2028, or leave it blank.');
+  }
+  if (showFields.some(key => reviewed[key].value && !usableShowValue(key, reviewed[key].value))) {
+    throw new Error('Remove placeholders or markup from show details. Leave unknown fields blank.');
+  }
+  if (['title', 'url'].includes(collection.origin) && !matchesShowLabel(collection.value, house.value, season.value)) {
+    throw new Error('The suggested collection uses a different house or season. Correct or clear the collection.');
+  }
+  const chosen = images.filter(img => selected.includes(img.sourceOrder));
+  if (!chosen.length || chosen.length !== selected.length || new Set(selected).size !== selected.length) {
+    throw new Error('The photo selection changed. Review the selected photos and try again.');
+  }
   const page = {
     ...original, house: house.value || null, designer: designer.value || null,
     season: season.value || null, collection: collection.value || null,
-    year: showYear(season.value) ?? (season.origin === 'unknown' && !suggestions.season.alternatives.length
-      ? original.year : null),
+    year: showYear(season.value),
     show_review: {
       confirmed: true, house: house.origin, designer: designer.origin,
       season: season.origin, collection: collection.origin,
@@ -26,7 +40,7 @@ export async function buildReviewedImport(
   };
   const reviewedLabel = [page.house, page.season].filter(Boolean).join(' ');
   const label = (page.collection || reviewedLabel || page.title || 'Collection references').slice(0, 160);
-  const records = await Promise.all(images.filter(img => selected.includes(img.sourceOrder)).map(async img => ({
+  const records = await Promise.all(chosen.map(async img => ({
     external_id: await stableId(img.url + '|' + (img.lookNumber ?? 'unknown') + '|' + img.role),
     title: (label + (img.lookNumber ? ' · Look ' + img.lookNumber : ' · Image candidate ' + img.sourceOrder)).slice(0, 500),
     source_url: page.pageUrl, image_url: img.url,
@@ -39,7 +53,7 @@ export async function buildReviewedImport(
       ambiguous: img.ambiguous, width: img.width, displayWidth: img.displayWidth,
       displayHeight: img.displayHeight, alternativeUrls: img.alternativeUrls, alt: img.alt, caption: img.caption },
   })));
-  return sourceInput.parse({
+  return newSourceInput.parse({
     name: label, adapter: 'package', query: label, schedule: 'manual', interval_seconds: 2,
     retain_images: retainImages, require_attribution: true, enabled: true,
     rules: { max_items: records.length, manual_html: page, package_records: records },

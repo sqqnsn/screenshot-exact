@@ -95,3 +95,17 @@ describe('Cloudflare Browser Run gallery bridge', () => {
     expect(fetcher.mock.calls[1]?.[1]?.method).toBe('DELETE');
   });
 });
+
+it('downgrades a complete reply when filtering removes photos, preserving distinct documented numbers', async () => {
+  const url = 'https://assets.vogue.com/photos/test/master/w_1024/one.jpg';
+  const reply = await retrieveVogueGallery(page, env, async () => Response.json({
+    ok: true, pageUrl: page, stoppedBecause: 'gallery-complete', images: [
+      { url, lookNumber: 1 }, { url, lookNumber: 1 }, { url, lookNumber: 2 }, { url: 'https://example.test/other.jpg' },
+    ],
+  }));
+  if (!reply.ok) throw Error(reply.message);
+  expect(reply.stoppedBecause).toBe('photos-omitted');
+  expect(reply.warnings.join(' ')).toContain('unsupported');
+  expect(reply.html.match(/<figure /g)).toHaveLength(2);
+  expect(reply.html).toContain('data-look-number="2"');
+});
