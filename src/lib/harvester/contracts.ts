@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fieldLimits, origins } from './show-metadata';
 const nullableText = z.string().max(1000).nullable();
 const extraction = z.object({
   sourceOrder: z.number().int().min(1), occurrences: z.array(z.number().int().min(1)).max(500),
@@ -7,7 +8,12 @@ const extraction = z.object({
   displayHeight: z.number().int().positive().nullable(),
   alternativeUrls: z.array(z.url().max(4096)).max(20), alt: nullableText, caption: nullableText,
 });
+const origin = z.enum(origins);
 const manualHtml = z.object({
+  // Absent on sources saved before the review step.
+  show_review: z.object({
+    confirmed: z.literal(true), house: origin, season: origin, collection: origin, designer: origin,
+  }).optional(),
   pageUrl: z.url().max(4096).refine(v => v.startsWith('https://')),
   title: nullableText, description: nullableText, house: nullableText, designer: nullableText,
   season: nullableText, year: nullableText, collection: nullableText,
@@ -15,7 +21,43 @@ const manualHtml = z.object({
   headings: z.array(z.string().max(500)).max(15), excerpts: z.array(z.string().max(1000)).max(3),
   truncated: z.boolean(),
 });
-export const sourceInput = z.object({ name: z.string().trim().min(1).max(160), adapter: z.enum(['commons','package']), query: z.string().trim().min(1).max(160), interval_seconds: z.number().int().min(2).max(60), schedule: z.enum(['manual','daily','weekly']), retain_images: z.boolean(), require_attribution: z.literal(true), enabled: z.boolean(), rules: z.object({ max_items: z.number().int().min(1).max(100), manual_html: manualHtml.optional(), package_records: z.array(z.object({ external_id: z.string().min(1).max(200), title: z.string().min(1).max(500), source_url: z.url().refine(v => /^https:\/\//.test(v)), image_url: z.url().optional(), description: z.string().max(10000).optional(), fashion_house: z.string().max(200).optional(), designer: z.string().max(200).optional(), collection: z.string().max(200).optional(), season: z.string().max(100).optional(), look_number: z.number().int().min(1).optional(), attribution: z.string().min(1).max(2000), license: z.string().max(100), license_url: z.union([z.url(), z.literal('')]), extraction: extraction.optional(), })).max(100).optional() }) }).refine(v => v.rules.manual_html ? v.adapter === 'package' && v.schedule === 'manual' && (v.rules.package_records ?? []).every(r => r.license_url === '' && r.license === 'Unconfirmed' && !!r.extraction) : (v.rules.package_records ?? []).every(r => !!r.license_url), { message: 'Manual HTML packages must use the manual schedule and preserve extraction metadata.' });
+const packageRecord = z.object({
+  external_id: z.string().min(1).max(200), title: z.string().min(1).max(500),
+  source_url: z.url().refine(url => url.startsWith('https://')), image_url: z.url().optional(),
+  description: z.string().max(10000).optional(),
+  fashion_house: z.string().max(fieldLimits.house).optional(),
+  designer: z.string().max(fieldLimits.designer).optional(),
+  collection: z.string().max(fieldLimits.collection).optional(),
+  season: z.string().max(fieldLimits.season).optional(),
+  look_number: z.number().int().min(1).optional(), attribution: z.string().min(1).max(2000),
+  license: z.string().max(100), license_url: z.union([z.url(), z.literal('')]),
+  extraction: extraction.optional(),
+});
+
+export const sourceInput = z.object({
+  name: z.string().trim().min(1).max(160), adapter: z.enum(['commons', 'package']),
+  query: z.string().trim().min(1).max(160), interval_seconds: z.number().int().min(2).max(60),
+  schedule: z.enum(['manual', 'daily', 'weekly']), retain_images: z.boolean(),
+  require_attribution: z.literal(true), enabled: z.boolean(),
+  rules: z.object({
+    max_items: z.number().int().min(1).max(100), manual_html: manualHtml.optional(),
+    package_records: z.array(packageRecord).max(100).optional(),
+  }),
+}).refine(source => {
+  const records = source.rules.package_records ?? [];
+  if (!source.rules.manual_html) return records.every(r => !!r.license_url);
+  return source.adapter === 'package' && source.schedule === 'manual' &&
+    records.every(r => r.license_url === '' && r.license === 'Unconfirmed' && !!r.extraction);
+}, { message: 'Manual HTML packages must use the manual schedule and preserve extraction metadata.' })
+  .refine(source => {
+    const page = source.rules.manual_html;
+    if (!page?.show_review) return true;
+    const records = source.rules.package_records ?? [];
+    return records.length === source.rules.max_items && records.every(record =>
+      record.source_url === page.pageUrl && (record.fashion_house ?? null) === page.house &&
+      (record.designer ?? null) === page.designer && (record.season ?? null) === page.season &&
+      (record.collection ?? null) === page.collection);
+  }, { message: 'Selected photographs must use the confirmed details for this show.' });
 export type SourceInput = z.infer<typeof sourceInput>;
 export interface Candidate { external_id: string; title: string; source_url: string; image_url: string | null; description: string; fashion_house: string | null; designer: string | null; collection: string | null; season: string | null; look_number: number | null; attribution: string; license: string; license_url: string; rights: 'authorized' | 'restricted' | 'unconfirmed'; raw_metadata: Record<string, unknown>; }
 export interface SourceAdapter { discover(source: SourceInput): Promise<Candidate[]>; }

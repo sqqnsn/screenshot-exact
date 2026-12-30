@@ -1,6 +1,7 @@
 // Vite bundles the trusted SRC-003 module as text. This keeps its selectors, host
 // restrictions and deduplication identical to the self-hosted Playwright service.
 import gallerySource from '../../../services/vogue-browser/gallery.mjs?raw';
+import factsSource from '../../../services/vogue-browser/show-facts.mjs?raw';
 import type { GalleryReply } from './gallery-service.server';
 
 export type CloudflareEnv = {
@@ -10,7 +11,9 @@ export type CloudflareEnv = {
 
 // Browser Run accepts one function expression, so make the module's exports local.
 // Only the validated URL is supplied as data. No credentials enter the script.
-const walker = gallerySource.replace(/^export (?=(?:async )?function )/gm, '');
+const walker = gallerySource
+  .replace(/^import .* from ['"]\.\/show-facts\.mjs['"];?$/m, () => factsSource)
+  .replace(/^export (?=(?:async )?function |const )/gm, '');
 function galleryScript(pageUrl: string) {
   return `async ({ browser }) => {
     if (typeof browser?.newContext !== 'function') {
@@ -23,7 +26,7 @@ function galleryScript(pageUrl: string) {
     try {
       port = await createPlaywrightPort(browser);
       const result = await walkGallery(port, pageUrl);
-      return { ...result, pageUrl, title: await port.metadata() };
+      return { ...result, pageUrl };
     } catch {
       return { ok: false, code: port ? 'GALLERY_READ_FAILED' : 'BROWSER_UNAVAILABLE' };
     } finally {

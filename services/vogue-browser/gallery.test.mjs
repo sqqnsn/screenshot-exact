@@ -62,3 +62,15 @@ test('complete numbered grid stops without opening more slides', async () => {
   assert.equal(p.advances, 0);
 });
 
+
+test('reads the landing page before navigation replaces its show details', async () => {
+  const client = port([[{ src: photo('one', 1024), lookNumber: 1, galleryTotal: 1 }]]);
+  let slideshow = false;
+  client.metadata = async () => slideshow
+    ? { title: 'Slide 1', fields: [] }
+    : { title: 'Example Resort 2028', fields: [['designer', 'A. Example']] };
+  client.viewAll = async () => { slideshow = true; return 'view-all'; };
+  const result = await walkGallery(client, page, { pacingMs: 0 });
+  assert.equal(result.title, 'Example Resort 2028');
+  assert.deepEqual(result.fields, [['designer', 'A. Example']]);
+});

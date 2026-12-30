@@ -8,7 +8,8 @@ const pageUrl = 'https://www.vogue.com/fashion-shows/spring-2011-ready-to-wear/d
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL1sAAAAASUVORK5CYII=', 'base64');
 const slideshow = pageUrl + '/slideshow/collection';
 const photo = (id, width) => 'https://assets.vogue.com/photos/' + id + '/master/w_' + width + '/' + id + '.jpg';
-const fixture = '<!doctype html><title>Fixture</title><main>' +
+const fixture = '<!doctype html><title>Fixture</title><meta name="house" content="A &amp; B">' +
+  '<script type="application/ld+json">{"@type":"FashionShow","designer":{"name":"Test designer"}}</script><main>' +
   '<a href="' + pageUrl + '/slideshow/backstage">View all</a>' +
   '<figure data-look-number="1"><img src="' + photo('wrong', 2560) + '"></figure>' +
   '<a href="' + slideshow + '">View all</a></main>';
@@ -44,6 +45,8 @@ test('Playwright follows only the requested runway slideshow and advances number
     try {
       const result = await walkGallery(port, pageUrl, { pacingMs: 100, deadlineMs: 30000 });
       assert.equal(result.ok, true);
+      assert.equal(result.title, 'Fixture');
+      assert.deepEqual(result.fields, [['house', 'A & B'], ['designer', 'Test designer']]);
       assert.equal(result.images.length, 2);
       assert.equal(result.images[0].lookNumber, 1);
       assert.equal(result.images[1].lookNumber, 2);

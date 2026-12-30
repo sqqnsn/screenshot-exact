@@ -7,6 +7,7 @@ import { deleteHarvesterItem, getHarvester, saveHarvesterSource, startHarvesterJ
 import { GroupPick, Pick, SelectionBar, SummaryExport, useSelection } from './selection';
 import { HarvesterDelete, type DeleteHandler } from '@/components/harvester-delete';
 import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
+import { fieldLabels, originLabels, showFields } from '@/lib/harvester/show-metadata';
 import { HarvesterHtmlImport } from '@/components/harvester-html-import';
 import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/harvester/manual-runner';
 import type { PrivateArchiveSection } from '@/lib/private-archive';
@@ -255,7 +256,8 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
   const visible = (data?.records ?? []).filter(record =>
     (sourceFilter === 'all' || record.source_id === sourceFilter) &&
     (!tagFilter || readGlossaryTags(record.raw_metadata).some(tag => tag.termId === tagFilter)) &&
-    [record.title, record.description, record.designer, record.attribution, record.license, sourceName(record.source_id),
+    [record.title, record.description, record.designer, record.fashion_house, record.season, record.collection,
+      record.attribution, record.license, sourceName(record.source_id),
       ...readGlossaryTags(record.raw_metadata).map(tag => glossaryTermById.get(tag.termId)?.name ?? '')]
       .join(' ').toLowerCase().includes(filter.trim().toLowerCase())
   );
@@ -317,6 +319,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
             const active = data.jobs.find(job => job.source_id === source.id && activeStatuses.includes(job.status));
             const parsed = sourceInput.safeParse(source);
             const manual = parsed.success ? parsed.data.rules.manual_html : undefined;
+            const review = manual?.show_review;
             return <article className="harvester-panel harvester-source eye-selectable" data-selected={selection.has(source.id)} key={source.id}>
               <GroupPick selection={selection} ids={[source.id]} label={'Select ' + source.name} disabled={!!action} />
               <div className="harvester-line"><div><h3>{source.name}</h3><p>{source.adapter === 'commons' ? 'Wikimedia Commons' : manual ? (manual.pageUrl.startsWith('https://www.vogue.com/fashion-shows/') ? 'Vogue Runway' : 'Saved HTML') : source.adapter} · {source.query}</p></div><span className="harvester-status">{source.enabled ? 'Enabled' : 'Disabled'}</span></div>
@@ -324,7 +327,9 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
               {source.adapter === 'commons' && <a className="harvester-link" href={'https://commons.wikimedia.org/wiki/Category:' + encodeURIComponent(source.query.replace(/^Category:/i, '').replace(/ /g, '_'))} target="_blank" rel="noopener noreferrer">Open category <ExternalLink size={12} /></a>}
               {manual && <details><summary>Extracted page metadata</summary>
                 <a className="harvester-link" href={manual.pageUrl} target="_blank" rel="noopener noreferrer">Source page <ExternalLink size={12} /></a>
-                <p>{[manual.house, manual.designer, manual.season, manual.year, manual.collection].filter(Boolean).join(' · ')}</p>
+                {review ? showFields.map(key =>
+                  <p key={key}>{fieldLabels[key]} · {manual[key] ? manual[key] + ' · ' : ''}{originLabels[review[key]]}</p>
+                ) : <p>{[manual.house, manual.designer, manual.season, manual.year, manual.collection].filter(Boolean).join(' · ')}</p>}
                 {manual.description && <p>{manual.description}</p>}
                 {Object.entries(manual.metadata).map(([key,value]) => <p key={key}><strong>{key}:</strong> {value}</p>)}
                 {manual.headings.map((heading, i) => <p key={'h'+i}><strong>{heading}</strong></p>)}
@@ -385,7 +390,7 @@ export function HarvesterWorkspace({ section, userId }: { section: Section; user
     </>}
     {data && section === 'references' && <>
       <div className="harvester-filters">
-        <label>Search this page<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); }} placeholder="Title, designer, attribution…" /></label>
+        <label>Search this page<input disabled={!!action} value={filter} onChange={event => { setFilter(event.target.value); }} placeholder="Title, house, season, designer…" /></label>
         <label>Source<select disabled={!!action} value={sourceFilter} onChange={event => { setSourceFilter(event.target.value); }}><option value="all">All sources</option>{data.sources.map(source => <option value={source.id} key={source.id}>{source.name}</option>)}</select></label>
         <label>Dress or footwear tag on this page<select disabled={!!action} value={tagFilter} onChange={event => { setTagFilter(event.target.value); }}>
           <option value="">All tags</option>{pageTagIds.map(id => <option key={id} value={id}>{glossaryTermById.get(id)?.name ?? id}</option>)}

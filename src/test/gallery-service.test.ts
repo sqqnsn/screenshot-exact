@@ -73,6 +73,8 @@ describe('Cloudflare Browser Run gallery bridge', () => {
     const script = JSON.parse(String(request?.body));
     expect(script.library).toBe('playwright');
     expect(script.code).toContain('function walkGallery(');
+    expect(script.code).toContain('function readShowFacts(');
+    expect(script.code).not.toMatch(/^\s*(import|export)\s/m);
     expect(script.code).not.toContain(cloudflare.CLOUDFLARE_BROWSER_RUN_TOKEN);
     expect(reply).toMatchObject({ ok: true, slidesRead: 3, warnings: ['Repeated slide'], stoppedBecause: 'repeat' });
     if (reply.ok) {

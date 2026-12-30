@@ -1,3 +1,5 @@
+import { readShowFacts, showKeys } from '../../../services/vogue-browser/show-facts.mjs';
+import { suggestShow, type Suggestions } from './show-metadata';
 import { MAX_HTML_BYTES } from './html-limits';
 
 // Offline extraction of user-supplied HTML. Never attach parsed nodes to the live DOM.
@@ -15,6 +17,8 @@ export type ExtractedPage = {
   year: string | null; collection: string | null;
   metadata: Record<string, string>; headings: string[]; excerpts: string[];
   images: ExtractedImage[]; truncated: boolean;
+  // Keep source fields intact until the user confirms the review.
+  suggestions: Suggestions;
 };
 const clean = (value: unknown, max = 500) =>
   typeof value === 'string' || typeof value === 'number'
@@ -81,39 +85,15 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
   const template = document.createElement('template');
   template.innerHTML = html;
   const root = template.content;
-  const meta = new Map<string, string>();
-  const factualKeys = ['designer', 'house', 'brand', 'fashion:designer', 'fashion:house', 'season',
-    'fashion:season', 'year', 'fashion:year', 'collection', 'collection-name', 'collectionname',
-    'fashion:collection', 'runwaylocation', 'location', 'photographer', 'credit', 'datepublished'];
-  for (const el of root.querySelectorAll('meta[content]')) {
-    const key = (el.getAttribute('name') || el.getAttribute('property') || el.getAttribute('itemprop') || '').toLowerCase();
-    const value = clean(el.getAttribute('content'), 1000);
-    if (key && value && !meta.has(key)) meta.set(key, value);
-  }
+  const { title, description, fields } = readShowFacts(showKeys, root, allowTextRetention);
   const metadata: Record<string, string> = {};
-  for (const key of factualKeys) { const value = meta.get(key); if (value) metadata[key] = value; }
-  const pick = (...keys: string[]) => keys.map(k => metadata[k] || meta.get(k)).find(Boolean) ?? null;
-  let title = pick('og:title', 'twitter:title') || clean(root.querySelector('title')?.textContent);
-  let description = allowTextRetention ? pick('description', 'og:description', 'twitter:description') : null;
-  const inspect = (value: unknown, depth = 0): void => {
-    if (depth > 3 || !value || typeof value !== 'object') return;
-    if (Array.isArray(value)) { value.slice(0, 50).forEach(v => inspect(v, depth + 1)); return; }
-    const item = value as Record<string, unknown>;
-    const kind = Array.isArray(item['@type']) ? item['@type'].join(' ') : String(item['@type'] ?? '');
-    if (!kind || /Collection|WebPage|FashionShow|Event|Article/i.test(kind)) {
-      for (const [k, v] of Object.entries(item)) {
-        const key = k.toLowerCase(), text = clean(v, 1000);
-        if (factualKeys.includes(key) && text && !metadata[key]) metadata[key] = text;
-      }
-      title ||= clean(item['headline']);
-      if (allowTextRetention) description ||= clean(item['description'], 1000);
-    }
-    if (Array.isArray(item['@graph'])) inspect(item['@graph'], depth + 1);
-  };
-  for (const script of Array.from(root.querySelectorAll('script[type="application/ld+json"]')).slice(0, 20)) {
-    const raw = script.textContent ?? '';
-    if (raw.length <= 200000) try { inspect(JSON.parse(raw)); } catch { /* malformed metadata */ }
+  for (const [key, value] of fields) {
+    // The reader keeps up to two distinct claims per key. Preserve both
+    // in the existing string map when a source disagrees with itself.
+    metadata[key in metadata ? key + '[2]' : key] = value;
   }
+  const pick = (...keys: string[]) => keys.map(k => metadata[k]).find(Boolean) ?? null;
+  const suggestions = suggestShow({ fields, title }, base);
   const groups: { image: ExtractedImage; variants: Variant[] }[] = [];
   const tags = root.querySelectorAll('img');
   for (const [i, img] of Array.from(tags).slice(0, 500).entries()) {
@@ -167,7 +147,7 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
       .map(el => clean(el.textContent, max)).filter((s): s is string => !!s)
   )].slice(0, limit);
   return {
-    pageUrl: base, title, description,
+    pageUrl: base, title, description, suggestions,
     house: pick('house', 'fashion:house', 'brand'), designer: pick('designer', 'fashion:designer'),
     season: pick('season', 'fashion:season'), year: pick('year', 'fashion:year'),
     collection: pick('collection', 'collection-name', 'collectionname', 'fashion:collection'),

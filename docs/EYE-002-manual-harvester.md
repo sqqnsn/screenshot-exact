@@ -1,6 +1,15 @@
 # EYE-002 — Manual Harvester
 
-## Workflow
+## Review a runway import
+
+1. Open Sources & imports. Retrieve a full Vogue gallery, retrieve the static page, or read saved HTML. The gallery reader captures the collection page before opening its slideshow. Older gallery services can still provide a title and URL.
+2. Under **Review show details**, check the fashion house, season and year, collection, and designer. A documented field comes from a page tag or structured data. Other suggestions come from a runway title or a recognized Vogue URL. The importer never treats a house, photographer or article author as a designer.
+3. Compare any conflicting evidence. A single documented value takes priority. Conflicting suggestions or competing documented values leave a field blank. Edit or clear any field. Correcting the house or season clears a suggested collection name that used the old value. **Use documented only** drops suggestions and manual edits. **Reset details** restores the initial preview.
+4. Select the photos and storage options. **Confirm details & import** applies the visible values to those photos only. Check the result under Saved sources → Extracted page metadata. The reference retains its own source, look number, credit and rights status.
+
+The new review applies to newly prepared imports. Previously saved source packages and jobs keep their original values when resumed. No backfill or schema migration is involved. The rules store the season with its year when available, the collection name, and the origin of each reviewed field. The original page title and structured metadata stay separate from manual edits.
+
+## Wikimedia Commons workflow
 
 1. Sign in, open Sources & imports, and save a Wikimedia Commons category source.
 2. Choose 10 maximum files, a 3-second request interval and eligible image retention (defaults).

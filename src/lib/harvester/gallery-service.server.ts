@@ -1,3 +1,4 @@
+import { showKeys } from '../../../services/vogue-browser/show-facts.mjs';
 import { requestCloudflareGallery, type CloudflareEnv } from './cloudflare-gallery.server';
 
 type Env = CloudflareEnv & { VOGUE_GALLERY_SERVICE_URL?: string | undefined; VOGUE_GALLERY_SERVICE_TOKEN?: string | undefined };
@@ -6,6 +7,7 @@ type GalleryImage = {
   credit: string | null; caption: string | null; alt: string | null; sourceOrder: number;
 };
 export type GalleryReply = {
+  fields?: [string, string][];
   ok?: boolean; pageUrl?: string; title?: string; images?: GalleryImage[]; warnings?: string[];
   stoppedBecause?: string; slidesRead?: number;
   diagnostics?: { viewAllSelector?: string | null; nextSelector?: string | null; stoppedBecause?: string; slidesRead?: number };
@@ -102,7 +104,15 @@ function formatGallery(pageUrl: string, data: GalleryReply, httpOk: boolean): Ga
   }
   if (!figures.length) return fail('NO_IMAGES_FOUND', 'No supported Vogue images were returned. Check the browser service selector diagnostics.', warnings);
   const title = typeof data.title === 'string' ? data.title.slice(0, 500) : 'Vogue collection';
-  const html = '<!doctype html><html><head><title>' + escapeHtml(title) + '</title></head><body><main>' +
+  // Older services send only a title. Never insert returned markup or
+  // arbitrary tag names into the inert gallery document.
+  const fields = Array.isArray(data.fields) ? data.fields.slice(0, showKeys.length * 2).map(pair => {
+    if (!Array.isArray(pair)) return '';
+    const [key, value] = pair;
+    if (!showKeys.includes(key) || typeof value !== 'string') return '';
+    return '<meta name="' + key + '" content="' + escapeHtml(value.slice(0, 1000)) + '">';
+  }).join('') : '';
+  const html = '<!doctype html><html><head><title>' + escapeHtml(title) + '</title>' + fields + '</head><body><main>' +
     figures.join('') + '</main></body></html>';
   return { ok: true, pageUrl, html, warnings, stoppedBecause: data.stoppedBecause || 'unknown',
     slidesRead: Number.isFinite(data.slidesRead) ? Number(data.slidesRead) : 0,

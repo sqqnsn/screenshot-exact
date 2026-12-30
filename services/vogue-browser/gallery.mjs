@@ -1,3 +1,5 @@
+import { readShowFacts, showKeys } from './show-facts.mjs';
+
 // Browser-independent traversal. The port owns navigation and DOM access.
 export function collectionUrl(input) {
   try {
@@ -42,6 +44,8 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
   let slidesRead = 0, stoppedBecause = 'max-slides', viewAllSelector = null, nextSelector = null;
   const galleryTotals = new Set();
   await port.open(url);
+  // The slideshow can replace the title and remove the show metadata.
+  const facts = await port.metadata?.();
   viewAllSelector = await port.viewAll();
   if (viewAllSelector) await port.wait(Math.min(pacingMs, 1500));
   if (!viewAllSelector) warnings.push('No verified runway slideshow link was found.');
@@ -104,6 +108,7 @@ export async function walkGallery(port, url, { maxSlides = 200, deadlineMs = 900
     message: 'No supported gallery images were found. Check the selector diagnostics.', warnings,
     diagnostics: { viewAllSelector, nextSelector, stoppedBecause, slidesRead } };
   return { ok: true, images, slidesRead, stoppedBecause, warnings,
+    title: facts?.title ?? 'Vogue collection', fields: facts?.fields ?? [],
     diagnostics: { viewAllSelector, nextSelector } };
 }
 
@@ -297,7 +302,11 @@ export async function createPlaywrightPort(browser) {
         return null;
       },
       async wait(ms) { await page.waitForTimeout(ms); },
-      async metadata() { return page.title().catch(() => 'Vogue collection'); },
+      async metadata() {
+        return page.evaluate(readShowFacts, showKeys).catch(async () => ({
+          title: await page.title().catch(() => null), fields: [],
+        }));
+      },
       async close() { await context.close().catch(() => {}); },
     };
   } catch (error) { await context.close().catch(() => {}); throw error; }

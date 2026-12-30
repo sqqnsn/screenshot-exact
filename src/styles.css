@@ -51,6 +51,13 @@ main { max-width: 1600px; padding: 46px 43px 0; margin: 0 auto; }.page-heading {
 .harvester { min-width: 0; }
 .harvester > .page-heading { margin-bottom: 26px; }
 .harvester-panel, .harvester-reference { background: var(--card); border: 1px solid var(--border); min-width: 0; padding: 20px; }
+.show-review { min-width: 0; display: grid; gap: 12px; border: 1px solid var(--border); padding: 14px; }
+.show-review legend { padding: 0 6px; color: var(--foreground); font: 20px var(--font-editorial); }
+.show-review label span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; color: var(--foreground); }
+.show-review label small { font-size: 11px; }
+.harvester-panel .show-review p { font-size: 12px; margin: 0; }
+.harvester-panel .show-review .show-review-warning { color: var(--highlight); margin-top: 5px; }
+.show-review .harvester-link { font-size: 12px; cursor: pointer; }
 .harvester-source-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; gap: 24px; }
 .harvester-form-row, .harvester-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .harvester-panel small, .harvester-panel p, .harvester-reference-body p { color: var(--muted-foreground); line-height: 1.65; overflow-wrap: anywhere; }

@@ -1,0 +1,50 @@
+import { webcrypto } from 'node:crypto';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { HarvesterHtmlImport } from '@/components/harvester-html-import';
+import type { SourceInput } from '@/lib/harvester/contracts';
+
+vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock('@/lib/vogue-import.functions', () => ({ importVoguePage: vi.fn() }));
+vi.mock('@/lib/vogue-gallery.functions', () => ({
+  importVogueGallery: async ({ data }: { data: { pageUrl: string } }) => ({
+    ok: true, pageUrl: data.pageUrl, warnings: [], slidesRead: 2, stoppedBecause: 'gallery-complete',
+    diagnostics: { viewAllSelector: null, nextSelector: null },
+    html: '<title>Aster Spring 2028 Ready-to-Wear Fashion Show | Vogue</title>' +
+      '<figure data-look-number="4"><img src="/one.jpg" alt="Caption"></figure>' +
+      '<figure data-look-number="7"><img src="/two.jpg"></figure>',
+  }),
+}));
+
+afterEach(() => { vi.unstubAllGlobals(); });
+
+it('reviews one show, preserves edits and selection across text options, and saves only on confirmation', async () => {
+  vi.stubGlobal('crypto', webcrypto);
+  const onSave = vi.fn(async (_source: SourceInput) => {});
+  render(<HarvesterHtmlImport onSave={onSave} disabled={false} />);
+  fireEvent.change(screen.getByLabelText('Collection URL'), {
+    target: { value: 'https://www.vogue.com/fashion-shows/spring-2028-ready-to-wear/aster' },
+  });
+  fireEvent.click(screen.getByText('Retrieve full Vogue gallery'));
+  const house = await screen.findByRole('textbox', { name: 'Fashion house' });
+  expect(house).toHaveValue('Aster');
+  fireEvent.click(screen.getByText('Use documented only'));
+  expect(house).toHaveValue('');
+  fireEvent.click(screen.getByText('Reset details'));
+  expect(house).toHaveValue('Aster');
+  const designer = screen.getByRole('textbox', { name: 'Designer' });
+  expect(designer).toHaveValue('');
+  fireEvent.change(designer, { target: { value: 'M. River' } });
+  fireEvent.click(screen.getByText('Review or change selected images'));
+  fireEvent.click(screen.getByLabelText(/Look 7 · runway/));
+  fireEvent.click(screen.getByText('Text options'));
+  fireEvent.click(screen.getByLabelText('Include page captions and short excerpts'));
+  expect(designer).toHaveValue('M. River');
+  expect(onSave).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm details & import 1' }));
+  await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+  expect(onSave.mock.calls[0]![0].rules.package_records).toMatchObject([
+    { fashion_house: 'Aster', designer: 'M. River', season: 'Spring 2028', look_number: 4, extraction: { alt: 'Caption' } },
+  ]);
+  await waitFor(() => expect(screen.queryByText('Review show details')).toBeNull());
+});

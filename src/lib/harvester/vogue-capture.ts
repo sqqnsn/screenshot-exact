@@ -1,3 +1,5 @@
+import factsSource from '../../../services/vogue-browser/show-facts.mjs?raw';
+
 // Runs only when the user activates the bookmark on an open Vogue gallery.
 // The capture stays in the browser and is downloaded as a local HTML file.
 const captureScript = String.raw`(function () {
@@ -5,6 +7,8 @@ const captureScript = String.raw`(function () {
     alert('Open a Vogue Runway collection first.'); return;
   }
   if (document.getElementById('the-eye-capture')) return;
+  ${factsSource.replace(/^export /gm, '')}
+  const facts = readShowFacts(showKeys);
   const photos = new Map();
   const savedKeys = new Set();
   let batches = 0;
@@ -107,19 +111,13 @@ const captureScript = String.raw`(function () {
   save.onclick = () => {
     scan();
     if (!photos.size) { status.textContent = 'No new photos. Scroll or click to continue, or close the capture.'; return; }
-    const doc = document.implementation.createHTMLDocument(document.title);
+    const doc = document.implementation.createHTMLDocument(facts.title || document.title);
     const marker = doc.createElement('meta');
     marker.name = 'the-eye-gallery-capture'; marker.content = '1';
     doc.head.append(marker);
-    const allowedMeta = new Set(['designer', 'house', 'brand', 'fashion:designer', 'fashion:house', 'season',
-      'fashion:season', 'year', 'fashion:year', 'collection', 'collection-name', 'collectionname',
-      'fashion:collection', 'runwaylocation', 'location', 'photographer', 'credit', 'datepublished', 'og:title']);
-    for (const original of document.querySelectorAll('meta[content]')) {
-      const key = original.getAttribute('name') || original.getAttribute('property') || original.getAttribute('itemprop') || '';
-      const value = original.getAttribute('content') || '';
-      if (!allowedMeta.has(key.toLowerCase()) || !value) continue;
+    for (const [key, value] of facts.fields) {
       const meta = doc.createElement('meta');
-      meta.name = key.toLowerCase(); meta.content = value.slice(0, 1000); doc.head.append(meta);
+      meta.name = key; meta.content = value; doc.head.append(meta);
     }
     const main = doc.createElement('main');
     doc.body.append(main);

@@ -5,12 +5,9 @@ import { importVogueGallery } from '@/lib/vogue-gallery.functions';
 import { VOGUE_CAPTURE_BOOKMARKLET } from '@/lib/harvester/vogue-capture';
 import { MAX_HTML_BYTES } from '@/lib/harvester/html-limits';
 import { extractPage, type ExtractedPage } from '@/lib/harvester/extract-page';
-import { sourceInput, allowedMediaUrl, allowedVogueMediaUrl, type SourceInput } from '@/lib/harvester/contracts';
-
-async function stableId(value: string) {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
-}
+import { buildReviewedImport } from '@/lib/harvester/reviewed-import';
+import { documentedOnly, fieldLabels, fieldLimits, originLabels, reviewShow, showFields, type Edits } from '@/lib/harvester/show-metadata';
+import { allowedMediaUrl, allowedVogueMediaUrl, type SourceInput } from '@/lib/harvester/contracts';
 
 function CandidatePreview({ image, pageUrl }: {
   image: ExtractedPage['images'][number]; pageUrl: string;
@@ -38,6 +35,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [retainImages, setRetainImages] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [result, setResult] = useState<ExtractedPage | null>(null);
+  const [edits, setEdits] = useState<Edits>({});
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -45,7 +43,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [showBookmark, setShowBookmark] = useState(false);
   const [bookmarkCopied, setBookmarkCopied] = useState(false);
 
-  function reset() { setResult(null); setSelected([]); setError(''); setGalleryInfo(null); }
+  function reset() { setResult(null); setEdits({}); setSelected([]); setError(''); setGalleryInfo(null); }
   function showExtraction(inputHtml: string, inputUrl: string, keepText = retainText) {
     reset();
     try {
@@ -89,35 +87,17 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     } finally { setBusy(false); }
   }
   async function save() {
-    if (!result || !selected.length || selected.length > 100 || busy) return;
+    if (!result || !selected.length || selected.length > 100 || busy || disabled) return;
     setBusy(true); setError('');
     try {
-      const { images, ...page } = result;
-      const label = (page.collection || page.title || 'Collection references').slice(0, 160);
-      const records = await Promise.all(images.filter(img => selected.includes(img.sourceOrder)).map(async img => ({
-        external_id: await stableId(img.url + '|' + (img.lookNumber ?? 'unknown') + '|' + img.role),
-        title: (label + (img.lookNumber ? ' · Look ' + img.lookNumber : ' · Image candidate ' + img.sourceOrder)).slice(0, 500),
-        source_url: page.pageUrl, image_url: img.url,
-        description: img.caption || undefined,
-        fashion_house: page.house?.slice(0, 200), designer: page.designer?.slice(0, 200),
-        collection: page.collection?.slice(0, 200), season: page.season?.slice(0, 100),
-        look_number: img.lookNumber ?? undefined, attribution: img.credit || 'Credit not documented',
-        license: 'Unconfirmed', license_url: '',
-        extraction: { sourceOrder: img.sourceOrder, occurrences: img.occurrences, role: img.role,
-          ambiguous: img.ambiguous, width: img.width, displayWidth: img.displayWidth,
-          displayHeight: img.displayHeight, alternativeUrls: img.alternativeUrls, alt: img.alt, caption: img.caption },
-      })));
-      const source = sourceInput.parse({
-        name: label, adapter: 'package', query: label, schedule: 'manual', interval_seconds: 2,
-        retain_images: retainImages, require_attribution: true, enabled: true,
-        rules: { max_items: records.length, manual_html: page, package_records: records },
-      });
+      const source = await buildReviewedImport(result, edits, selected, retainImages);
       await onSave(source);
       setHtml(''); setPageUrl(''); setRetainText(false); setRetainImages(false); setManualOpen(false); reset();
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save the import.'); }
     finally { setBusy(false); }
   }
 
+  const review = result && reviewShow(result.suggestions, edits);
   return <div className="archive-form harvester-panel">
     <h2>Import a collection</h2>
     <label>Collection URL<input type="url" value={pageUrl} maxLength={4096} disabled={busy}
@@ -174,9 +154,33 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     </details>
 
     {error && <p className="harvester-error" role="alert">{error}</p>}
-    {result && <div className="harvester-list">
+    {result && review && <div className="harvester-list">
       <strong>{result.title || 'Untitled page'}</strong>
-      <p>{[result.house, result.designer, result.season, result.year, result.collection].filter(Boolean).join(' · ') || 'Collection metadata not documented'}</p>
+      <fieldset className="show-review" disabled={busy}>
+        <legend>Review show details</legend>
+        <p>These details apply to every selected photo. Edit suggestions or clear a field to leave it unknown.</p>
+        {showFields.map(key => {
+          const suggestion = result.suggestions[key];
+          const { value, origin } = review[key];
+          return <div key={key}>
+            <label>
+              <span>{fieldLabels[key]} <small>{originLabels[origin]}</small></span>
+              <input type="text" aria-label={fieldLabels[key]} maxLength={fieldLimits[key]}
+                value={edits[key] ?? value} placeholder="Unknown"
+                onChange={event => setEdits({ ...edits, [key]: event.target.value })} />
+            </label>
+            {key === 'collection' && edits.collection === undefined && origin === 'cleared' &&
+              <p className="show-review-warning">The suggested name used the previous house or season. Enter a new name if known.</p>}
+            {!!suggestion.alternatives.length && <p className="show-review-warning">
+              Check {fieldLabels[key].toLowerCase()} · {suggestion.alternatives.map(e => originLabels[e.origin] + ' “' + e.value + '”').join(' · ')}
+            </p>}
+          </div>;
+        })}
+        <div className="harvester-actions">
+          <button type="button" className="secondary-button" onClick={() => setEdits(documentedOnly(result.suggestions))}>Use documented only</button>
+          <button type="button" className="harvester-link" onClick={() => setEdits({})}>Reset details</button>
+        </div>
+      </fieldset>
       {!!result.images.length && <div aria-label="Collection preview"
         style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(90px,1fr))',gap:8}}>
         {result.images.slice(0,6).map(img => <CandidatePreview key={img.url} image={img} pageUrl={result.pageUrl} />)}
@@ -218,11 +222,18 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
           onChange={e => {
             const checked = e.target.checked;
             setRetainText(checked);
-            if (html) showExtraction(html, pageUrl.trim(), checked);
+            // Changing text permissions must not reset the review or image selection.
+            try {
+              setResult(extractPage(html, pageUrl.trim(), checked));
+              setError('');
+            } catch (err) {
+              setRetainText(!checked);
+              setError(err instanceof Error ? err.message : 'Unable to read this HTML.');
+            }
           }} />Include page captions and short excerpts</label>
       </details>
       <button type="button" className="primary-button" disabled={disabled || busy || !selected.length}
-        onClick={() => void save()}>{busy ? 'Starting import…' : `Import ${selected.length} references`}</button>
+        onClick={() => void save()}>{busy ? 'Starting import…' : `Confirm details & import ${selected.length}`}</button>
       <small>Keep the Harvester open while the import runs.</small>
     </div>}
   </div>;
