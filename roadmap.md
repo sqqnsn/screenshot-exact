@@ -1,22 +1,69 @@
-# The Eye — Phase I
+# The Eye — development roadmap
 
-- [x] Read the brief and preserve scope and approval constraints.
-- [ ] Account-only sign-in and owner-scoped archive foundation — Cloud approved; in progress.
-- [ ] Authorized imagery — use Kevin’s images later; no generation.
-- [x] Prepare and verify dark archive navigation, dashboard, demo metadata search/filtering, collection details and visible unconfigured states on desktop and mobile.
-- [ ] Manual record creation, image import, crop editing, notes, favorites and boards — awaiting private storage setup.
-- [ ] Persistent search, jobs, rights-aware CSV/JSON/Markdown exports — awaiting private storage setup.
-- [ ] Verify authenticated persistence and authorization — awaiting private storage setup.
-- [ ] The Harvester: verified open-access source adapters, automated acquisition and deduplication.
-- [ ] The Harvester: private source rules and monitored, pausable, retryable jobs.
-- [ ] The Harvester: configurable retrieval schedules, attribution and media-retention permissions.
-- [ ] Prioritize contemporary runway through sources with verified automated access and image-retention rights; historical museums optional.
+**Private alpha · 29 December 2026**
 
-## Library v1
-- [x] Private collection assignments and non-destructive removal.
-- [x] Reuse reference selection and show collection galleries with documented ordering.
-- [x] Essential validation and basic smoke check — creation, assignment, mobile link-only gallery and removal passed; temporary data cleaned up. Actual retained-image previews not exercised (no existing acquired images).
+Working branch `dev/eye-002-manual-harvester`. This is the current planning document for the private archive. Feature claims describe that branch. The [changelog](CHANGELOG.md) links to the corresponding code changes. Deployment and live verification are tracked separately.
 
-## EYE-020 — Runway comparison
-- [x] Add imported-only comparison with independent look/photo controls and existing source metadata.
-- [x] Focused comparison check and basic build validation — seven tests passed; live Look 12 → 45, swap, mobile, exit and reopen verified.
+## Status
+
+| Status | Meaning |
+| --- | --- |
+| Implemented | Code exists on the working branch. |
+| Verified | A named check has passed within its stated scope. |
+| Open | Work or acceptance criteria remain outstanding. |
+| Later | Deferred until the core research workflow is reliable. |
+
+## Phase I — Core research workflow
+
+| Area | Current state | Remaining work |
+| --- | --- | --- |
+| Foundation and access (EYE-001) | Implemented. Owner-scoped records, authenticated routes and a fictional public demo. Initial audit recorded. | Repeat two-user authorization, signed-media isolation and reload checks as features change. |
+| Acquisition (EYE-002, SRC-001–004) | Implemented. Manual Commons, saved HTML, static Vogue and browser gallery retrieval. Bounded jobs, optional retention, progress and delete controls. | Validate source reliability, partial results, rights and repeat-import deduplication with controlled live cases. |
+| Show metadata review | Implemented first pass in [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483). Capture landing-page facts, propose house/season/collection, preserve unknown designer and review before import. Six offline gallery checks passed at this revision. | Test real show imports through acquisition and persistence. Improve extraction only from observed failures. Existing data repair is deferred. |
+| Library (LIB-001) | Implemented. Private collections, assignment/removal, imported collection grouping, live overview and paginated references. Manual collection creation, assignment, mobile link-only gallery and removal previously passed. | Signed-in retained-image checks, same-number collision across shows in mixed manual collections, imported index/paging limits. |
+| Look viewer and comparison (EYE-020) | Implemented. Cross-page grouping, photo controls, side-by-side imported comparison and jump-to-look. Seven focused comparison tests and prior mobile swap/exit/reopen passed; jump selector has isolated verification. | Integrated signed-in validation including incomplete/unnumbered records and narrow screens. |
+| Research review (EYE-007) | Implemented. Read-only gaps for show fields, credits, look numbering and classification; scope is reported. | Improve workflow from a detected gap to a documented correction. Do not silently fill missing fields. |
+| Piece inventory (EYE-008–012) | Implemented. Per-reference piece records, normalized crops, linked photos, identity evidence and Worn with research. Isolated same-show matching checks passed. | Exercise real signed-in saves, concurrent edits, reload, deleted media and same-number/different-show rejection. |
+| Vocabulary and plates (GLOSSARY-001/002) | Implemented. Versioned footwear terms, dress atlas of 16 chapters and 209 studies with 641 illustrated variants. Initial three footwear studies added. | Reconcile external research and visual feedback. Verify rendered footwear plates and maintain stable IDs. Expand coverage incrementally. |
+| Exchange (EXPORT-001) | Implemented first version of selected vocabulary and reference metadata exports in JSON, CSV and Markdown. | Signed-in export smoke check, validated return/import workflow with conflict review, and backup/restore design. |
+| Navigation and usability | Implemented. Archive sections, recent activity, selection summaries and page/filter clearing. | Regression checks for mobile and cross-view selection as features grow. |
+
+## Next priorities
+
+### P0 — Make acquisition trustworthy
+
+1. Exercise the newly committed show-review flow with authorized runway cases, including ambiguous names, conflicts, missing designers and an incomplete gallery.
+2. Verify the confirmed values survive source creation, job execution, deduplication decisions and reload into structured reference fields. Check provenance and ensure photograph credits remain distinct from designer attribution.
+3. Resolve any observed parser or workflow defect. Use reproducible fixtures and explicit evidence whenever possible. Keep review per show and avoid bulk repair until approved.
+
+**Acceptance gate:** a selected show can be reviewed, imported into an isolated archive, reopened and found by its confirmed metadata. Unknown fields remain unknown. Unselected images and unrelated shows are excluded. No existing collection is rewritten as part of the extraction work.
+
+### P1 — Verify the complete research loop
+
+1. Check authorization and persistence for two test accounts, including retained previews, metadata writes and deletes.
+2. Test the path from a saved collection to look comparison, piece creation, photo linking, tagging, research review and selected export.
+3. Address mixed-show look grouping and collection/index limits. Confirm no cross-show or cross-owner associations are introduced.
+4. Make real gaps visible when review or acquisition is incomplete and preserve the source evidence.
+
+### P2 — Expand useful research capabilities
+
+- Design versioned, reviewable exchange imports for externally prepared taxonomy work. Validate stable IDs, source links, changes, conflicts and deletions before saving.
+- Reconcile the dress and footwear vocabularies with approved research, one coherent study at a time. Extend footwear plates and develop other garment taxonomies after review.
+- Evaluate image rights, source coverage, acquisition reliability and operating costs before adding additional adapters.
+- Consider saved crops, research notes, favorites and persistent boards according to actual use. Piece crops and evidence notes already exist. The public demo and future durable boards are separate.
+
+## Later
+
+- Unattended or scheduled acquisition, background workers and production-scale queues. The current runner is browser-driven.
+- Broader automatic image interpretation and classification, only after vocabulary and evidence rules are mature.
+- Backup/restore, historical data repair and wider indexing once the new-record workflow is dependable. Existing missing metadata should remain available for later review.
+- Public distribution or a licensed public-media catalog. Resolve access, rights, retention, attribution and privacy separately.
+
+## Verification record
+
+- Earlier live library smoke check covered assignments, removal and mobile link-only viewing. It did not exercise retained-image previews.
+- Earlier EYE-020 checks covered seven focused comparison tests and live look 12 to 45, swap, mobile, exit and reopening.
+- Earlier direct Cloudflare browser retrieval returned 59 numbered looks from the D&G Spring 2011 gallery; photographer credits were absent. This was a source retrieval check before the latest metadata review commit, without acquiring or modifying archive records.
+- Six offline gallery tests passed on [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483), including capture of show facts before slideshow navigation. This docs pass did not run an application build, live reimport or database tests.
+
+See [developer guide](docs/DEVELOPMENT.md#verification) for the repeatable check matrix. Update this roadmap when a feature lands, a check changes the evidence, or the user changes priorities. Keep dated changes in [CHANGELOG.md](CHANGELOG.md).

@@ -1,0 +1,137 @@
+# The Eye — developer guide
+
+Updated 29 December 2026 for `dev/eye-002-manual-harvester`. Read the [roadmap](../roadmap.md) for status and the [changelog](../CHANGELOG.md) for history.
+
+## Application boundaries
+
+The Eye is a research archive for VESPRÉ. TanStack Start supplies file-based routing and server functions. React and Tailwind supply the interface. Supabase provides authentication, owner-scoped data, row-level security (RLS) and private object storage through Lovable Cloud. External galleries and image services are accessed through controlled retrieval paths.
+
+| Layer | Entry points | Responsibility |
+| --- | --- | --- |
+| Routes | [src/routes](../src/routes), [authenticated archive](../src/routes/_authenticated/archive.tsx) | Addressable workspaces, authenticated layout and demo boundaries |
+| Archive UI | [archive-workspace](../src/components/archive-workspace.tsx), [private-archive](../src/components/private-archive.tsx) | Navigation, management and private records |
+| Library | [collection-library](../src/components/collection-library.tsx), [library functions](../src/lib/library.functions.ts), [library helpers](../src/lib/library.ts) | Saved and imported galleries, assignments, pages, looks and comparison |
+| Harvester | [harvester-workspace](../src/components/harvester-workspace.tsx), [harvester functions](../src/lib/harvester.functions.ts), [adapters](../src/lib/harvester) | Source configuration, import review, bounded acquisition and jobs |
+| Research | [research-completeness](../src/lib/research-completeness.ts), [pieces functions](../src/lib/pieces.functions.ts), [pieces](../src/lib/pieces.ts) | Missing-data reports, individual piece research, linked views and evidence |
+| Vocabulary | [footwear-glossary](../src/lib/footwear-glossary.ts), [dress-atlas](../src/lib/dress-atlas.ts), [footwear-plates](../src/lib/footwear-plates.ts) | Bundled terms, stable IDs, atlas and illustrations |
+| Exchange | [exports](../src/lib/exports), [export-dialog](../src/components/export-dialog.tsx) | Versioned file export and sharing review |
+
+The main signed-in workspace is `/archive?section=...`. Sections include overview, collections, references, pieces, sources, jobs, dresses, footwear and glossary. Public routes such as `/boards` still contain demo content. Do not use browser-local storage as the durable research database or leak signed-in state into a public SSR response.
+
+## Acquisition lifecycle
+
+~~~mermaid
+flowchart TD
+  A["Authorized source"] --> B["Acquire page or references"]
+  B --> C["Extract facts and photos"]
+  C --> D["Review one show and select images"]
+  D --> E["Save source and start manual job"]
+  E --> F["Adapter and validation"]
+  F --> G["Record and optional private media"]
+  G --> H["Private research library"]
+~~~
+
+### Retrieval paths
+
+- **Commons** uses the allowlisted category adapter in [commons.server.ts](../src/lib/harvester/commons.server.ts). The adapter checks attribution and supported rights conditions.
+- **Saved HTML and static Vogue retrieval** use [vogue.server.ts](../src/lib/harvester/vogue.server.ts), [vogue-capture.ts](../src/lib/harvester/vogue-capture.ts) and [extract-page.ts](../src/lib/harvester/extract-page.ts). The importer parses supported markup without executing arbitrary document scripts. HTML is capped at 40,000,000 bytes with up to 100 photo candidates.
+- **Interactive Vogue gallery** uses [gallery-service.server.ts](../src/lib/harvester/gallery-service.server.ts) and [cloudflare-gallery.server.ts](../src/lib/harvester/cloudflare-gallery.server.ts). The shared [gallery walker](../services/vogue-browser/gallery.mjs) limits the gallery to the supplied show and validates image URLs. It collects documented numbers when present and stops with warnings where traversal is partial.
+- The browser service supports either managed Cloudflare Browser Run or the self-hosted [Playwright service](../services/vogue-browser/README.md), with a Raspberry Pi deployment option in [PI-SETUP.md](../services/vogue-browser/PI-SETUP.md). A partial or empty result needs review. Access failures must not trigger a bypass.
+
+Cloudflare takes precedence when either server-side Cloudflare configuration variable is present. Provide both `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_BROWSER_RUN_TOKEN` for that path. Otherwise use a trusted HTTPS self-hosted endpoint with `VOGUE_GALLERY_SERVICE_URL` and `VOGUE_GALLERY_SERVICE_TOKEN`. Configuration presence does not prove provider access. Confirm current service limits and costs before doing live retrieval. Static and saved HTML flows can operate without the browser service.
+
+### Show facts and import review
+
+The workflow first landed in [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483). [show-facts.mjs](../services/vogue-browser/show-facts.mjs) shares the bounded extraction of explicit fields from page metadata and supported structured data. It captures the original collection page before opening the slideshow. The gallery result transports these facts to the HTML extraction path.
+
+[show-metadata.ts](../src/lib/harvester/show-metadata.ts) distinguishes documented fields, title/URL suggestions and conflicts. Only a recognized show format can supply suggestions. A house, author or credit cannot establish a designer. Compatible season and year evidence can be combined, while unresolved contradictions leave the value blank. Reviewers can change or clear fields, keep documented values only or reset the proposals. Changing house or season clears a dependent suggested collection label.
+
+[harvester-html-import.tsx](../src/components/harvester-html-import.tsx) provides the review and photo selection. [reviewed-import.ts](../src/lib/harvester/reviewed-import.ts) creates a manual package only on confirmation. Reviewed values flow to the selected photos' structured fields. The package preserves the original title and structured metadata, per-field review origins, photo source, look number, credit and rights status. Photographer credits are independent of designer evidence.
+
+There is no migration or historical backfill in this feature. Existing packages and resumed jobs retain their original values. The next acceptance step is a controlled live import with persistence and evidence checks. See [EYE-002](EYE-002-manual-harvester.md#review-a-runway-import) for the user workflow.
+
+### Jobs, image storage and rights
+
+The package and Commons adapters share the [processor](../src/lib/harvester/processor.server.ts) and [manual runner](../src/lib/harvester/manual-runner.ts). The open workspace invokes server steps serially at the configured interval, with a bounded run. Closing it stops requests from that client after a pending call. Resume, pause, retry and cancellation use persisted job state. There is currently no unattended background or scheduled runner.
+
+The image downloader validates allowed hosts, bounds reads and applies retention choices. Confirm that access and storage are authorized. When a photo cannot be retained, the source reference may remain link-only. Keep license, attribution, source URL and rights status independent of download success. A private preview does not grant public reuse rights.
+
+The [delete operations](../src/lib/harvester/delete.server.ts) keep job deletion separate from reference deletion, protect in-use assets and require jobs/references to be removed before their source. Confirm destructive operations and use temporary test fixtures for verification.
+
+## Data and identity
+
+| Entity | Storage or mechanism | Invariant |
+| --- | --- | --- |
+| Manual collection | `archive_collections` | Owner-scoped |
+| Collection assignment | `collection_references` | Removing an assignment preserves the acquired record |
+| Source and job | `harvester_sources` and `harvester_jobs` | Rules, package metadata and acquisition state are owner-scoped |
+| Acquired record | `harvester_records` | Source identifiers, documented facts, provenance and research |
+| Retained asset | `harvester_assets` and private `archive-images` bucket | Owner boundary and controlled signed preview |
+| Reference tags | `raw_metadata.the_eye_glossary_v1` | Stable term IDs and reference-level evidence |
+| Piece inventory | `raw_metadata.the_eye_pieces_v1` | Piece IDs, crops, linked photo evidence and identification notes |
+| Metadata revision | `raw_metadata.the_eye_metadata_revision` | Shared optimistic write check |
+
+Use authenticated server functions and database RLS for durable operations. [research-metadata.server.ts](../src/lib/research-metadata.server.ts) conditionally writes metadata revisions. Preserve unrelated keys when editing one namespace, and surface conflicts instead of silently replacing newer research.
+
+### Collection, look and piece identity
+
+Saved manual collections are assignments. Imported runway collections are derived from acquisition records, canonical collection identity and show metadata. Their current index is bounded to the latest 3,000 eligible records. Reference pages contain up to 50 records. The viewer can gather photos for a documented look across pages. Treat filter and page scope explicitly when counting, selecting or exporting.
+
+Keep documented look numbers distinct from source sequence and unknown numbering. Comparison and jump-to-look operate within imported collections. Mixed manually assigned collections can currently group the same numeric look from different shows. Resolve that grouping issue before treating mixed collections as a single show.
+
+A reference describes a photograph. A piece describes an individual observed garment or accessory. [pieces.ts](../src/lib/pieces.ts) validates identification/evidence state, term selections, normalized crop coordinates and photo relationships. Additional views must represent the same documented look in the same show; numeric equality alone is insufficient. Worn with research uses recorded relationships, rather than automated garment identification.
+
+### Research vocabulary and exchange
+
+- [Footwear data](GLOSSARY-001-footwear.md) preserves the source repository's term IDs and snapshot.
+- [Dress data](GLOSSARY-002-dresses.md) uses stable chapters and study IDs (for example `dress:D05.06`). A variation picture is a controlled illustration; the 641 illustrations are separate from the term count.
+- Initial footwear plates have synchronized worn and product views. Preserve visual geometry for independent comparisons and verify rendered designs before expanding the atlas.
+- Reference tags and piece-level terms are distinct. A research gap is an invitation to review evidence, rather than an automatic classification.
+- [Research completeness](../src/lib/research-completeness.ts) is read-only and exposes scope. It reports missing fields, evidence/credits and numbering issues without filling them.
+- [EXPORT-001](EXPORT-001.md) produces `the-eye.taxonomy` and `the-eye.references` JSON v1 plus CSV and Markdown. JSON retains stable IDs and vocabulary base revision. No media, private notes, signed previews or raw metadata are included. Citation links need explicit review. The export is an outgoing exchange format, with return/import and backup/restore still open.
+
+## Verification
+
+From the repository root with Bun and configured dependencies, run
+
+~~~sh
+bun install --frozen-lockfile
+bun run typecheck
+bun run lint
+bun run test
+bun run build
+bun audit
+~~~
+
+For the lightweight shared gallery tests, use Node 20 or later from the repository root.
+
+~~~sh
+node --test services/vogue-browser/gallery.test.mjs
+~~~
+
+For the local Chromium fixture see [browser service checks](../services/vogue-browser/README.md#checks). It uses an installed matching browser and is separate from an external Cloudflare retrieval.
+
+| Check | Acceptance evidence |
+| --- | --- |
+| Authentication and privacy | Two isolated users cannot view or alter one another's sources, references, pieces, collections or private previews. Public routes do not expose session data. Reload restores only the current user's data. |
+| Source acquisition | Authorized fixture with documented numbers, missing fields and a partial gallery. Check host allowlists, warnings, request bounds, retained/link-only result and retry. |
+| Show review | Landing-page evidence survives navigation. Title/URL suggestions are distinguishable from documented evidence; conflicts and unknown designers are correctable. Confirmed fields persist across job execution and reload. Other records are unchanged. |
+| Queue and deletions | Duplicate acquisition, pause/retry, cancellation and reload. Temporary references and assets are cleaned up without damaging other data. |
+| Collection and look viewer | More than one page, multi-photo looks, unknown numbers, mixed shows, swap, jump, exit/reopen, mobile and selection changes. |
+| Research | Save representative piece, crop, linked view and evidence. Reject different shows and stale writes. Reload and check independent namespaces remain intact. |
+| Taxonomy and export | IDs and source links resolve. Test selected and paged exports, output schemas, unsupported data omission and unsafe CSV/link guards. |
+| Offline quality | Relevant unit checks, typecheck, lint, build. Distinguish these from signed-in/end-to-end acceptance. |
+
+Existing test files live in [src/test](../src/test), including `show-metadata.test.ts`, `show-review.test.tsx`, `gallery-service.test.ts`, `look-comparison.test.tsx`, `library.test.ts`, `collection-library.test.tsx` and `private-archive.test.ts`. The service has its own tests. Tests committed to the repo may await execution. A later change can invalidate an earlier live check.
+
+When recording work, include revision, environment, command or steps, pass/fail outcome and remaining gaps. The six offline walker tests passed at [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483) during this documentation pass. No application build, live acquisition or new data write was made by this pass.
+
+## Change and handoff workflow
+
+1. Read [AGENTS.md](../AGENTS.md), verify branch and head, then inspect existing implementation before changing a feature.
+2. Pick a narrow roadmap item. Specify entry points, desired behavior, evidence and acceptance criteria.
+3. Respect Lovable-managed migrations, generated files and secrets. Avoid concurrent edits to the same files and preserve public Git history.
+4. Run proportionate checks. Use authorized isolated fixtures for changes that touch external sources or private data.
+5. Update the related feature documentation, roadmap and dated changelog. Record observed evidence and open work. A synced commit and a published deployment are distinct events.
+
+Do not put user archive images, signed links, credentials, personal annotations, live database extracts or raw private research in handoff artifacts.

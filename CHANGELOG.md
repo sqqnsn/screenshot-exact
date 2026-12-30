@@ -1,0 +1,53 @@
+# The Eye — development changelog
+
+Milestones on the working development branch. Dates are Pacific time (UTC−08:00 in December). Linked revisions are historical code evidence. Deployment and end-to-end checks are tracked independently. See [roadmap](roadmap.md) for the current plan and [developer guide](docs/DEVELOPMENT.md) for test instructions.
+
+## 29 December 2026
+
+| Change | Evidence and limits | Revision |
+| --- | --- | --- |
+| Show metadata capture and review | Captures facts before slideshow navigation, offers documented/title/URL evidence and review for selected photos. Existing packages and records remain unchanged. Six offline walker tests passed after the change. Signed-in import and persistence remain open. | [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483) |
+| Jump to look | Adds numbered-look selector within imported runway viewing. Isolated jump/previous/persistence checks reported; narrow-screen signed-in check remains open. | [`5b626621`](https://github.com/sqqnsn/screenshot-exact/commit/5b626621336167b4eab6418f412f87d61ae28627) |
+| Initial illustrated footwear studies | Three controlled studies with synchronized worn/product views and finishes. Visual validation and expansion remain open. | [`754c0b7d`](https://github.com/sqqnsn/screenshot-exact/commit/754c0b7da4b71ed8f59c147d781bac1698e6261c) |
+| Archive navigation and selection | Organizes sections and checkbox selection using stable IDs, selection summaries and page/filter reset. | [`21b3b6ae`](https://github.com/sqqnsn/screenshot-exact/commit/21b3b6aec7edd4387c1fa175689c42db0996e69a) |
+| EYE-008–012 piece research | Piece inventories, crop coordinates, linked views, evidence notes and outfit research. Isolated same-show pairing checks passed; signed-in save/reload needs verification. | [`0fa08605`](https://github.com/sqqnsn/screenshot-exact/commit/0fa08605e94dc091e242291ff1b1f2ff0a383eef) |
+| EYE-007 research completeness | Read-only reference and gallery gap report for metadata, classification, numbering and credits. Report scope is explicit. Historical gaps remain visible. | [`727d8928`](https://github.com/sqqnsn/screenshot-exact/commit/727d89288300f1ae6fae3dcb931d54d975c81286), [`70c831c9`](https://github.com/sqqnsn/screenshot-exact/commit/70c831c994d7b4154688c8986b4c42baf5061481) |
+| EYE-020 look comparison | Independent photo/look controls within an imported collection. Seven focused tests passed, with live mobile swap, exit and reopen previously recorded in the roadmap. | [`5b790d0a`](https://github.com/sqqnsn/screenshot-exact/commit/5b790d0a460556874d1ff72958aae3decebd5117) |
+| Documentation | Revised README, roadmap, developer guide, changelog and project maintenance guidance. No application code, schema or archive data changed in the documentation pass. | This update |
+
+An earlier direct Cloudflare browser check yielded 59 numbered looks from the D&G Spring 2011 gallery, with no documented photographer credit. This checked source traversal before the show-review change. No new archive import was performed in that check.
+
+## 28 December 2026
+
+| Change | Evidence and limits | Revision |
+| --- | --- | --- |
+| EXPORT-001 selected exports | Versioned JSON, CSV and Markdown for vocabulary and reference metadata. Private payloads and unchecked citation links are omitted. Return/import remains open. | [`3275fa8b`](https://github.com/sqqnsn/screenshot-exact/commit/3275fa8b9b5fd39eca507e8f6388ae79f59bec6e) |
+
+## 27 December 2026
+
+| Change | Evidence and limits | Revision |
+| --- | --- | --- |
+| Cross-page look viewer | Groups documented looks across reference pages; synthetic multi-page verification reported. Mixed manual collections still require show-aware grouping. | [`0542afc1`](https://github.com/sqqnsn/screenshot-exact/commit/0542afc1fb0f9084ca56b8a66f9814c989d72b01) |
+| Overview and Collections | Signed-in imported collections and recent activity replace placeholder content in those views. | [`13cbf51f`](https://github.com/sqqnsn/screenshot-exact/commit/13cbf51f2e15045c7d0c5076a497bcb54ea6b024) |
+| GLOSSARY-002 dress atlas | Independent illustrated vocabulary of 16 chapters, 209 studies and 641 variations with accessible study URLs and tags. Further source and taxonomy reconciliation remains open. | [`25fa6f6f`](https://github.com/sqqnsn/screenshot-exact/commit/25fa6f6f55f9f1f9378954194b5c5d52aef7461b) |
+| GLOSSARY-001 footwear vocabulary | Versioned VESPRÉ shoe-reference snapshot and manual reference tags; stable terms and evidence notes. | [`594a39c7`](https://github.com/sqqnsn/screenshot-exact/commit/594a39c7c9f51bb4de627617857c6c4cf7f9da24) |
+| LIB-001 collection browsing | Imported galleries and saved collections share private archive browsing and assignment controls. | [`2352a813`](https://github.com/sqqnsn/screenshot-exact/commit/2352a8134539eda1433e02674f92e0c2c0a88396), [`6e67f7f8`](https://github.com/sqqnsn/screenshot-exact/commit/6e67f7f8232e4f900150fcd70cd0c2625f1e276a) |
+| SRC-004 Cloudflare Browser Run | Connects the shared browser walker to Cloudflare and restricts traversal to the requested runway gallery. | [`35b93c00`](https://github.com/sqqnsn/screenshot-exact/commit/35b93c0045ec30c9747da6311a913611eacfb90f), [`e916d7b3`](https://github.com/sqqnsn/screenshot-exact/commit/e916d7b39b77520ac81be6c73e19999d7a52462a) |
+
+## 26 December 2026
+
+| Change | Evidence and limits | Revision |
+| --- | --- | --- |
+| SRC-003 interactive gallery service | Shared Playwright gallery extraction, dynamic capture and reference pagination. Self-hosted/Pi setup documented. | [`19003f4f`](https://github.com/sqqnsn/screenshot-exact/commit/19003f4f97ddd647f561d07576496ebed1be291b), [`d93b4f67`](https://github.com/sqqnsn/screenshot-exact/commit/d93b4f678cae0715899e489ffe26c708f2127eb6), [`66fc2b37`](https://github.com/sqqnsn/screenshot-exact/commit/66fc2b37c87104d981266997f3a1f9bfac63b1a1) |
+| Collection acquisition workflows | Improved previews, optional retention, 40 MB HTML limit, bounded image retrieval and acquisition start after source save. | [`056a8afb`](https://github.com/sqqnsn/screenshot-exact/commit/056a8afbf8e09e168536aead8ff9ca326606490e), [`65c5baec`](https://github.com/sqqnsn/screenshot-exact/commit/65c5baec76b3db10814803bdf3448dc0abf2982a), [`d6f53945`](https://github.com/sqqnsn/screenshot-exact/commit/d6f539450ab923acdd7e00b4bc0b634d65aa10b3), [`f0c9a905`](https://github.com/sqqnsn/screenshot-exact/commit/f0c9a90580848aa4424bfb51075fa693e240cc80) |
+| SRC-001 and saved HTML | Vogue static retrieval and offline HTML extraction. Dynamic galleries may require the browser path. | [`148b6bcc`](https://github.com/sqqnsn/screenshot-exact/commit/148b6bcc6363592c72759027fef3a01303166181), [`e1de55c4`](https://github.com/sqqnsn/screenshot-exact/commit/e1de55c46fd2ffa268fc6d8e2e94aec8d61806ae) |
+| Library v1 and look viewer | Private collection assignment/removal and first gallery viewer. Previous smoke checks covered creation, assignment, mobile link-only viewing and removal; retained-image previews remained open. | [`d535c8d0`](https://github.com/sqqnsn/screenshot-exact/commit/d535c8d0074b8bad042e1f31a0e68e61f4125cac), [`e90f0311`](https://github.com/sqqnsn/screenshot-exact/commit/e90f0311c8f1ff2107534fe2bf941bcac58a8e3e) |
+
+## 25 December 2026
+
+| Change | Evidence and limits | Revision |
+| --- | --- | --- |
+| Delete controls | Confirmed single/bulk reference deletion and controlled job/source removal. | [`cd3d060d`](https://github.com/sqqnsn/screenshot-exact/commit/cd3d060d4fe53dce68eec519221fa2fe5d2bc62e), [`ec3b38ac`](https://github.com/sqqnsn/screenshot-exact/commit/ec3b38ac635ba5735c0040cffc0d09e05346c706) |
+| EYE-002 manual Harvester | Sources, jobs and private references connected to a browser-driven serial runner. Isolated runner assertions passed; unattended schedules remain deferred. | [`478133da`](https://github.com/sqqnsn/screenshot-exact/commit/478133da48afdacde3032315831ea71dbd3ccabf) |
+| EYE-001 initial audit | Repository and owner-boundary hardening. See the [historical audit](docs/EYE-001-audit.md) for original checks and unresolved live verification. | [`bce311ee`](https://github.com/sqqnsn/screenshot-exact/commit/bce311eeb121de187f058e24a9eb4607b3fd4541) |
+| Archive foundation | Fictional public interface, explicit setup and permission gates; Lovable Cloud enabled. Initial desktop/mobile demo verification recorded. | [`bab3f744`](https://github.com/sqqnsn/screenshot-exact/commit/bab3f744a58bc0e9a43b12e553246681ab4edad7), [`14a377ed`](https://github.com/sqqnsn/screenshot-exact/commit/14a377edf71e10afd3ebb9bf1cad864726fb3996) |

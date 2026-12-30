@@ -1,36 +1,66 @@
 # The Eye — VESPRÉ
 
-Private fashion research archive and public fictional demo built with TanStack Start, Supabase and Lovable.
+A private, owner-scoped fashion research archive for studying runway looks, individual garments, construction, and visual vocabulary. The public demo uses fictional research records. The private archive is an early-stage research tool.
+
+## Current capabilities
+
+- Manually acquire authorized references from Wikimedia Commons, saved HTML and supported Vogue runway pages. Review show metadata before confirming new imports.
+- Browse imported runway collections, saved personal collections and paginated references. Inspect and compare documented looks, jump to a numbered look, and manage selections.
+- Annotate references with footwear and dress terms. Build individual piece inventories with crops, linked photographs, evidence notes and outfit relationships.
+- Review gaps in research metadata. Export selected vocabulary or reference metadata as JSON, CSV or Markdown.
+- Study the illustrated dress atlas, footwear vocabulary and initial original footwear plates.
+
+These features are implemented to varying degrees of verification. See the [roadmap](roadmap.md) for current limitations and upcoming work.
 
 ## Local development
 
-This repository commits a Bun lockfile. Use Bun for reproducible installs and keep that lockfile in sync with dependency changes.
+GitHub repository `sqqnsn/screenshot-exact` is linked to the Lovable project. As of 29 December 2026 the active development branch is `dev/eye-002-manual-harvester`. Check the connected branch and current revision before working.
 
-```sh
+The app uses TanStack Start, React, TypeScript, Vite, Tailwind, Supabase and Lovable Cloud. Use Bun and the committed lockfile.
+
+~~~sh
 git clone https://github.com/sqqnsn/screenshot-exact.git
 cd screenshot-exact
-git switch dev/eye-001-audit
+git switch dev/eye-002-manual-harvester
 bun install --frozen-lockfile
 bun run dev
-```
+~~~
+
+## Configuration
+
+- Browser configuration uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Server configuration uses `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. The tracked public configuration must remain free of private credentials.
+- Full Vogue gallery retrieval can use server-side `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_BROWSER_RUN_TOKEN`, or a self-hosted Playwright service with `VOGUE_GALLERY_SERVICE_URL` and `VOGUE_GALLERY_SERVICE_TOKEN`. The static and saved HTML workflows are separate.
+- Keep secrets in the managed secret store or ignored local overrides. Never add service-role credentials or browser-service tokens to the repository or a `VITE_` variable.
+- See the [developer guide](docs/DEVELOPMENT.md) and [browser service instructions](services/vogue-browser/README.md) for setup, boundaries and troubleshooting.
 
 ## Verification
 
-```sh
+~~~sh
 bun run typecheck
 bun run lint
 bun run test
 bun run build
 bun audit
-```
+~~~
 
-Do not treat a successful build as evidence of database authorization or live image acquisition. Test those separately with an isolated non-production database and two test users.
+A successful build is insufficient evidence of database authorization, storage permissions, source access or acquisition quality. Verify those separately using an isolated environment, authorized content and two test users where relevant. The browser service also has [offline and Chromium fixture checks](services/vogue-browser/README.md#checks).
 
-## Configuration and deployment safety
+## Working with GitHub and Lovable
 
-- The tracked `.env` contains only public Supabase configuration. Never add private keys, service-role credentials, cron secrets or database passwords to it, including variables prefixed with `VITE_`.
-- Use ignored local environment overrides and managed secrets, as appropriate.
-- Do not edit generated files or database migrations manually; see `AGENTS.md`.
-- Work in development branches. Pushing to Lovable's connected `main` branch syncs changes back to the editor. Do not force-push or deploy unverified changes.
+- Keep the connected branch working, and use fresh branches for risky work. Commits pushed to the branch connected to Lovable sync back to its editor. Never force-push or rewrite published history.
+- Follow [AGENTS.md](AGENTS.md), including Lovable's rules for managed database migrations, generated files, connectors and secrets.
+- Preserve ownership boundaries, private media, source attribution and the distinction between documented evidence and researcher interpretation. Public release and redistribution of acquired media require separate review.
+- Keep the documentation aligned with behavior. Record the verification actually performed.
 
-The current audit is documented in `docs/EYE-001-audit.md`.
+## Project documentation
+
+| Document | Purpose |
+| --- | --- |
+| [Roadmap](roadmap.md) | Current status, priorities and acceptance criteria |
+| [Developer guide](docs/DEVELOPMENT.md) | Architecture, data flows, invariants and verification |
+| [Changelog](CHANGELOG.md) | Dated development milestones and commit evidence |
+| [EYE-001 audit](docs/EYE-001-audit.md) | Initial security audit and its historical verification limits |
+| [EYE-002 Harvester](docs/EYE-002-manual-harvester.md) | Manual import workflow and show review |
+| [Footwear vocabulary](docs/GLOSSARY-001-footwear.md) | Source snapshot and term IDs |
+| [Dress atlas](docs/GLOSSARY-002-dresses.md) | Plate structure, scope and tagging |
+| [Export formats](docs/EXPORT-001.md) | Selection, versioned schemas and sharing precautions |

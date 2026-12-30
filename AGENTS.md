@@ -35,3 +35,11 @@ use the editor.
 
 - Private collection RPCs use generated Cloud auth middleware and owner-scoped RLS; keep demos on public routes and durable research under the managed _authenticated layout to avoid SSR session leakage.
 - The Harvester adapters live under src/lib/harvester; only allowlisted source and image hosts may be fetched. Preserve source and attribution metadata when retaining images.
+
+## Project maintenance
+
+- Read [roadmap.md](roadmap.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before planning substantial changes. Check the current connected branch and preserve concurrent work.
+- When behavior changes, update the affected developer or feature documentation and add a dated entry to [CHANGELOG.md](CHANGELOG.md). Keep [README.md](README.md) accurate for setup and navigation.
+- Distinguish implementation from verified behavior. Record the exact checks run, their scope and outstanding acceptance criteria. Avoid treating an old test, a build or a source retrieval as proof of end-to-end persistence.
+- Keep extraction evidence, source attribution, reviewed fields, reference tags and individual piece evidence distinct. Leave unknown fields unfilled unless supported and reviewed. Historical data repair is separate from changes to the new-import workflow.
+- Keep changes scoped and reviewable. Preserve stable taxonomy IDs and unrelated metadata. Do not write to production data or run chargeable acquisition merely to update documentation.
