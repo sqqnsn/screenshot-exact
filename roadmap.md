@@ -1,6 +1,6 @@
 # The Eye — development roadmap
 
-**Private alpha · 29 December 2026**
+**Private alpha · 30 December 2026**
 
 Working branch `dev/eye-002-manual-harvester`. This is the current planning document for the private archive. Feature claims describe that branch. The [changelog](CHANGELOG.md) links to the corresponding code changes. Deployment and live verification are tracked separately.
 
@@ -24,7 +24,7 @@ Working branch `dev/eye-002-manual-harvester`. This is the current planning docu
 | Look viewer and comparison (EYE-020) | Implemented. Cross-page grouping, photo controls, side-by-side imported comparison and jump-to-look. Seven focused comparison tests and prior mobile swap/exit/reopen passed; jump selector has isolated verification. | Integrated signed-in validation including incomplete/unnumbered records and narrow screens. |
 | Research review (EYE-007) | Implemented. Read-only gaps for show fields, credits, look numbering and classification; scope is reported. | Improve workflow from a detected gap to a documented correction. Do not silently fill missing fields. |
 | Piece inventory (EYE-008–012) | Implemented. Per-reference piece records, normalized crops, linked photos, identity evidence and Worn with research. Isolated same-show matching checks passed. | Exercise real signed-in saves, concurrent edits, reload, deleted media and same-number/different-show rejection. |
-| Vocabulary and plates (GLOSSARY-001/002) | Implemented. Versioned footwear terms, dress atlas of 16 chapters and 209 studies with 641 illustrated variants. Initial three footwear studies added. | Reconcile external research and visual feedback. Verify rendered footwear plates and maintain stable IDs. Expand coverage incrementally. |
+| Vocabulary and plates (GLOSSARY-001/002) | Implemented. Versioned footwear terms, dress atlas of 16 chapters and 209 studies with 641 illustrated variants. Nine footwear studies share four poses. | Reconcile external research and visual feedback. Verify rendered footwear plates and maintain stable IDs. Expand coverage incrementally. |
 | Exchange (EXPORT-001) | Implemented first version of selected vocabulary and reference metadata exports in JSON, CSV and Markdown. | Signed-in export smoke check, validated return/import workflow with conflict review, and backup/restore design. |
 | Navigation and usability | Implemented. Archive sections, recent activity, selection summaries and page/filter clearing. | Regression checks for mobile and cross-view selection as features grow. |
 
@@ -74,9 +74,6 @@ See [developer guide](docs/DEVELOPMENT.md#verification) for the repeatable check
 
 - Implemented: shared validated recipes and resolution, drawing layers and F04–F09 geometry, seven lessons, eight chapter guides, focused tests and documentation. Full application checks and on-foot visual acceptance remain open.
 - Preserve the 233 terms, 145 legacy studies, 37 legacy plates, dress taxonomy, existing selection and export behavior. No data writes or deployment.
-- Drawing-input repair verified 30 December UTC: atlas passes resolved recipe parts; three focused tests cover current F01–F03 drawings across four views, five finishes and both worn states. Platform build reports `build OK`. Visual acceptance and the remaining integration are still open.
-
-- Local verification covered 36 standalone resolver/layer tests, strict compilation
-  of the drawing modules, the 73-unit/233-term chapter mapping and 360 SVG
-  variants. Full application typecheck, Vitest, build and signed-in browser
-  verification remain open in the project environment. No deployment was made.
+- An earlier platform build passed after the drawing-input repair for F01–F03. The later additions still need a full application build.
+- [On-foot study](docs/footwear-anatomy.md) covers the four poses and cameras. F02 side and three-quarter outlines were compared with photographs. Independent references for the other families and signed-in visual acceptance remain open.
+- [Offline checks](docs/DEVELOPMENT.md#december-30-offline-recheck) passed for 360 drawing combinations, 36 standalone cases, 18 focused footwear cases and 39 metadata cases. The local import replay preserved confirmed fields and intentional clears on reload. Signed-in M16, native Vitest, full typecheck and build remain open.

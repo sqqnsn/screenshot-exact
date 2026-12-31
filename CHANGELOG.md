@@ -2,6 +2,11 @@
 
 Milestones on the working development branch. Dates are Pacific time (UTC−08:00 in December). Linked revisions are historical code evidence. Deployment and end-to-end checks are tracked independently. See [roadmap](roadmap.md) for the current plan and [developer guide](docs/DEVELOPMENT.md) for test instructions.
 
+## 30 December 2026
+
+- Reworked the four worn views of F01–F09. The [anatomy study](docs/footwear-anatomy.md) records the real-foot references, two F02 outline comparisons and remaining review. Adjusted the F02 and F05 straps and beds, revealed the rear heel shaft and brought the flat three-quarter studies inside the frame. IDs, recipe data, layer order and glossary exports are unchanged.
+- Checked the metadata workflow offline again. All 39 checks passed. A separate fixture replay retained decisions and evidence after reopening and added zero records on retry. No extractor changes, backfill, live acquisition or deployment. See the [verification notes](docs/DEVELOPMENT.md#december-30-offline-recheck).
+
 ## 29 December 2026
 
 - **Show metadata reliability** · [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) builds on `867cc38c`. Partial or ambiguous seasons, designer placeholders and facts from another identified Vogue show could enter a review. Conflicting evidence could pass without a choice. The review now holds those fields for correction or clearing and retains the original claims separately.

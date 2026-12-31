@@ -1,5 +1,6 @@
 import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, loaferUpper, apron } from './layers'
-import { type Drawing, p, g, line, seam, shade, glint, skin, leg, tendon, brass, edge, lining, floor, buckle, fabric, oval, blush, outline } from './ink'
+import { type Drawing, p, g, line, seam, shade, brass, edge, lining, floor, buckle, fabric, oval, blush, outline } from './ink'
+import { drawFoot } from './foot'
 
 const heelTip = (x:number,w:number) =>
   '<g transform="translate('+x+' 447)">' + brass('M0 -3H'+w+'V2H0Z') +
@@ -7,13 +8,6 @@ const heelTip = (x:number,w:number) =>
 
 function shadows(x:number, w:number) {
   return floor(303,456,276,20,.56) + floor(x,456,w,5) + floor(410,455,125,7,.95)
-}
-
-function ankleBone(x:number,y:number) {
-  return '<g transform="translate('+x+' '+y+')">' +
-    shade('M-19 -16 C-27 16 -6 24 12 16 Q-31 34 -19 -16',.13)+
-    tendon('M-19 -2 C-20 10 -11 22 5 19 M13 -15Q22 -9 20 -1',.34) +
-    glint('M-12 -15Q0 -25 12 -12Q-1 -16 -12 -4Z',.39) + '</g>'
 }
 
 function pump(a: Drawing) {
@@ -29,11 +23,7 @@ function pump(a: Drawing) {
     bed: () => '<desc>Occluded in this projection</desc>',
     farUpper: a => farClosed(a, 'side', lining('M73 120C108 116 155 184 217 250C268 304 314 358 385 361L407 408Q331 419 282 337C229 276 144 214 93 206Z') +
       line('M81 125C126 131 158 214 260 301Q320 359 377 364','#ffdfba',3)),
-    foot: a => (a.worn ? leg(skin('M96 -5C110 56 99 99 81 147Q60 198 81 229C97 247 133 242 165 255C281 306 295 456 422 410L456 397C394 374 343 331 308 278C270 221 231 158 213 98Q202 53 217 -5Z') +
-      shade('M96 -8C127 140 70 156 99 212Q103 153 124 131Q147 66 114 -8Z',.14) +
-      glint('M194 16Q174 113 270 243Q224 149 204 101Z',.31) +
-      tendon('M207 117Q236 211 293 286M150 171C183 211 248 286 283 339M175 171Q228 244 252 281') +
-      ankleBone(138,147)) : ''),
+    foot: a => drawFoot(a, 'side'),
     flank: a => panel('side', 'flank', fabric(a,vamp,'M73 135C64 168 69 201 80 219Q77 171 84 154Z M86 151Q78 199 87 215Q82 171 91 162Z M370 375C418 383 435 409 526 422C453 404 426 383 388 370Z M431 430Q478 440 518 430Q481 434 431 430Z', 'upper',
       'M0 0H159L155 325H0Z M249 500Q340 420 304 315L600 315V500Z') +
       shade('M72 218Q82 240 116 234C245 207 298 476 486 438Q390 468 343 425C277 391 228 254 105 248Q81 244 72 218Z',.21) +
@@ -65,53 +55,30 @@ function pump(a: Drawing) {
   })
 }
 
-function sandalFoot() {
-  // The toes sit between the footbed and the outside edge of the band.
-  return leg(
-    skin('M105 -5C117 57 124 117 111 163C102 196 107 223 88 258Q71 299 110 309Q180 305 224 327C300 354 329 438 379 441C415 446 470 442 502 436Q548 427 529 411C518 404 503 402 483 401Q464 394 446 393C355 371 323 329 279 270Q222 196 228 119L239 -5Z') +
-    shade('M112 20C149 168 113 198 116 245Q117 274 136 293Q125 260 143 205Q154 142 138 28Z',.12) +
-    glint('M214 49C205 183 231 224 296 317Q244 268 219 222C201 178 196 117 214 49Z',.34)+
-    shade('M89 281C106 310 187 290 230 322C296 355 345 418 373 430L452 440L372 441C307 398 287 312 118 309Q83 308 89 281Z',.2) +
-    ankleBone(159,205) +
-    tendon('M218 186Q230 249 302 333 M192 223C223 280 273 324 337 384 M144 246Q181 254 226 295 M269 333Q316 370 358 404') +
-    p('M492 405Q509 401 520 408Q533 416 519 419L505 417Z','#a85159','#9c5050',.9) +
-    line('M505 405L518 409','#ffe4d4',1.6) +
-    skin('M425 405Q460 396 493 409Q519 414 511 427Q503 438 487 437L435 440') +
-    p('M482 410Q505 410 505 423L491 423Z','#af5456') +
-    skin('M422 412C449 407 485 414 487 430Q486 442 464 441H427') +
-    p('M464 418Q481 415 482 430L471 429Z','#aa5059') +
-    skin('M416 418Q460 414 465 432Q467 445 429 441L410 439') +
-    p('M447 423Q460 422 461 432L451 431Z','#a14d57') +
-    tendon('M422 423L428 428M452 412L455 416')
-  )
-}
-
 function sandal(a: Drawing) {
-  const strap = 'M85 138Q162 162 247 138L249 156Q174 179 85 156Z'
-    return shadows(135,30) + renderLayers(a, 'side', {
-    heel: a => p('M85 312Q120 337 128 447H141Q132 336 186 324L179 311Z',g('shaft'),outline,1.6) +
-      line('M106 329Q127 350 133 441',blush,1.5,.58) +
-      heelTip(128,13),
-    sole: a => edge('M72 304C205 274 292 361 350 414C383 441 466 437 547 420L548 431Q508 452 403 455C343 454 337 419 273 369C192 310 121 322 80 318Z') +
-      line('M90 316C234 300 286 382 354 433Q389 471 543 430','#d0965c',2),
-    bed: a => lining('M72 304C142 274 214 298 274 348C372 427 394 403 493 402Q569 404 545 426C470 452 372 458 341 417C275 352 199 291 74 311Z') +
-      seam('M83 303C208 280 308 380 348 414Q385 458 538 424','#956047'),
-    farAnkle: a => lining('M91 148Q140 115 244 138L244 151Q151 137 95 158Z'),
-    farBand: a => lining('M399 426Q420 394 404 382Q443 374 443 406L417 412L413 426Z'),
-    foot: a => (a.worn ? sandalFoot() : ''),
-    upright: a => fabric(a,'M75 309C57 275 79 257 92 209L100 151L116 152C119 212 82 253 107 302Z',
-      'M100 155C95 251 64 249 80 298Q77 262 99 224L106 159Z','band') +
-      line('M80 300C67 259 101 242 105 160',blush,1,.8),
-    ankleBand: a => fabric(a,strap,'M101 145Q162 162 239 142Q186 163 105 149Z','band') +
-      seam('M94 154Q169 175 242 155'),
-    buckle: a => buckle(173,158,-1,.97) +
-      [201,213,225].map((x,i)=>oval(x,157-i*1.5,1.5,1.5,'#531d26')).join(''),
-    foreBand: a => fabric(a,'M372 444C360 424 376 389 396 381Q423 371 439 389L438 396Q402 388 403 447Z',
-      'M373 438C372 418 385 383 409 383Q386 392 379 442Z','band') +
-      line('M378 444C366 412 400 368 433 385',blush,1.35,.9) +
-      seam('M399 443Q398 388 429 395') +
-      line('M405 447Q501 445 546 426',blush,1.4),
-    tBar: a => fabric(a, tBar['side'], '', 'band'),
+  const strap = 'M105 144C136 141 266 164 296 138Q301 146 296 158C275 177 142 160 103 162Z'
+  const band = 'M376 451C404 431 438 380 438 346Q445 344 460 352C457 386 435 429 419 454Z'
+  return shadows(112,30) + renderLayers(a, 'side', {
+    heel: () => p('M58 286Q99 308 104 365L106 448H119C117 368 114 327 172 339L163 309Z',g('shaft'),outline,1.6) +
+      line('M74 298C110 328 110 361 111 440',blush,1.55,.61) + heelTip(106,13),
+    sole: () => edge('M53 270Q80 288 157 304C267 329 303 421 388 439Q465 447 548 430L549 447Q501 458 398 456C301 455 269 361 175 341C83 321 51 298 53 270Z') +
+      line('M61 288C103 319 205 311 290 394C353 457 378 466 546 443','#e5b78c',1.8),
+    bed: () => lining('M53 270C58 245 124 240 175 270C265 319 300 378 402 389Q520 381 544 405Q552 411 548 434Q476 451 390 445C322 432 290 352 191 319C109 294 65 288 53 270Z') +
+      seam('M64 269C146 287 228 300 303 379Q370 460 541 429','#986148'),
+    farAnkle: () => lining('M104 147Q125 116 293 137L295 154Q221 143 106 161Z'),
+    farBand: () => lining('M434 347Q467 342 479 394L462 401Q451 364 432 365Z'),
+    foot: a => drawFoot(a, 'side'),
+    upright: a => fabric(a,'M59 275C52 233 78 188 102 148L118 153C100 188 74 231 87 287Z',
+      'M104 156Q59 229 66 272Q66 213 110 156Z','band') +
+      line('M63 274Q56 227 104 153',blush,1,.76),
+    ankleBand: a => fabric(a,strap,'M112 148C146 146 267 168 292 145C267 170 146 152 112 148Z','band') +
+      seam('M109 159C162 159 262 174 293 156'),
+    buckle: () => buckle(178,157,5,1.02) +
+      [207,221,235].map(x=>oval(x,160,1.5,1.5,'#531d26')).join(''),
+    foreBand: a => fabric(a,band,'M390 448Q432 405 441 350Q440 397 397 447Z','band') +
+      line('M382 450Q432 401 440 348',blush,1.3,.8) +
+      seam('M414 452Q452 398 457 354'),
+    tBar: a => fabric(a, tBar.side, '', 'band'),
   })
 }
 
@@ -128,11 +95,7 @@ function sling(a: Drawing) {
       line('M79 382Q230 374 300 421Q387 476 544 434','#d29f6a',1.65)),
     bed: a => stance(a, 'side', lining('M68 372Q83 337 173 352C246 368 280 389 364 356L407 395L329 420Q195 364 77 378Z')),
     farSling: a => stance(a, 'side', lining('M70 278Q117 261 234 306L333 362L303 374L196 319Q128 287 71 297Z')),
-    foot: a => stance(a, 'side', (a.worn ? leg(skin('M108 -6C130 128 128 196 103 258Q55 362 97 370C148 375 187 358 277 390Q351 440 472 419L462 395Q423 376 379 359C316 334 248 278 233 221Q219 172 254 -5Z') +
-      shade('M126 42C157 211 88 267 92 318Q95 335 113 341Q94 313 127 256Q158 195 126 42Z',.13) +
-      glint('M227 54Q201 230 268 285Q214 206 234 78Z',.4) +
-      tendon('M223 240Q246 295 351 348M185 279Q231 319 283 339M173 293Q217 344 251 357')+
-      ankleBone(165,255)) : '')),
+    foot: a => drawFoot(a, 'side'),
     sling: a => stance(a, 'side', fabric(a,'M71 278C91 291 151 298 209 328L323 393L298 404Q126 300 70 296Q63 285 72 275Z',
       'M80 282Q200 323 249 357Q207 327 162 315Z','band') +
       line('M74 292Q151 311 218 351L299 398','#905643',1.2) +

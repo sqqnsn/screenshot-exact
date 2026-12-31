@@ -1,5 +1,6 @@
 import { renderLayers, panel, farClosed, stance, minimalHeel, blockHeel, tBar, pennyStrap, loaferUpper, apron } from './layers'
-import { type Drawing, p, g, line, seam, shade, glint, skin, leg, tendon, brass, edge, lining, floor, buckle, fabric, oval, blush, outline, stamp, group } from './ink'
+import { type Drawing, p, g, line, seam, shade, glint, brass, edge, lining, floor, buckle, fabric, oval, blush, outline, stamp, group } from './ink'
+import { drawFoot } from './foot'
 
 function archShadow() {
   return group('rotate(16 310 398)', floor(310,398,253,39,.46) + floor(419,409,118,26,.82)) +
@@ -26,14 +27,7 @@ function pump(a: Drawing) {
       p('M89 77C150 48 173 99 205 149C247 217 334 289 375 288L333 356L303 363Z',g('edge'),'none',0,.21) +
       line('M92 78Q155 50 202 116C264 205 321 249 376 286', '#ffdfbd',3) +
       seam('M112 78Q151 62 199 122C259 205 317 253 375 291','#915643')),
-    foot: a => (a.worn ? leg(skin('M84 -10Q102 54 90 102C80 167 149 175 205 266Q269 408 416 375L419 328C309 234 260 154 237 88Q223 40 228 -10Z') +
-      shade('M94 13C126 101 97 134 181 204Q161 149 140 98L122 22Z',.12) +
-      glint('M203 48Q217 198 364 302C302 235 246 167 222 93Z',.38) +
-      tendon('M139 120C164 187 229 245 280 323M176 153Q193 208 290 303M212 138Q228 199 292 246') +
-      tendon('M120 99Q118 128 144 127M165 132Q180 132 185 127') +
-      shade('M115 84Q122 130 146 125Q110 133 115 84Z') +
-      glint('M121 95Q131 75 146 92Q127 91 127 107Z')) :
-      stamp(201,193,-34,.75)),
+    foot: a => drawFoot(a, 'quarter'),
     flank: a => panel('quarter', 'flank', fabric(a,upper,'M81 96C73 129 78 154 95 172Q84 137 92 114Z M102 109L122 134Q103 116 100 114Z M385 298Q426 311 464 375Q420 329 390 324Z M388 327Q416 336 429 353Q403 340 384 334Z M409 448L515 455Q444 457 409 448Z','upper',
       'M0 0H161L147 300H0Z M200 500Q284 403 232 289L600 235V500Z') +
       p('M223 269Q270 369 310 352C326 381 312 407 414 454Q298 441 269 386Z','#150e21','none',0,.19) +
@@ -69,60 +63,31 @@ function pump(a: Drawing) {
   })
 }
 
-// Overlap the toe contours behind the band. The longest toe lies on the
-// inside edge, with the smaller toes following the sloping front edge.
-function toes() {
-  const nail = (x:number,y:number,angle:number,k:number) =>
-    group('translate('+x+' '+y+') rotate('+angle+') scale('+k+')',
-      p('M-12 -6Q-10 -14 0 -13Q10 -13 12 -7V6Q1 11 -11 7Z','#a25459','#944a50',.8) +
-      line('M-9 5Q1 8 10 5','#f9cec2',1.45) + glint('M-7 -7Q-3 -11 4 -10L-4 -6Z'))
-  return skin('M380 310Q408 311 430 341L485 368C498 380 496 394 482 400Q467 408 446 393L376 352') +
-    nail(469,382,-39,1.22) + tendon('M431 363Q440 351 450 353') +
-    skin('M364 333Q389 324 409 349L455 389C480 409 452 432 432 418L367 374') +
-    nail(442,403,-40,.87) + tendon('M419 398Q424 386 433 386') +
-    skin('M349 355L387 366L428 406C448 425 427 444 410 436L352 396') +
-    nail(418,421,-39,.76) + tendon('M396 416Q403 405 411 405') +
-    skin('M329 373L373 388L405 420C422 439 397 452 382 439L332 405') +
-    nail(394,431,-35,.68) +
-    skin('M315 385Q350 392 376 422Q395 448 365 444Q334 435 311 413') +
-    nail(366,434,-33,.55)
-}
-
 function sandal(a: Drawing) {
-  const band = 'M300 418C302 367 348 313 405 311Q442 309 462 342L439 357Q430 342 403 349C364 360 334 405 334 444Q319 440 300 418Z'
-    return archShadow() + renderLayers(a, 'quarter', {
-    heel: a => heel(false),
-    sole: a => edge('M86 219C188 185 251 338 317 399Q427 458 512 373L514 391C490 439 417 480 345 460C249 430 241 296 122 249Q89 242 86 219Z') +
-      line('M99 237C236 278 249 419 333 451Q443 489 509 393','#e1a06c',1.6) +
-      line('M341 452Q437 480 506 389','#ffdbac',1.65),
-    bed: a => lining('M88 222C73 196 122 162 182 182C242 202 293 294 361 298Q405 303 446 330L502 366Q533 388 477 424C418 466 340 467 296 409C224 311 209 270 106 237Z') +
-      shade('M104 222Q177 152 252 258Q301 318 359 312C388 310 413 325 493 379Q367 517 282 363C215 267 186 255 104 222Z',.14) +
-      seam('M95 217Q122 158 205 203C248 231 290 296 349 306Q414 315 497 375C511 388 467 422 444 431C353 467 311 428 265 347Q202 245 109 230Z','#925343',1.25) +
+  const band = 'M274 433C290 389 351 346 391 333Q408 338 426 354C382 370 338 411 319 451Q291 446 274 433Z'
+  return archShadow() + renderLayers(a, 'quarter', {
+    heel: () => heel(false),
+    sole: () => edge('M82 219C183 248 222 341 282 407Q318 455 503 411L503 425C466 467 385 477 304 460C231 445 229 330 150 275Q99 250 82 219Z') +
+      line('M98 240C223 290 227 435 302 452Q430 480 501 422','#e1a06c',1.6),
+    bed: () => lining('M83 221C70 185 125 157 187 188C241 215 282 286 359 312C424 335 481 374 499 400Q521 420 457 445C424 457 339 465 288 442C224 410 228 300 102 242Z') +
+      shade('M97 223Q169 149 253 272Q299 319 359 322L491 400Q387 489 281 407C231 343 198 256 97 223Z',.14) +
+      seam('M96 219Q133 164 209 213C288 293 318 304 366 322Q412 332 496 406C481 449 332 480 272 420Q195 280 108 235Z','#925343',1.25) +
       stamp(163,218,-51,.9),
-    farAnkle: a => lining('M93 116Q170 79 244 104L244 126Q166 102 93 136Z'),
-    farBand: a => lining('M409 322C428 303 463 321 462 342L442 359L413 341Z'),
-    foot: a => (a.worn ? leg(skin('M95 -5C97 58 97 122 101 158Q90 213 127 230Q203 253 259 343C301 419 331 443 379 436C423 424 465 371 440 337C350 258 269 193 244 139Q226 73 239 -5Z') +
-      shade('M122 36Q132 106 122 179C121 231 197 214 284 363Q257 283 170 205C145 181 161 85 122 36Z',.13) +
-      shade('M113 180Q113 208 134 207Q104 214 113 180Z') +
-      glint('M208 39Q180 163 370 301C314 236 211 160 208 39Z',.34) +
-      tangentLines() + toes()) : ''),
-    upright: a => fabric(a,'M89 222Q72 205 87 162Q91 144 90 116L113 124C113 186 103 188 125 236Z',
-      'M92 139Q89 188 90 208L98 174L99 133Z','band'),
-    ankleBand: a => fabric(a,'M91 113Q162 137 241 102L247 123Q171 158 92 133Z',
-      'M99 120Q163 140 234 109Q176 141 102 125Z','band') +
-      seam('M97 131Q168 153 240 123'),
-    buckle: a => buckle(150,133,1,.98) +
-      [180,194,208].map((x,i)=>oval(x,131-i*2.6,1.7,1.7,outline)).join(''),
-    foreBand: a => fabric(a,band,'M314 418Q327 340 401 318Q335 344 320 423Z M411 320L439 328Q423 317 411 320Z','band') +
-      seam('M303 414Q319 313 409 315Q432 314 445 327','#ffd6b1',1.2) +
-      line('M332 439Q344 366 400 347Q422 339 437 350',blush,1.6,.77),
-    tBar: a => fabric(a, tBar['quarter'], '', 'band'),
+    farAnkle: () => lining('M104 95Q155 52 261 65L268 85Q161 78 107 112Z'),
+    farBand: () => lining('M388 334Q418 339 441 376L419 383L398 351Z'),
+    foot: a => drawFoot(a, 'quarter'),
+    upright: a => fabric(a,'M85 230C64 187 98 151 104 97L121 105C119 146 89 178 116 249Z',
+      'M109 117Q74 196 93 232Q84 191 113 120Z','band'),
+    ankleBand: a => fabric(a,'M103 92Q187 95 263 61L271 81Q196 116 106 113Z',
+      'M109 97Q190 100 260 68Q187 105 113 101Z','band') +
+      seam('M109 109Q189 113 267 79'),
+    buckle: () => buckle(133,103,-3,1) +
+      [162,176,190].map((x,i)=>oval(x,100-i*2,1.7,1.7,outline)).join(''),
+    foreBand: a => fabric(a,band,'M284 434Q324 358 397 337Q323 366 292 438Z','band') +
+      seam('M279 432C299 391 355 347 396 337','#ffd6b1',1.2) +
+      line('M315 448Q354 379 422 353',blush,1.6,.77),
+    tBar: a => fabric(a, tBar.quarter, '', 'band'),
   })
-}
-
-function tangentLines() {
-  return tendon('M115 177Q115 205 133 205 M174 194Q181 210 199 214M189 209C233 254 263 310 315 351M206 187C231 236 284 306 332 333M235 187Q264 244 346 308',.38) +
-    glint('M119 173Q136 152 148 179Q129 168 121 190Z',.33)
 }
 
 function sling(a: Drawing) {
@@ -130,7 +95,10 @@ function sling(a: Drawing) {
     ? 'M188 329Q197 294 223 274Q238 267 261 280C301 299 336 320 364 316Q394 305 413 294'
     : 'M188 329C259 333 286 363 339 351C388 339 379 279 413 294') +
     'C455 314 532 389 526 419Q523 466 442 464C371 464 307 431 272 386Q230 345 188 329Z'
-    return archShadow() + renderLayers(a, 'quarter', {
+  const shadow = a.parts.profile === 'level'
+    ? floor(305,467,265,38,.55) + floor(138,461,70,9,.8) + floor(396,499,103,13,.8)
+    : archShadow()
+  return shadow + renderLayers(a, 'quarter', {
     heel: a => a.parts.heel === 'minimal' ? minimalHeel('quarter') : (p('M98 301Q142 321 124 356Q139 365 155 356C137 325 163 324 198 323Z',g('shaft'),outline,1.5) +
       brass('M124 354Q140 358 155 354V359Q143 366 123 359Z') +
       p('M123 359Q141 365 155 359V365Q138 371 123 365Z','#261727')),
@@ -140,9 +108,7 @@ function sling(a: Drawing) {
       seam('M96 292Q86 262 145 241C212 213 315 326 400 301L379 355L310 368Q209 316 111 298Z','#965e45') +
       stamp(213,270,-54,.78)),
     farSling: a => stance(a, 'quarter', lining('M78 218C94 197 159 193 236 222L411 294L391 319L276 269Q164 220 81 236Z')),
-    foot: a => stance(a, 'quarter', (a.worn ? leg(skin('M92 -4C123 129 98 181 94 229C77 316 187 285 275 347C320 380 394 437 460 356Q362 291 271 212C237 185 230 106 240 -4Z') +
-      shade('M120 35C149 148 94 234 154 261Q138 232 150 187Q162 142 120 35Z',.13) +
-      glint('M213 54Q196 209 380 303C305 241 216 171 213 54Z',.38) + tangentLines()) : '')),
+    foot: a => drawFoot(a, 'quarter'),
     sling: a => stance(a, 'quarter', fabric(a,'M79 217C95 231 152 240 209 278L330 369L301 369C222 308 182 276 90 245Q76 241 79 217Z',
       'M90 228Q196 267 238 305Q182 263 90 235Z','band') +
       seam('M84 237Q183 262 273 345','#a6634d')),
@@ -172,5 +138,8 @@ function sling(a: Drawing) {
 }
 
 export function quarter(a:Drawing) {
-  return a.style === 'pump' ? pump(a) : a.style === 'sandal' ? sandal(a) : sling(a)
+  const study = a.style === 'pump' ? pump(a) : a.style === 'sandal' ? sandal(a) : sling(a)
+  // The level forepart passes y=500 after the stance transform. Keep the
+  // same scale and framing on both sides of the on-foot toggle.
+  return a.parts.profile === 'level' ? group('translate(0 -28)',study) : study
 }

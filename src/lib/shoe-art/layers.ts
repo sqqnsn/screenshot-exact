@@ -20,8 +20,8 @@ export function clip(name: string, shape: string, art: string) {
   return '<clipPath id="' + name + '">' + p(shape, '#fff') + '</clipPath><g clip-path="url(#' + name + ')">' + art + '</g>'
 }
 
-// A lower stance is a continuous shear around the forefoot, not a smaller shoe
-// or a new camera. The upper, foot and sling share the same new heel-seat pose.
+// Lower the shoe around the forefoot. The foot has its own level pose so
+// the shin and the fade at the top of the drawing stay vertical.
 export function stance(art: Drawing, view: View, content: string) {
   if (art.parts.profile !== 'level' || view === 'top' || view === 'rear') return content
   return group(view === 'side' ? 'matrix(1 -.14 0 1 0 77)' : 'matrix(1 -.35 0 1 0 184)', content)
@@ -47,8 +47,8 @@ export function blockHeel(view: View) {
 
 // Shoe-local adapters use the same points, ink and foot as the original plates.
 export const tBar: Record<View, string> = {
-  side: 'M170 160Q247 243 404 388L395 400Q236 260 158 166Z',
-  quarter: 'M154 140Q246 236 405 322L399 339Q237 252 142 146Z',
+  side: 'M260 158C287 248 383 325 450 359L444 375C370 341 272 253 243 161Z',
+  quarter: 'M229 91C250 169 332 282 382 352L366 364C312 289 237 185 212 96Z',
   top: 'M280 157Q284 218 282 298L299 297Q301 217 297 158Z',
   rear: 'M290 171L286 370H307L307 171Z',
 }

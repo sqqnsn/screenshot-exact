@@ -178,7 +178,7 @@ Do not put user archive images, signed links, credentials, personal annotations,
   `footwear-recipes.ts` validates bundled data and `resolve-footwear.ts`
   resolves inheritance. A failed resolution remains visible to the reader.
 - `plan-footwear-layers.ts` controls pass order, visibility and material.
-  The four modules under `src/lib/shoe-art` supply geometry. The drawing
+  The camera modules under `src/lib/shoe-art` share the body in `foot.ts`. The drawing
   wrapper scopes SVG definitions to each drawing and each definition.
 - `footwear-plates.ts` contains the illustrated studies. The learning module
   joins the reviewed chapter and comparison copy to stable glossary IDs.
@@ -188,7 +188,7 @@ Do not put user archive images, signed links, credentials, personal annotations,
   Exports continue to receive glossary IDs only.
 
 Run the focused checks with
-`bun run test -- src/test/footwear-drawing-input.test.ts src/test/footwear-learning.test.ts src/test/footwear-recipe-layers.test.ts src/test/footwear-learning-view.test.tsx`,
+`bun run test -- src/test/footwear-anatomy.test.ts src/test/footwear-drawing-input.test.ts src/test/footwear-learning.test.ts src/test/footwear-recipe-layers.test.ts src/test/footwear-learning-view.test.tsx`,
 then `bun run typecheck` and `bun run build`.
 
 The integration was checked locally with TypeScript 5.9.3 for the pure drawing,
@@ -198,5 +198,14 @@ resolved IDs. A rendered contact sheet was inspected. The UI also passed an
 isolated TypeScript check with dependency stubs. Full application typechecking,
 Vitest and the production build were not run in the local environment because
 package installation was blocked. Run them in the project environment.
-Visual comparison against on-foot photographs and signed-in browser checks
-remain open.
+See the [on-foot study](footwear-anatomy.md) for the later visual checks.
+
+### December 30 offline recheck
+
+The source snapshot was `68b743a4`. All inputs to the metadata check were local fixtures.
+
+- The native `node --test services/vogue-browser/gallery.test.mjs` run passed 8 tests. The four non-React metadata suites listed above passed 31 tests in a temporary Node 24 adapter with Playwright assertions, bundled Zod and an lxml-backed DOM substitute. This run did not use Vitest or exercise the review form.
+- A disposable SQLite database with simulated Supabase operations and job claims exercised gallery retrieval, extraction, review, job processing, reopening, library retrieval and export. A source mismatch was blocked. A partial gallery stayed flagged. Edits and rejected claims survived. An identical retry reported two duplicates and zero inserts. A changed retry warned and kept both originals. On the saved HTML path, a conflict required a decision, only selected looks 1 and 3 persisted and intentional blanks and unknown designer remained null. No new defect reproduced.
+- Rerun the isolated signed-in procedure above to check actual storage, access controls and browser behavior. No live acquisition, schema change, reference repair or deployment occurred.
+
+For the footwear revision, strict TypeScript 5.9.3 compilation of the pure drawing, resolver and planner modules passed. The standalone resolver and planner tests passed 36 cases with Node 24. The anatomy, recipe/layer, learning and drawing-input suites passed 18 cases in the temporary adapter. All 360 combinations of nine plates, four views, five finishes and two visibility states generated valid local paint references and unique IDs. Pass order and materials matched the baseline. Inkscape rendered the worn contact sheet and both sandals with the foot hidden. Full application typecheck, native Vitest, build and signed-in visual review are still open.
