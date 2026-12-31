@@ -2,6 +2,8 @@
 
 The atlas draws one right foot per pose and camera. It is a visual vocabulary aid. The shapes cannot establish a person's measurements, fit, pressure, gait or comfort. The reference photographs stay external to the repository and the application.
 
+Follow the [illustration standards](STANDARDS.md#illustrations) for the first prototype and consult [ERR-01 through ERR-04](STANDARDS.md#mistake-register) when revising the atlas.
+
 ## Observations and registration (ANA-001)
 
 The [D.A.F. barefoot sequence](https://www.daf-online.de/fileadmin/_processed_/5/a/csm_DAF-Startseitenbild_f6c103a08e.png) shows three degrees of heel elevation from the outer side. Locate the back of the heel, the narrowing above it, the outer ankle, the bend into the instep, the ball and the tips. Watch where the toes touch down relative to the rising heel. A tiptoe pose is useful for the bend at the forefoot. It does not show how a shoe supports a heel.

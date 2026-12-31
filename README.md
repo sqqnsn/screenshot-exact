@@ -48,7 +48,7 @@ A successful build is insufficient evidence of database authorization, storage p
 ## Working with GitHub and Lovable
 
 - Keep the connected branch working, and use fresh branches for risky work. Commits pushed to the branch connected to Lovable sync back to its editor. Never force-push or rewrite published history.
-- Follow [AGENTS.md](AGENTS.md), including Lovable's rules for managed database migrations, generated files, connectors and secrets.
+- Read the [standards and mistake register](docs/STANDARDS.md) before editing. Follow [AGENTS.md](AGENTS.md), including Lovable's rules for managed database migrations, generated files, connectors and secrets.
 - Preserve ownership boundaries, private media, source attribution and the distinction between documented evidence and researcher interpretation. Public release and redistribution of acquired media require separate review.
 - Keep the documentation aligned with behavior. Record the verification actually performed.
 
@@ -56,6 +56,7 @@ A successful build is insufficient evidence of database authorization, storage p
 
 | Document | Purpose |
 | --- | --- |
+| [Design and Engineering Standards](docs/STANDARDS.md) | Start here for visual review, research integrity, past mistakes and AI handoffs |
 | [Roadmap](roadmap.md) | Current status, priorities and acceptance criteria |
 | [Developer guide](docs/DEVELOPMENT.md) | Architecture, data flows, invariants and verification |
 | [Changelog](CHANGELOG.md) | Dated development milestones and commit evidence |

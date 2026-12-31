@@ -93,7 +93,7 @@ A reference describes a photograph. A piece describes an individual observed gar
 - [Footwear data](GLOSSARY-001-footwear.md) preserves the source repository's term IDs and snapshot.
 - [Dress data](GLOSSARY-002-dresses.md) uses stable chapters and study IDs (for example `dress:D05.06`). A variation picture is a controlled illustration; the 641 illustrations are separate from the term count.
 - Initial footwear plates have synchronized worn and product views. Preserve visual geometry for independent comparisons and verify rendered designs before expanding the atlas.
-- Atlas drawings resolve the plate ID against the validated bundled recipes and pass the resulting shared parts into the drawing contract. Resolution failures display unavailable artwork instead of invented defaults. The drawing-input regression check covers current plates across all four views, finishes and worn states; it does not establish visual quality or complete the pending layer integration.
+- Atlas drawings resolve the plate ID against the validated bundled recipes and pass the resulting shared parts into the drawing contract. Resolution failures display unavailable artwork instead of invented defaults. The drawing-input regression check covers current plates across all four views, finishes and worn states. Visual quality needs a separate [photo comparison](STANDARDS.md#illustrations).
 - Reference tags and piece-level terms are distinct. A research gap is an invitation to review evidence, rather than an automatic classification.
 - [Research completeness](../src/lib/research-completeness.ts) is read-only and exposes scope. It reports missing fields, evidence/credits and numbering issues without filling them.
 - [EXPORT-001](EXPORT-001.md) produces `the-eye.taxonomy` and `the-eye.references` JSON v1 plus CSV and Markdown. JSON retains stable IDs and vocabulary base revision. No media, private notes, signed previews or raw metadata are included. Citation links need explicit review. The export is an outgoing exchange format, with return/import and backup/restore still open.
@@ -164,11 +164,13 @@ bun run build
 
 ## Change and handoff workflow
 
-1. Read [AGENTS.md](../AGENTS.md), verify branch and head, then inspect existing implementation before changing a feature.
+1. Read [AGENTS.md](../AGENTS.md) and the relevant [Design and Engineering Standards](STANDARDS.md). Check the [mistake register](STANDARDS.md#mistake-register), verify branch and head, then inspect the existing implementation.
 2. Pick a narrow roadmap item. Specify entry points, desired behavior, evidence and acceptance criteria.
 3. Respect Lovable-managed migrations, generated files and secrets. Avoid concurrent edits to the same files and preserve public Git history.
 4. Run proportionate checks. Use authorized isolated fixtures for changes that touch external sources or private data.
 5. Update the related feature documentation, roadmap and dated changelog. Record observed evidence and open work. A synced commit and a published deployment are distinct events.
+
+Use the [handoff template](STANDARDS.md#handoff) for task cards and context packs. Include the actual rules and prevention checks if the recipient cannot read this repository.
 
 Do not put user archive images, signed links, credentials, personal annotations, live database extracts or raw private research in handoff artifacts.
 

@@ -4,6 +4,8 @@ Milestones on the working development branch. Dates are Pacific time (UTC−08:0
 
 ## 30 December 2026
 
+- Added [Design and Engineering Standards](docs/STANDARDS.md), a [mistake register](docs/STANDARDS.md#mistake-register) and an AI handoff template. The project instructions now require a real-photo comparison on one prototype before expanding realistic illustrations. Rendered eight Markdown files and checked 50 internal links to and from the standards, including section targets. No application tests or archive writes. Visual judgment remains manual.
+
 - Reworked the four worn views of F01–F09. The [anatomy study](docs/footwear-anatomy.md) records the real-foot references, two F02 outline comparisons and remaining review. Adjusted the F02 and F05 straps and beds, revealed the rear heel shaft and brought the flat three-quarter studies inside the frame. IDs, recipe data, layer order and glossary exports are unchanged.
 - Checked the metadata workflow offline again. All 39 checks passed. A separate fixture replay retained decisions and evidence after reopening and added zero records on retry. No extractor changes, backfill, live acquisition or deployment. See the [verification notes](docs/DEVELOPMENT.md#december-30-offline-recheck).
 

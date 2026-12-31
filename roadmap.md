@@ -4,6 +4,8 @@
 
 Working branch `dev/eye-002-manual-harvester`. This is the current planning document for the private archive. Feature claims describe that branch. The [changelog](CHANGELOG.md) links to the corresponding code changes. Deployment and live verification are tracked separately.
 
+Use the [Design and Engineering Standards](docs/STANDARDS.md) and [mistake register](docs/STANDARDS.md#mistake-register) when planning a task. Follow the [handoff template](docs/STANDARDS.md#handoff) for work passed to another model.
+
 ## Status
 
 | Status | Meaning |

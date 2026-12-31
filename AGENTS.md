@@ -29,6 +29,12 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+## Start here
+
+- Before editing or preparing a task for another AI, read the relevant [Design and Engineering Standards](docs/STANDARDS.md) and [mistake register](docs/STANDARDS.md#mistake-register). Apply the prevention checks that match the task.
+- For realistic illustrations, follow the [F02 photo comparison](docs/STANDARDS.md#illustrations) on one prototype before extending it to variants. Report visual review separately from software tests.
+- Include the relevant rules and previous mistakes in [handoffs](docs/STANDARDS.md#handoff) to tools without repository access. Update the register when a consequential defect or repeat mistake is confirmed.
+
 ## Architecture
 - Use TanStack Start file routes with shared archive UI in src/components; each archive section has a real route so navigation remains addressable.
 - Keep future archive contracts in src/lib/archive.ts; no browser storage for durable research, and no mock worker or simulated analysis.

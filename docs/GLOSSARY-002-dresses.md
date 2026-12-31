@@ -8,6 +8,8 @@ Open **Archive → Dress plates**. The directory links to comparison chapters. E
 
 ## Scope and evidence
 
+For new realistic garment studies, apply the [illustration standards](STANDARDS.md#illustrations) to one prototype before adding variants. The existing editorial diagrams have no blanket photographic approval.
+
 This first edition covers 16 chapters and 209 studies. The original D01–D11 sequence is retained. D12–D16 cover backs, surface, behavior, hem profiles and collars. The 641 variation drawings include repeated design elements for controlled comparisons. They are editorial examples, not 641 additional tags.
 
 Dressmaker prompted the independent study of [bodices](https://dressmakerwiki.com/patterns/bodices), [sleeves](https://dressmakerwiki.com/patterns/sleeves), [skirts](https://dressmakerwiki.com/patterns/skirts) and [collars](https://dressmakerwiki.com/patterns/collars). Those are community catalogs. Game assets, scores, fictional names and unlock mechanics are outside this atlas. The figures are original diagrams, not to scale. The historical examples are selective. Use object documentation for attribution, exact structure, use and date.

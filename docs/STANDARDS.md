@@ -1,0 +1,79 @@
+# The Eye — Design and Engineering Standards
+
+Use this page when starting work, reviewing a change or preparing a task for another person or AI. Read the relevant section and [mistake register](#mistake-register) before editing. [AGENTS.md](../AGENTS.md) covers repository and platform rules. The [roadmap](../roadmap.md) tracks current priorities and open work.
+
+[Illustrations](#illustrations) · [Taxonomy](#taxonomy) · [Imports](#imports) · [Engineering](#engineering) · [Mistake register](#mistake-register) · [Handoff](#handoff)
+
+## Before starting
+
+1. Check the working branch, revision and any concurrent changes. Find the existing implementation and relevant tests.
+2. State the intended change, what must stay the same and what evidence would show success. Start with the smallest example that could expose the mistake.
+3. Use existing evidence first. Avoid spending credits, repeating an import or generating a whole family of variants to answer a question one example can settle.
+
+## Illustrations
+
+**Prove one representative drawing before expanding the family.** Apply the [F02 method](footwear-anatomy.md#repeating-the-f02-comparison-ill-001) to new or substantially revised realistic illustrations, including garments. Existing plates retain their recorded review status.
+
+1. **Find the reference.** Use a real photograph showing the relevant angle, posture and load. Record its source and what it establishes. Choose a separate example for an independent check. Use the previous drawing only as a baseline for changes.
+2. **Match the view.** Align the subject at a common scale using visible landmarks. Compare the whole silhouette before detailing a local feature. Mark hidden edges as uncertain. Keep proportions in image space unless a reliable scale is available.
+3. **Show the evidence.** Overlay the actual rendered contour on the photo. When revising, place both outlines on the same photo with the same alignment. Show the reference, overlay and revised drawing together in the private review. Keep third-party photographs out of the repository and app.
+4. **Check the prototype.** Correct visible mismatches in posture, contact, overlap and proportion before polishing. Compare with the independent example and explain legitimate differences. If a relevant reference is missing, label the unresolved feature and keep the prototype provisional. Avoid propagating an unverified correction.
+5. **Expand and recheck.** Hold the body, scale, camera and finish constant for like-for-like comparisons. Vary the feature being taught. Inspect the smallest and largest variants, affected views and controls. Record visual findings separately from render tests.
+
+| Study | Check on the real subject |
+| --- | --- |
+| Footwear | Follow shin, ankle, heel pad, arch, ball and toe overlap. Match heel elevation. Check where straps cross and the foot contacts the bed. Leave room beyond the toes in pointed shoes. |
+| Tops and dresses | Locate shoulder, bust, armhole, waist and hip. Follow seams, tension and unsupported folds. |
+| Skirts | Locate waistband and hip, then compare the fall of the fabric, hem and visible leg position. |
+| Movement | Match the phase of the step. Compare the supporting foot, lifted heel, joint angles and direction of fabric movement. |
+
+**Current evidence.** F02 has side and three-quarter overlays against the two photos used to shape it. Independent review on another model and review of the other families remain open. [Anatomy tests](../src/test/footwear-anatomy.test.ts) check selected geometry and visibility relationships. They cannot establish realism, fit or comfort.
+
+## Taxonomy
+
+- Give independently observable features separate terms when useful together. A halter can also have a cowl. Prefer a variation or search alias for a narrow difference.
+- Preserve saved IDs, source keys, evidence notes and unrelated metadata. Check links, search, selection and export after changes. Plan migration before retiring an ID.
+- Keep the [footwear](GLOSSARY-001-footwear.md) and [dress](GLOSSARY-002-dresses.md) conventions distinct. Footwear plate and unit codes navigate studies. Saved shoe tags use `shoe:` IDs. A dress study such as D05.06 maps to `dress:D05.06`.
+- Separate shape, material and construction. Record what is visible, cite documented claims and label interpretation. Leave unknown fibers, hidden support and unobserved details unfilled.
+
+## Imports
+
+- Preserve source claims, credits, rights, URLs and field origins through capture and review. Keep suggestions distinct from documented facts. A byline cannot establish the designer. Require a choice or explicit clear for conflicts.
+- Confirm only selected photos. Retain rejected evidence and intentional blanks through retry and reload. Flag missing coverage. Never infer a look number from sequence position.
+- For persistence changes, follow the [isolated import check](DEVELOPMENT.md#metadata-reliability-check). Compare selected IDs, decisions and provenance after reopen. Repeat the same saved source and check for zero extra records. Verify exported fields against the [export contract](EXPORT-001.md).
+- Keep historical repair separate. Leave the original 131 references out of workflow tests.
+
+## Engineering
+
+- Preserve owner isolation, authenticated routes and private storage. Keep demo records separate. Follow the managed-file boundaries in [AGENTS.md](../AGENTS.md). Preserve published history and concurrent edits.
+- Keep changes small and reviewable. For a defect, reproduce it with a targeted example, fix the cause and add a repeatable check where practical. Use the [verification matrix](DEVELOPMENT.md#verification) to select checks.
+- Keep Lovable chat, paid acquisition, production changes and publishing outside routine verification. Use them only when authorized for the task. A branch sync is separate from a deployment.
+- Report what changed, what ran, the environment and what remains open. Distinguish local fixtures from signed-in persistence. Update feature notes, the roadmap and [changelog](../CHANGELOG.md) when their scope changes.
+
+## Mistake register
+
+Use the ERR numbers to cite incidents in task briefs. [Footwear review](footwear-anatomy.md) and the [metadata reliability record](DEVELOPMENT.md#metadata-reliability-check) explain the evidence and remaining gaps.
+
+| ID | What went wrong and why | Correction | How to catch a repeat |
+| --- | --- | --- | --- |
+| ERR-01 | The foot still looked flat after toe edits. The inherited shin and instep had never been aligned to the whole foot. | Rebuilt the profile and oblique contour against real feet. | **Visual.** Repeat the [F02 overlay](footwear-anatomy.md) before expanding. Check the full contour and a separate subject. |
+| ERR-02 | The rear sole covered the heel shaft because a later drawing pass painted over it. | Cut the heel silhouette out of distant surfaces while preserving pass order. | **Test and visual.** Check the [rear cutout](../src/test/footwear-anatomy.test.ts) and inspect worn and empty shoes from behind. |
+| ERR-03 | The flat three-quarter forefoot extended below the frame after the stance change. | Raised the full view equally for worn and empty states. | **Visual.** Toggle F08 and F09 at the same scale. Inspect the sole, toe edge and shadow for clipping or jumps. |
+| ERR-04 | The illustrator received incomplete inputs because the atlas omitted resolved shoe parts. | Pass the resolved recipe and surface failures explicitly. | **Test.** Exercise [drawing inputs](../src/test/footwear-drawing-input.test.ts) and [invalid ancestry](../src/test/footwear-recipe-layers.test.ts). |
+| ERR-05 | Gallery navigation could lose collection-page evidence before extraction. | Capture supported facts before opening slides and carry them into review. | **Test.** Check the [walker](../services/vogue-browser/gallery.test.mjs) and [gallery adapter](../src/test/gallery-service.test.ts) with a generic slideshow title. |
+| ERR-06 | Partial seasons, neighboring shows and disputed claims could influence confirmed fields. | Keep ambiguous evidence separate and require an explicit decision. | **Test.** Exercise [conflicts and unknowns](../src/test/show-metadata.test.ts) and [confirmation controls](../src/test/show-review.test.tsx). |
+| ERR-07 | Filtering could leave a gallery marked complete or merge distinct numbered looks sharing a photo. | Downgrade incomplete coverage and preserve documented look identities. | **Test.** Remove one unsupported asset and retain two numbered looks using the same image in the [gallery checks](../src/test/gallery-service.test.ts). |
+| ERR-08 | Reload could restore cleared guesses from legacy fallbacks. | Retain the explicit review decision and suppress stale derived labels. | **Test and live check.** Check [intentional clears](../src/test/show-metadata.test.ts), then reopen and export the same two photos in [M16](DEVELOPMENT.md#metadata-reliability-check). Signed-in verification remains open. |
+| ERR-09 | A queued selection could differ from its reviewed source. A concurrent insert could also distort import counts. | Validate each queued entry before writing. Count a competing insert as a duplicate and preserve its saved evidence. | **Test.** Run the [stale queue and competing insert cases](../src/test/show-metadata.test.ts). On identical replay expect zero inserts and unchanged IDs. |
+
+**Maintain this register.** When a recurring mistake or meaningful defect is confirmed, append a stable ID with the symptom, cause, correction and smallest useful prevention check. Mark uncertain causes or pending fixes explicitly. Link the evidence in the relevant feature notes or dated changelog. Update an existing entry when the same issue recurs.
+
+## Handoff
+
+For an AI without repository access, include the applicable rules and register entries in the brief. A private link alone may be inaccessible. Exclude private media, signed URLs, credentials, personal notes and raw archive data.
+
+- **Task and revision** — What should change, where, and from which branch and commit?
+- **Preserve** — Which IDs, controls, data and behaviors must stay intact?
+- **Prior mistakes** — Which entries apply and how will you prevent a repeat?
+- **First example** — Which single prototype or fixture will expose the issue?
+- **Evidence** — What passed, what was inspected visually and what remains open?
