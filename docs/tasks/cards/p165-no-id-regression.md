@@ -2,8 +2,8 @@
 
 [Task register](../README.md) · [Developer guide](../../DEVELOPMENT.md)
 
-**Status:** IMPLEMENTED — verify  
-**Mode:** REGRESSION VERIFIED / FINAL CHECKS PENDING  
+**Status:** DONE — Git scope  
+**Mode:** COMPLETE  
 **Priority:** Quick, bounded cleanup.
 
 ## Cause and fix
@@ -12,16 +12,16 @@ The chapter renders Almond toe in both Starting terms and the complete vocabular
 
 ## Verification
 
-On 2 January 2027, the user supplied local Vitest results showing the focused footwear suite passed 2/2 and the full suite passed 202/202 across 28 files. The typecheck screenshot shows `tsc --noEmit` starting without a visible exit result. A successful typecheck exit and `git diff --check` remain unconfirmed.
+On 2 January 2027, the user supplied local Vitest results showing the focused footwear suite passed 2/2 and the full suite passed 202/202 across 28 files. The user also confirmed `bun run typecheck` and `git diff --check` passed in Windows Command Prompt. The whitespace check covers the local working-tree diff.
 
 - [x] Inspect test and component navigation roles.
 - [x] Apply scoped test-only patch.
 - [x] Focused Vitest suite passed 2/2 under Node.
 - [x] Full Vitest suite passed 202/202 across 28 files.
-- [ ] Confirm `bun run typecheck` exits successfully.
-- [ ] Confirm `git diff --check` passes.
+- [x] Confirm `bun run typecheck` exits successfully.
+- [x] Confirm `git diff --check` passes.
 
-The original 201/202 run is historical evidence. The current full-suite result includes the scoped fix. Close the card after the remaining checks are confirmed.
+The original 201/202 run is historical evidence. All P165 acceptance checks are now recorded as passed. No deployment or live application checks were performed.
 
 ## Public project evidence
 
