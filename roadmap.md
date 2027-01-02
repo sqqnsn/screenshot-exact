@@ -65,7 +65,9 @@ Use the [Eye task register](docs/tasks/README.md) for individual cards, status, 
 
 ## Verification record
 
-- **1 January 2027** · [Local verification](docs/DEVELOPMENT.md#local-import-and-recovery-checks) passed for isolated restore, restart, two-account separation, interrupted imports, fresh-process reopen, search, replay, corrections, JSON export and two public practice pages. Test users and files were removed. Typecheck and build passed. The full test run still has one unrelated footwear navigation assertion.
+- **2 January 2027** · P165 scoped the footwear navigation assertion in [1642e2e](https://github.com/sqqnsn/screenshot-exact/commit/1642e2e63102a5fcae180fbd9be43607ba701e7c). User-supplied local results show 2/2 focused tests and 202/202 full tests across 28 files passing. Typecheck exit and whitespace check remain unconfirmed.
+
+- **1 January 2027** · [Local verification](docs/DEVELOPMENT.md#local-import-and-recovery-checks) passed for isolated restore, restart, two-account separation, interrupted imports, fresh-process reopen, search, replay, corrections, JSON export and two public practice pages. Test users and files were removed. Typecheck and build passed. The prior full run had one footwear navigation assertion failure.
 
 - [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) passed eight Node gallery tests. A temporary Node harness passed 31 focused TypeScript cases, two React form scenarios and five SQLite checks using a simulated Supabase client. The checks covered conflicting and missing fields, incomplete galleries, two selected photos out of three, replay, a competing insert, reload and JSON export. [Scope and gaps](docs/DEVELOPMENT.md#metadata-reliability-check). No live import or archive changes.
 
