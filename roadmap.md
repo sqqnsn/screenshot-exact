@@ -65,7 +65,7 @@ Use the [Eye task register](docs/tasks/README.md) for individual cards, status, 
 
 ## Verification record
 
-- **2 January 2027** · P165 scoped the footwear navigation assertion in [1642e2e](https://github.com/sqqnsn/screenshot-exact/commit/1642e2e63102a5fcae180fbd9be43607ba701e7c). User-supplied local results show 2/2 focused tests and 202/202 full tests across 28 files passing. Typecheck exit and whitespace check remain unconfirmed.
+- **2 January 2027** · P165 scoped the footwear navigation assertion in [1642e2e](https://github.com/sqqnsn/screenshot-exact/commit/1642e2e63102a5fcae180fbd9be43607ba701e7c). User-supplied local results show 2/2 focused tests and 202/202 full tests across 28 files passing. The user subsequently confirmed typecheck and `git diff --check` passed in Windows Command Prompt. P165 is closed. The whitespace check covered the local working-tree diff.
 
 - **1 January 2027** · [Local verification](docs/DEVELOPMENT.md#local-import-and-recovery-checks) passed for isolated restore, restart, two-account separation, interrupted imports, fresh-process reopen, search, replay, corrections, JSON export and two public practice pages. Test users and files were removed. Typecheck and build passed. The prior full run had one footwear navigation assertion failure.
 
