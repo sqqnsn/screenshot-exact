@@ -1,40 +1,57 @@
-# P165 · No ID (regression) — Resolve Almond toe navigation test failure
+# P165 · TEST-REGRESSION — Almond toe navigation assertion
 
-[Task register](../README.md) · [The Eye / candidate backlog](../README.md)
+[Task register](../README.md) · [Developer guide](../../DEVELOPMENT.md)
 
-**Status:** OPEN — confirmed defect/blocker  
-**Mode:** CANDIDATE DRAFT / NOT ASSIGNED  
-**Evidence:** GitHub — current code/docs  
-**Current audit:** Committed changelog reports 171/172 full tests; duplicate “Almond toe” navigation assertion remains. Docs-only HEAD does not fix it.
+**Status:** OPEN — confirmed test blocker (product defect not established)  
+**Mode:** READY / NOT DISPATCHED  
+**Priority:** Quick, bounded cleanup; do before unrelated refactors.  
+**Evidence:** The January 2 full Vitest run reported 201/202 passing, with the existing failure at `src/test/footwear-learning-view.test.tsx:33`. This card documents the proposed fix only; no new tests or code changes have been made.
 
-## Context / prerequisites
-The Eye is a private fashion research archive, not a public image catalog. Active development is on sqqnsn/screenshot-exact dev/eye-002-manual-harvester. Jan 1 commit f0b80b2 adds local two-owner/reset/restore/import evidence. Distinguish current code, documented tests, live browser checks and deployment. Original 131 references are deferred.
+## Cause and scope
 
-Remaining: Inspect duplicated link and test contract; smallest change.
+In the toe chapter, `ChapterStudy` renders "Almond toe" in the `Starting terms` navigation and in the complete vocabulary unit list. Both link to the chapter/term route and can legitimately coexist. The test uses `screen.getByRole('link', { name: 'Almond toe' })`, which assumes exactly one match in the entire document. Confirm this is the actual observed failure in the current checkout; do not assume that an ambiguous query proves a UI bug.
 
-## Work
-Reproduce duplicate Almond toe link assertion in current full suite, inspect whether duplicate accessible links are legitimate or navigation bug. Fix smallest correct product/test issue and rerun focused plus full suite.
+## Prerequisites
 
-## Deliverable
-Minimal patch and test result
+Current development branch and installed project dependencies. Read [AGENTS.md](../../../AGENTS.md), inspect [the test](../../../src/test/footwear-learning-view.test.tsx) and [ChapterStudy](../../../src/components/footwear-atlas.tsx). This requires repo access for actual verification, but the proposed patch is self-contained. No source photos, taxonomy research, credentials, database or live provider calls are needed.
 
-## Acceptance criteria
-Clear cause and exact assertion; don't weaken test to hide duplication; all other navigation IDs and atlas content unchanged; report full result honestly.
+## Targeted fix
 
-## Boundaries
-Must not modify unrelated taxonomy or report all tests pass without running.
+1. Reproduce the focused failing test before editing.
+2. Confirm the two links serve the distinct starting-navigation and unit-list roles and target the same canonical term, `shoe:almond-toe`. If a duplicate or wrong target actually exists inside the starting navigation, stop and report that product defect instead.
+3. In **only** `src/test/footwear-learning-view.test.tsx`, add `within` to the existing Testing Library import and scope the assertion to the named navigation. Reuse that navigation for the presence assertion if useful.
+
+```tsx
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+
+// In "opens a chapter and its starting term without changing the vocabulary":
+const startingTerms = screen.getByRole('navigation', { name: 'Starting terms' })
+expect(startingTerms).toBeTruthy()
+expect(within(startingTerms).getByRole('link', { name: 'Almond toe' })).toBeTruthy()
+```
+
+Do not loosen the test to `getAllByRole` or pick the first arbitrary page match. The scoped query must still fail if the intended navigation is missing, ambiguous or lacks the expected link.
+
+## Verification
+
+- `bun run test src/test/footwear-learning-view.test.tsx` (record the pre-change failure and post-change result).
+- `bun run test` (record actual passing/failing counts; 201/202 was the prior result, not a guarantee).
+- `bun run typecheck` and `git diff --check`.
+- Review the diff for only the intended test import/assertion. No changes to component behavior, glossary identifiers, taxonomy, illustrated plates, navigation or archive data. If any check fails, report it clearly; do not expand scope or skip assertions.
+
+## Deliverable / acceptance
+
+One test-only patch, exact verification results, and a commit checkpoint. Mark P165 complete only if the scoped regression is fixed and documented; if another failure appears, record it separately. Update the task index and changelog with actual evidence once completed. Do not commit or push implementation without user authorization.
 
 ## Model recommendation
-- Quality-first: Codex / GPT-6.2 Sol
-- Economical option: Codex / Luna for bounded edits; DeepSeek V4.1 Flash (1214) for isolated draft
-- Suggested effort / output: Medium; small diff, ≤2k report
-- Review or escalation: Needs checkout and tests; send only relevant files/contract, run exact checks; no blanket refactor.
-- Handoff eligibility: NO — project inputs needed. Proposed scope needs an approved narrow card and/or actual project evidence first. No no-context assignment presumed.
+
+- Quality-first / economical: **Codex / GPT-6 Luna**, low reasoning, narrowly scoped edit and test runs.
+- Escalate to **Sol** only if reconfirmation shows an actual UI behavior defect or unexpected test failure.
+- Handoff eligibility: **REPO + TEST**; not a no-context execution task. Run locally without paid API calls.
 
 ## Public project evidence
-- [Roadmap](../../../roadmap.md) · [Developer guide](../../DEVELOPMENT.md) · [Standards](../../STANDARDS.md)
-- https://github.com/sqqnsn/screenshot-exact/blob/ddd2303c7a131a72415d53594ed9f91543e62d12/CHANGELOG.md
-- https://github.com/sqqnsn/screenshot-exact/blob/f0b80b2fe5963f38c8db7155c5f5f0f390ac1eb4/CHANGELOG.md
-- https://github.com/sqqnsn/screenshot-exact/blob/f0b80b2fe5963f38c8db7155c5f5f0f390ac1eb4/docs/DEVELOPMENT.md#footwear-atlas-integration
 
-Private source material, internal conversation links, archive records and separate-project research are not committed. Where a task needs them, request the authorized minimal input from the maintainer. Historical task scope and current status are distinct.
+- [January 2 verification](../../DEVELOPMENT.md#first-scan-and-extraction-report)
+- [Scrape fix revision](https://github.com/sqqnsn/screenshot-exact/commit/39b02aad7caa2578a2e4c30f600ddf20eccee4e0)
+- [Task register](../README.md)
+
