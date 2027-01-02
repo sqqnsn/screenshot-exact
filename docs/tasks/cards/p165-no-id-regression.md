@@ -2,10 +2,10 @@
 
 [Task register](../README.md) · [Developer guide](../../DEVELOPMENT.md)
 
-**Status:** OPEN — confirmed test blocker (product defect not established)  
-**Mode:** READY / NOT DISPATCHED  
+**Status:** IMPLEMENTED — pending verification  
+**Mode:** REPO PATCH APPLIED / TEST PENDING  
 **Priority:** Quick, bounded cleanup; do before unrelated refactors.  
-**Evidence:** The January 2 full Vitest run reported 201/202 passing, with the existing failure at `src/test/footwear-learning-view.test.tsx:33`. This card documents the proposed fix only; no new tests or code changes have been made.
+**Evidence:** The January 2 full Vitest run reported 201/202 passing, with the existing failure at `src/test/footwear-learning-view.test.tsx:33`. Test-only patch [1642e2e](https://github.com/sqqnsn/screenshot-exact/commit/1642e2e63102a5fcae180fbd9be43607ba701e7c) scopes the Almond toe query to Starting terms. Source inspection confirms separate starting and unit-list navigation paths. Focused/full Vitest, typecheck and local diff check remain pending; no new passing result claimed.
 
 ## Cause and scope
 
@@ -55,3 +55,11 @@ One test-only patch, exact verification results, and a commit checkpoint. Mark P
 - [Scrape fix revision](https://github.com/sqqnsn/screenshot-exact/commit/39b02aad7caa2578a2e4c30f600ddf20eccee4e0)
 - [Task register](../README.md)
 
+
+## Completion checklist — 2 January 2027
+
+- [x] Inspect test and component navigation roles.
+- [x] Apply scoped test-only patch.
+- [ ] Reproduce pre-change failure locally (historical failure recorded).
+- [ ] Run focused Vitest, full Vitest, typecheck and git diff --check.
+- [ ] Close task after verification.
