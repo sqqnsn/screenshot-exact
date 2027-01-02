@@ -4,6 +4,8 @@ Milestones on the working development branch. Dates are Pacific time (UTC−08:0
 
 ## 2 January 2027
 
+- P165: Test-only patch [1642e2e](https://github.com/sqqnsn/screenshot-exact/commit/1642e2e63102a5fcae180fbd9be43607ba701e7c) scopes the Almond toe query to Starting terms. Source inspection confirms separate starting and unit-list navigation paths. Focused/full Vitest, typecheck and local diff check remain pending; no new passing result claimed.
+
 
 - Published the repository-native [Eye task register](docs/tasks/README.md): 71 recovered cards/scoped handoffs, 140 candidate/deferred/alias records, 99 detailed Markdown cards, and [model-routing](docs/tasks/MODEL-ROUTING.md) recommendations with standalone contracts. Linked it from AGENTS.md and project guides. Added a proposed [classification workflow](docs/tasks/CLASSIFICATION.md) with rulebook, review, isolated evaluation and cost controls. Existing statuses reflect prior evidence; no new app verification, code, schema changes, model calls or deployment.
 
