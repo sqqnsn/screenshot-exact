@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test gallery.test.mjs",
+    "test": "node --test gallery.test.mjs slide-review.test.mjs",
     "test:browser": "node --test browser.test.mjs"
   },
   "dependencies": {

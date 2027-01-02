@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createPlaywrightPort, walkGallery } from './gallery.mjs';
+import { reviewRunwaySlides } from './slide-review.mjs';
 
 const pageUrl = 'https://www.vogue.com/fashion-shows/spring-2011-ready-to-wear/d-g';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL1sAAAAASUVORK5CYII=', 'base64');
@@ -86,6 +87,30 @@ test('review clicks the exact thumbnail for each angle even when all three share
     assert.deepEqual(result.photoDetails.map(p => p.credit), shots);
     assert.deepEqual(result.angles.map(p => [p.lookNumber, p.role]), [[7, 'runway'], [7, 'detail'], [7, 'runway']]);
     assert.equal(result.stoppedBecause, 'gallery-complete');
+  });
+});
+
+test('independent slide review matches requested photos out of order and stops at a visible wall', async () => {
+  const shots = ['front', 'side', 'last'];
+  const slides = '<!doctype html><main><div class="RunwayGalleryGridWrapper-test">' +
+    '<div data-testid="ImageCollectionListItem" class="active" data-look-number="7">' +
+    '<img id="hero" src="' + photo('front', 1280) + '"></div>' +
+    '<p id="credit" class="ImageInfoPhotoCredit">Photo: front</p>' +
+    '<div data-testid="expanded-filmstrip">' +
+    shots.map(id => '<button data-testid="ImageCollectionListItem" data-photo="' + id + '">' +
+      '<img src="' + photo(id, 1024) + '"></button>').join('') +
+    '</div></div><dialog><p>Vogue Runway is exclusive to subscribers</p></dialog></main><script>' +
+    'for (const item of document.querySelectorAll("button")) item.onclick = () => {' +
+    'document.querySelector("#hero").src = item.querySelector("img").src;' +
+    'document.querySelector("#credit").textContent = "Photo: " + item.dataset.photo;' +
+    'location.hash = item.dataset.photo;' +
+    'if (item.dataset.photo === "last") document.querySelector("dialog").showModal(); };</script>';
+  await withFixture(slides, async port => {
+    const ids = ['side/side.jpg', 'front/front.jpg', 'last/last.jpg'];
+    const result = await reviewRunwaySlides(port, pageUrl, ids, 20000);
+    assert.equal(result.stop, 'access-restricted');
+    assert.deepEqual(result.slideLabels.map(item => [item.id, item.credit]), [[ids[0], 'side'], [ids[1], 'front']]);
+    assert.equal('images' in result, false);
   });
 });
 

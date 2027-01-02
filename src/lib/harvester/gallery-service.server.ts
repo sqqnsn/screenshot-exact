@@ -2,7 +2,7 @@ import { singleLabel } from './photo-evidence';
 import { validSlideSource } from './slide-source';
 import { hasUrlCredentials } from './public-url';
 import { showKeys } from '../../../services/vogue-browser/show-facts.mjs';
-import { requestCloudflareGallery, type CloudflareEnv } from './cloudflare-gallery.server';
+import { requestCloudflareGallery, slideRetryAfter, type CloudflareEnv } from './cloudflare-gallery.server';
 import { slideBatchSize, slideTarget, validatedLabels, type SlideBatch, type SlideTarget } from './vogue-slides';
 
 type Env = CloudflareEnv & { VOGUE_GALLERY_SERVICE_URL?: string | undefined; VOGUE_GALLERY_SERVICE_TOKEN?: string | undefined };
@@ -19,7 +19,7 @@ export type GalleryPhotoDetails = {
 };
 type GalleryMatch = Omit<GalleryPhotoDetails, 'lookNumber'> & { lookNumber: number | null };
 export type GalleryReply = {
-  slideLabels?: unknown; stop?: unknown;
+  slideLabels?: unknown; stop?: unknown; retryAfterSeconds?: number;
   fields?: [string, string][];
   ok?: boolean; pageUrl?: string; title?: string; images?: GalleryImage[]; warnings?: string[];
   stoppedBecause?: string; slidesRead?: number;
@@ -84,6 +84,8 @@ async function requestBrowser(pageUrl: string, env: Env, fetchImpl: typeof fetch
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
       body: JSON.stringify({ pageUrl, ids }), signal: AbortSignal.timeout(110000) });
   } catch { return fail('BROWSER_UNREACHABLE', 'The browser service could not be reached or timed out. Check its deployment and configuration.'); }
+  if (ids && response.status === 429)
+    return { ...fail('BROWSER_RATE_LIMITED', 'The browser service is busy.'), ...slideRetryAfter(response) };
   let data: GalleryReply;
   try { data = await response.json() as GalleryReply; }
   catch { return fail('BROWSER_RESPONSE_INVALID', 'The browser service returned an invalid response.'); }
@@ -101,7 +103,14 @@ export async function retrieveSlideLabels(
   if (new Set(ids).size !== ids.length) return unavailable;
   try {
     const reply = await requestBrowser(pageUrl, env, fetchImpl, ids);
-    if (reply?.ok !== true || reply.pageUrl !== pageUrl || !Array.isArray(reply.slideLabels)) return unavailable;
+    if (reply?.ok !== true) {
+      // Keep provider failures distinct from a visible Vogue subscription screen.
+      if (reply?.code === 'BROWSER_RATE_LIMITED') return { labels: [], stop: 'rate-limited',
+        ...(reply.retryAfterSeconds ? { retryAfterSeconds: reply.retryAfterSeconds } : {}) };
+      if (reply?.code === 'BROWSER_UNREACHABLE') return { labels: [], stop: 'connection-failed' };
+      return { labels: [], stop: 'browser-error' };
+    }
+    if (reply.pageUrl !== pageUrl || !Array.isArray(reply.slideLabels)) return unavailable;
     const labels = validatedLabels(pageUrl, targets, reply.slideLabels);
     const stop = reply.stop;
     return { labels, stop: stop === 'deadline' || stop === 'access-restricted' || stop === 'unavailable'

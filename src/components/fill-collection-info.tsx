@@ -12,6 +12,8 @@ import {
 } from "@/lib/collection-fill";
 import { firstViewAlbums, firstViewMatchLimit, parseFirstViewMatches } from "@/lib/firstview-links";
 import { scanVogueCollectionGaps, saveVogueCollectionGaps } from "@/lib/vogue-gallery.functions";
+import { SlideProgress } from "./vogue-slide-pass";
+import { useVogueSlides } from "./use-vogue-slides";
 import "./research-review.css";
 
 const categories = ["All", "Show", "Credits", "Models", "Looks", "Photos", "Links"] as const;
@@ -51,6 +53,7 @@ export function FillCollectionInfo({
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const client = useQueryClient();
   const scan = useMutation({ mutationFn: useServerFn(scanVogueCollectionGaps) });
+  const slides = useVogueSlides();
   const saveBatch = useServerFn(saveVogueCollectionGaps);
   const save = useMutation({
     mutationFn: async ({ approved, firstViewMatches, ...receipt }: FillApproval) => {
@@ -143,6 +146,7 @@ export function FillCollectionInfo({
       return summary;
     },
     onSuccess: () => {
+      slides.reset();
       setChecked(new Set());
       setPastedLinks("");
     },
@@ -157,7 +161,7 @@ export function FillCollectionInfo({
       }
     },
   });
-  const result = scan.data?.ok ? scan.data : null;
+  const result = scan.data?.ok ? { ...scan.data, ...slides.signed } : null;
   const groups =
     result?.receipt.rows.map((row) => ({
       ...row,
@@ -216,7 +220,19 @@ export function FillCollectionInfo({
       onOpenChange={(next) => {
         if (save.isPending) return;
         setOpen(next);
+        if (!next) {
+          slides.pause();
+          // Detach the mutation's onSuccess if the grid is still loading.
+          if (scan.isPending) scan.reset();
+          return;
+        }
+        if (slides.pass?.stop && slides.signed?.receipt.key === collectionKey &&
+            slides.signed.receipt.expiresAt > Date.now()) {
+          slides.resume();
+          return;
+        }
         if (next && !scan.isPending) {
+          slides.reset();
           setChecked(new Set());
           setHide(new Set());
           setShowHidden(false);
@@ -225,7 +241,13 @@ export function FillCollectionInfo({
           setLimit(50);
           setPastedLinks("");
           save.reset();
-          scan.mutate({ data: { key: collectionKey } });
+          scan.mutate({ data: { key: collectionKey } }, {
+            onSuccess: response => {
+              if (!response.ok || !response.receipt.pendingSlides?.length) return;
+              const { receipt, signature } = response;
+              slides.start(receipt.key, response.receipt.pendingSlides, { receipt, signature });
+            },
+          });
         }
       }}
     >
@@ -264,6 +286,7 @@ export function FillCollectionInfo({
                 : ""}
               . Matched {result.matchedPhotos} of {result.count} saved references to a photo.
             </p>
+            <SlideProgress pass={slides.pass} />
             {result.incomplete && (
               <p role="status">The scan is incomplete. You can review the details it found.</p>
             )}
@@ -287,7 +310,7 @@ export function FillCollectionInfo({
               </details>
             )}
             {fields.length === 0 && !firstViewLooks.length ? (
-              <p>No new suggestions from this scan.</p>
+              !slides.running && <p>No new suggestions from this scan.</p>
             ) : (
               <>
                 {fields.length > 0 && (
@@ -519,14 +542,15 @@ export function FillCollectionInfo({
                     !!pasted.badLines.length ||
                     save.isPending
                   }
-                  onClick={() =>
+                  onClick={() => {
+                    slides.pause();
                     save.mutate({
                       receipt: result.receipt,
                       signature: result.signature,
                       approved,
                       ...(pasted.matches.length ? { firstViewMatches: pasted.matches } : {}),
-                    })
-                  }
+                    });
+                  }}
                 >
                   {save.isPending ? "Saving…" : "Save selected"}
                 </button>

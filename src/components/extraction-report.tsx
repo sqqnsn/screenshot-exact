@@ -53,7 +53,9 @@ export function ExtractionReport({ report }: { report: ExtractionReportData }) {
       {vogue && (
         <p>
           {checked
-            ? "Slide checks recorded for " + checked + " of " + total + " photos at import."
+            ? saved
+              ? "Slide checks recorded for " + checked + " of " + total + " photos at import."
+              : "Source slides linked for " + checked + " of " + total + " photos."
             : saved
               ? "No individual slide checks recorded."
               : "Only labels shown with the available photos are included."}

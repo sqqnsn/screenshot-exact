@@ -50,7 +50,11 @@ const server = createServer(async (req, res) => {
         typeof id !== 'string' || id.length > 512 || !/^[^/]+\/[^/]+$/.test(id)))) {
     return reply(res, 400, { error: 'Invalid slide selection.' });
   }
-  if (busy) return reply(res, 429, { error: 'Browser is busy. Retry later.' });
+  if (busy) {
+    // The previous response may have arrived while Chromium is still closing.
+    if (slides) res.setHeader('retry-after', '2');
+    return reply(res, 429, { error: 'Browser is busy. Retry later.' });
+  }
   busy = true;
   let browser, port;
   try {

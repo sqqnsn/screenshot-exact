@@ -9,7 +9,7 @@ import type { SourceInput } from "@/lib/harvester/contracts";
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 const { scan, walk } = vi.hoisted(() => ({ scan: vi.fn(), walk: vi.fn() }));
 vi.mock("@/lib/vogue-import.functions", () => ({ importCollectionPage: scan }));
-vi.mock("@/lib/vogue-gallery.functions", () => ({ importVogueGallery: walk }));
+vi.mock("@/lib/vogue-gallery.functions", () => ({ importVogueGallery: walk, checkVogueSlides: vi.fn() }));
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -194,7 +194,7 @@ describe("import review coverage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Scan collection" }));
     const report = await screen.findByRole("region", { name: "Extraction report" });
     expect(report).toHaveTextContent("2 photos in preview");
-    expect(report).toHaveTextContent("Slide checks recorded for 1 of 2");
+    expect(report).toHaveTextContent("Source slides linked for 1 of 2");
     expect(report).toHaveTextContent("subscription screen");
     expect(report).toHaveTextContent(/Look numbers\s*0 \/ 2/);
     expect(report).toHaveTextContent(/Photo credits\s*1 \/ 2/);

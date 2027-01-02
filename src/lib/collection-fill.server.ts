@@ -441,13 +441,13 @@ export function proposeCollectionFill(rows: FillReference[], key: string, review
 }
 
 // Only unambiguous photos already matched to this owner's saved show can
-// enter pass two. A source slide retained at import or on approval is a
-// checkpoint even when the slide did not document every field.
+// enter pass two. A previous visit only affects the order of the checks.
 export function pendingSavedSlides(
   rows: FillReference[], key: string, review: GalleryReview, unmatched: { id: string }[],
 ) {
   const excluded = new Set(unmatched.map(row => row.id));
-  const eligible = new Set<string>();
+  const eligible = new Map<string, FillReference>();
+  const visited = new Set<string>();
   for (const row of rows) {
     if (excluded.has(row.id) || importedCollectionKey(row) !== key) continue;
     const id = voguePhotoIdentity(row.image_url);
@@ -456,10 +456,20 @@ export function pendingSavedSlides(
     const extraction = jsonFields(jsonFields(row.raw_metadata)["extraction"]);
     if (validSlideSource(extraction["slideSource"], key) ||
         reviewedFillChanges(row.raw_metadata).some(change => validSlideSource(change.sourceUrl, key)))
-      continue;
-    eligible.add(id);
+      visited.add(id);
+    eligible.set(id, row);
   }
-  return slideTargets(key, review.photos).filter(target => eligible.has(target.id));
+  const grid = new Map(review.photos.map(photo => [voguePhotoIdentity(photo.url), photo]));
+  return slideTargets(key, review.photos).flatMap(target => {
+    const row = eligible.get(target.id);
+    const photo = grid.get(target.id);
+    if (!row || !photo) return [];
+    const lookNumber = target.lookNumber ?? (row.sequence_kind === "documented" ? row.look_number : null);
+    if ((!canFill(row, "look_number") || lookNumber) &&
+        (!canFill(row, "attribution") || photo.credit) &&
+        (!canFill(row, "model") || photo.model)) return [];
+    return [{ ...target, lookNumber }];
+  }).sort((a, b) => Number(visited.has(a.id)) - Number(visited.has(b.id)));
 }
 
 // Only append new photo-level suggestions. Existing suggestions, dismissals,

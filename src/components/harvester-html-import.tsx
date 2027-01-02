@@ -1,6 +1,9 @@
 import { ExtractionReport } from './extraction-report';
 import { extractionReport } from '@/lib/harvester/extraction-report';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { SlideProgress } from './vogue-slide-pass';
+import { useVogueSlides } from './use-vogue-slides';
+import { addSlideLabels, slideTargets } from '@/lib/harvester/vogue-slides';
 import { useServerFn } from '@tanstack/react-start';
 import { importCollectionPage } from '@/lib/vogue-import.functions';
 import { importVogueGallery } from '@/lib/vogue-gallery.functions';
@@ -57,7 +60,9 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [retainText, setRetainText] = useState(false);
   const [retainImages, setRetainImages] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
-  const [result, setResult] = useState<ExtractedPage | null>(null);
+  const [base, setResult] = useState<ExtractedPage | null>(null);
+  const slides = useVogueSlides();
+  const result = useMemo(() => base && addSlideLabels(base, slides.labels), [base, slides.labels]);
   const [edits, setEdits] = useState<Edits>({});
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
@@ -68,7 +73,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const vogueCollection = !!canonicalVogueCollectionUrl(pageUrl.trim());
   const stop = result && coverageStop(result, galleryInfo?.stoppedBecause);
 
-  function reset() { setResult(null); setEdits({}); setSelected([]); setError(''); setGalleryInfo(null); }
+  function reset() { slides.reset(); setResult(null); setEdits({}); setSelected([]); setError(''); setGalleryInfo(null); }
   function showExtraction(inputHtml: string, inputUrl: string, keepText = retainText) {
     reset();
     try {
@@ -79,7 +84,8 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       // A gallery capture contains the photos explicitly collected by the user.
       const isCapture = /<meta\s+name=["']the-eye-gallery-capture["']\s+content=["']1["']/i.test(inputHtml);
       setSelected((isCapture ? page.images : suggestions).slice(0, 100).map(img => img.sourceOrder));
-    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to read this HTML.'); }
+      return page;
+    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to read this HTML.'); return null; }
   }
   async function retrieveGallery() {
     if (disabled || busy || !pageUrl.trim()) return;
@@ -88,8 +94,11 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       const response = await fetchGallery({ data: { pageUrl: pageUrl.trim() } });
       if (!response.ok) { setError(response.message + (response.warnings.length ? ' ' + response.warnings.join(' ') : '')); return; }
       setHtml(response.html); setPageUrl(response.pageUrl); setRetainImages(true); setManualOpen(false);
-      showExtraction(response.html, response.pageUrl);
+      const page = showExtraction(response.html, response.pageUrl);
       setGalleryInfo({ stoppedBecause: response.stoppedBecause, slidesRead: response.slidesRead, warnings: response.warnings, diagnostics: response.diagnostics });
+      if (page && response.slidesRead > 0 && response.stoppedBecause !== 'access-restricted') {
+        slides.start(page.pageUrl, slideTargets(page.pageUrl, page.images));
+      }
     } catch { setError('Automatic gallery retrieval failed. Check the browser service configuration.'); }
     finally { setBusy(false); }
   }
@@ -113,6 +122,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   }
   async function save() {
     if (!result || !selected.length || selected.length > 100 || busy || disabled) return;
+    slides.pause();
     setBusy(true); setError('');
     try {
       const page = stop ? { ...result, gallery_stop: stop } : result;
@@ -132,11 +142,13 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
         setPageUrl(e.target.value); setHtml(''); setRetainImages(false); reset();
       }} /></label>
     <button type="button" className="primary-button"
-      disabled={disabled || busy || !pageUrl.trim()} onClick={() => void (vogueCollection ? retrieveGallery() : retrievePage())}>
-      {busy ? 'Working…' : 'Scan collection'}
+      disabled={disabled || busy || slides.running || !pageUrl.trim()}
+      onClick={() => slides.pass?.stop ? slides.resume() : void (vogueCollection ? retrieveGallery() : retrievePage())}>
+      {busy ? 'Working…' : slides.pass?.stop ? 'Resume slide checks' : 'Scan collection'}
     </button>
 
-    {vogueCollection && <small>Reads the collection grid and labels already on the page.</small>}
+    {vogueCollection && <small>Finds the runway photos first, then checks individual slides for missing labels.</small>}
+    {result && <SlideProgress pass={slides.pass} photos={result.images.length} />}
     {vogueCollection && <details>
       <summary>Other Vogue options</summary>
       <button type="button" className="secondary-button" disabled={disabled || busy}

@@ -88,6 +88,28 @@ Before the fix, an authorized Cloudflare scan of [D&G Spring 2012](https://www.v
 
 After the fix, four authorized Cloudflare Browser Run sessions exercised the local app's `retrieveVogueGallery` with temporary navigation and count diagnostics. Each scan returned 62 photos in the import preview HTML and 62 review candidates. The final trace showed one Collection button click, followed by the verified slideshow link. Only the supplied show and its runway gallery were visited. The scan matched six explicit look labels, one credit and one model. Checking the Collection section after the click and scrolling yielded no additional labels. All four sessions closed. These checks covered the shared request. They did not exercise a signed-in save or verify downloaded files. No real import, historical repair or deployment ran.
 
+### Independent Vogue slide checks
+
+On 2 January 2027 the two actions began using [one shared UI sequence](../src/components/use-vogue-slides.ts). Keep the first request above intact. Render its preview or signed suggestions before calling `checkVogueSlides`. Only photos missing evidence are eligible. The second request matches the exact show, asset ID and filename in [an independent browser session](../services/vogue-browser/slide-review.mjs). Groups of at most 25 run sequentially. Both providers use the same checks. An explicit HTTP 429 Retry-After of 1–60 seconds allows one delayed retry per batch with a one-second margin. A visible subscription screen stops further requests.
+
+Keep the grid, order, show edits, selected photos and grid stop reason separate from slide progress. The preview fills blanks only. Saved reviews verify the owner, signature and requested IDs before starting a lookup. They append suggestions without extending the original 30-minute expiry. Only confirmation or **Save selected** starts a write. Unfinished work stays in memory. Changing the URL or leaving the page discards it. A later review can revisit incomplete evidence even if a slide link was saved.
+
+The authorized D&G Spring 2012 check used the local server adapters and preview parser. Three grid requests each returned 62 photos. The first slide attempt reported only “unavailable”. The diagnostic repeat captured HTTP 429 with Retry-After 20 and no browser session. The final check waited 21 seconds after the same response. The next request opened a browser, detected the Vogue subscription screen and stopped before verifying any of the 61 remaining photos. Both sessions in that final check closed. The preview retained the same 62 URLs in order, six explicit look numbers, one photographer credit and one model name. No signed-in D&G import, image download, historical repair or deployment was performed.
+
+The following local checks passed on Windows. `bun run test` covered 217 tests in 30 files. The Node command covered 32 tests including Chromium fixtures. The local Supabase check used two disposable accounts, verified the partial import after fresh sign-in, rejected an unrelated owner and an unrequested photo before lookup, resumed a signed review and saved only the four approved fields. The original credit survived and the completed photos left the queue. Cleanup verified the archive fingerprint, image bytes and account count. Desktop and mobile signed-in saves against a real show, downloaded files for that show and a deployed self-hosted browser remain unverified.
+
+~~~powershell
+bun run typecheck
+bun run build
+bun run test
+$env:CHROMIUM_EXECUTABLE_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node --test services/vogue-browser/browser.test.mjs services/vogue-browser/gallery.test.mjs services/vogue-browser/slide-review.test.mjs
+node --check services/vogue-browser/server.mjs
+node --check scripts/check-local-imports.mjs
+.\scripts\local-supabase.ps1 -Action TestImports
+git diff --check
+~~~
+
 ### Review a saved collection for missing information
 
 The imported collection view calls [scanVogueCollectionGaps](../src/lib/vogue-gallery.functions.ts) for both Vogue and reviewed public imports. The server loads unassigned owner records in batches of 200, up to 3,000. The review dialog renders 50 matches at a time, independently of scan coverage. Vogue checks the grid and matches a caption already on screen to its exact photo. A counter can help locate an image but cannot establish a look number. Each additional angle requires a verified photo, role and unique documented look. Vogue retains the 100-image limit and reports missed slides.

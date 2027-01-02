@@ -18,7 +18,7 @@ vi.mock("@/lib/library.functions", () => ({
   listCollectionSummaries: vi.fn(),
   listImportedCollectionReferences: references,
 }));
-vi.mock("@/lib/vogue-gallery.functions", () => ({ scanVogueCollectionGaps: scan, saveVogueCollectionGaps: save }));
+vi.mock("@/lib/vogue-gallery.functions", () => ({ scanVogueCollectionGaps: scan, saveVogueCollectionGaps: save, checkVogueSlides: vi.fn() }));
 vi.mock("@/components/harvester-workspace", () => ({ ReferenceCard: vi.fn() }));
 
 function show(overview: boolean) {

@@ -5,12 +5,12 @@
 **Status:** IMPLEMENTED — verify  
 **Mode:** HISTORICAL / VERIFY REMAINDER, DO NOT REBUILD  
 **Evidence:** GitHub — current code/docs  
-**Current audit:** Research review and Fill missing info implemented; documented two-account fixture/local photo checks. Real D&G scan and signed-in selected browser saves pending.
+**Current audit:** The two-owner fixture verified signed partial review, explicit approval and reopening. D&G Spring 2012 grid retrieval and the separate subscription stop were verified outside the signed-in UI. [January 2 verification](../../DEVELOPMENT.md#independent-vogue-slide-checks)
 
 ## Context / prerequisites
 The Eye is a private fashion research archive, not a public image catalog. Active development is on sqqnsn/screenshot-exact dev/eye-002-manual-harvester. Jan 1 commit f0b80b2 adds local two-owner/reset/restore/import evidence. Distinguish current code, documented tests, live browser checks and deployment. Original 131 references are deferred.
 
-Remaining: Live D&G scan, firstVIEW catalog matching, browser-selected saves; do not rewrite original 131.
+Signed-in D&G review, firstVIEW catalog matching and browser-selected saves remain open. Leave the original 131 untouched.
 
 ## Work
 Exercise existing Research review / Fill missing info on approved synthetic two-page collection. Inspect missing show fields, credit/model/look, selected private photo and labeled extra angles; dismiss/reapprove and reject stale/foreign owner decisions.

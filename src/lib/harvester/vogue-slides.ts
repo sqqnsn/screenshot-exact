@@ -16,8 +16,10 @@ export type SlideLabel = SlideTarget & {
   credit: string | null;
   model: string | null;
 };
-export type SlideStop = "access-restricted" | "deadline" | "unavailable" | "unverified";
-export type SlideBatch = { labels: SlideLabel[]; stop: SlideStop | null };
+export type SlideStop =
+  | "access-restricted" | "deadline" | "unavailable" | "unverified"
+  | "rate-limited" | "browser-error" | "connection-failed";
+export type SlideBatch = { labels: SlideLabel[]; stop: SlideStop | null; retryAfterSeconds?: number };
 
 // Match different CDN sizes of the same file. Neither position nor look number
 // uniquely identifies a runway photograph.
@@ -48,16 +50,19 @@ type GridPhoto = {
 
 export function slideTargets(pageUrl: string, photos: GridPhoto[]) {
   const seen = new Map<string, SlideTarget | null>();
+  const visited = new Set<string>();
   for (const photo of photos) {
     const id = voguePhotoIdentity(photo.url);
     if (!id || !slideId.safeParse(id).success) continue;
     const lookNumber = photo.lookDocumented === false ? null : photo.lookNumber;
+    // A slide link records a visit, not whether every field was present.
+    if (validSlideSource(photo.slideSource ?? photo.sourceUrl, pageUrl)) visited.add(id);
     const skip = seen.has(id) || photo.ambiguous ||
-      validSlideSource(photo.slideSource ?? photo.sourceUrl, pageUrl) ||
       (lookNumber && photo.credit && photo.model);
     seen.set(id, skip ? null : { id, lookNumber });
   }
-  return [...seen.values()].filter((entry): entry is SlideTarget => entry !== null).slice(0, 100);
+  return [...seen.values()].filter((entry): entry is SlideTarget => entry !== null)
+    .sort((a, b) => Number(visited.has(a.id)) - Number(visited.has(b.id))).slice(0, 100);
 }
 
 // Reject an ambiguous response, a different show, or a conflicting look.

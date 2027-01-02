@@ -2,7 +2,7 @@
 
 ## Review a runway import
 
-1. Open Sources & imports, enter the collection URL and choose **Scan collection**. For Vogue, one browser session reads the public gallery grid, show heading, preview cards and labels already visible. The scan does not open each slide. **Other Vogue options** lets you read the landing page only.
+1. Open Sources & imports, enter the collection URL and choose **Scan collection**. For Vogue, the first request reads the public gallery grid, show heading, preview cards and visible labels. Once the photos appear, the same action checks individual slides for missing labels. **Other Vogue options** lets you read the landing page only.
 2. Under **Review show details**, check the fashion house, season and year, collection, and designer. Documented fields can come from page tags, structured data or the designer line directly under the Vogue show heading. Other suggestions come from a runway title or a recognized Vogue URL. The importer never treats a house, photographer or article author as a designer.
 3. Resolve each conflict by choosing a listed value, typing a correction or selecting **Leave blank**. A season needs one recognized term and a year, such as **Pre-Fall 2027**. A partial label remains visible as evidence. Changing the house or season clears a dependent suggestion. If you selected a conflicting collection label, correct or clear it too. **Use documented only** drops guesses and manual edits. **Reset details** restores the original preview.
 4. Check the **Extraction report** for all preview candidates. It counts photos with look numbers, credits and model names, plus distinct looks and recorded slide checks. Two angles can show the same look. A slide position cannot supply a missing number. Expand **Review or change selected images** to inspect labels and source links. **Confirm details & import** saves only your selection.
@@ -10,7 +10,9 @@
 
 The new checks apply to newly prepared imports. Previously saved packages retain their original values. A queued photo that no longer matches its reviewed source pauses before a write. No migration or backfill is involved.
 
-Both **Scan collection** and **Fill missing info** try the Vogue gallery without checking for subscription wording. They match **View all** to the requested collection and skip Backstage and other shows. Expand **Scan details** on a new scan to see how the gallery opened. If the gallery provides no photos, the scan keeps any labeled previews from the collection page and flags the result as partial. A visible gallery counter can show how many photos are missing. Confirming a partial preview imports only your selection.
+Both **Scan collection** and **Fill missing info** match **View all** to the requested collection and skip Backstage and other shows. The first request ignores subscription wording. Expand **Scan details** to see how the gallery opened. If the gallery provides no photos, the scan keeps labeled previews from the collection page and flags the result as partial. A gallery counter can show how many photos are missing.
+
+**Checking slide details** counts only photos that need more evidence. A verified slide can still lack a name or credit. If a subscription screen or connection problem interrupts the checks, the photos, your edits and earlier labels stay available. Choose **Resume slide checks** in place of **Scan collection** to retry unfinished photos. You can also confirm immediately with the labels already shown. Only confirmed selections are imported. The unfinished preview lives in the open page and disappears on reload.
 
 If you can see the slides in your own browser, **Capture a gallery that loads as you click** can include labels from the active photo as you browse. Copy the current bookmark code if you saved an older version. This separate capture tool pauses at a visible subscription screen. Import the resulting HTML under the original collection URL. This creates a new import.
 
@@ -30,7 +32,9 @@ The public page scan reads a single HTML page and stops if the site requests sig
 4. Leave an item unchecked to decide later. Use **Dismiss** to hide that exact suggestion after saving. A changed suggestion can still appear. To bring a dismissed suggestion back, turn on **Show dismissed**, check the item and save.
 5. Choose **Save selected** once. Check the counts and any failures. The existing reference keeps its original image slot. Verified new links appear under **Additional photo links** and approved files appear in the private preview. A failed download stays a link. Reopen **Reviewed details and sources** to check individual claims.
 
-Vogue Browser Run usage applies when you scan a Vogue import. Rebuild the self-hosted browser service if you use it. The current gallery reader distinguishes a slide counter from an explicit look number. Photo labels require the matching image. Extra runway or detail links require an explicit role and one unambiguous, documented look. The scanner never guesses which outfit a different site's photo depicts.
+For Vogue, each group of up to 25 photos needing slide checks uses a separate browser session. Cloudflare Browser Run usage applies to each session. Rebuild the self-hosted browser service if you use it. Closing an interrupted review and reopening **Fill missing info** on the same page resumes the unfinished slides within the original 30-minute review window. **Save selected** uses only the suggestions you chose. A new review prioritizes unchecked photos and can revisit a previous slide that still has missing fields.
+
+The gallery reader distinguishes a slide counter from an explicit look number. Photo labels require the matching image. Extra runway or detail links require an explicit role and one unambiguous, documented look. The scanner never guesses which outfit a different site's photo depicts.
 
 ### Link firstVIEW photos to D&G Spring 2011
 

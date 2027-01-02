@@ -12,14 +12,15 @@ import { setTimeout as wait } from "node:timers/promises";
 import { extractPage } from "../src/lib/harvester/extract-page";
 import { savedExtractionReport } from "../src/lib/harvester/extraction-report";
 import { buildReviewedImport } from "../src/lib/harvester/reviewed-import";
+import { addSlideLabels, slideTargets } from "../src/lib/harvester/vogue-slides";
 import { processJob } from "../src/lib/harvester/processor.server";
 import { exportReferences } from "../src/lib/exports/export-references";
 import { writeMetadata } from "../src/lib/research-metadata.server";
 import { importedCollectionKey, importedShowDetails } from "../src/lib/imported-collection-utils";
 import { fetchPublicCollectionHtml } from "../src/lib/harvester/public-page.server";
 import { readPublicReview } from "../src/lib/harvester/public-review.server";
-import { scanCollection, saveCollection } from "../src/lib/collection-review.server";
-import { fillApprovalSchema, readFillList, reviewedModel } from "../src/lib/collection-fill";
+import { reviewSavedSlides, scanCollection, saveCollection } from "../src/lib/collection-review.server";
+import { fillApprovalSchema, readFillList, reviewedModel, signedReviewSchema } from "../src/lib/collection-fill";
 
 const base = "http://127.0.0.1:54321";
 const env = parseEnv(readFileSync(".env.local", "utf8"));
@@ -218,6 +219,69 @@ async function checkAccess(c, other, owner, source, first, task) {
   );
   mark((await one(c, "harvester_records", first)).user_id === owner.id, "owner still has the row");
   console.log("PASS two-user isolation for collections, assignments, references, jobs and sources");
+}
+
+// Synthetic gallery, no external fetch. Confirm that a partly labeled import
+// survives a fresh sign-in and can be completed only with explicit approval.
+async function checkSlides(c, other, owner, observer) {
+  const key = "https://www.vogue.com/fashion-shows/spring-2028-ready-to-wear/fixture";
+  const grid = extractPage([1, 2].map(n =>
+    '<figure class="runway"><img src="https://assets.vogue.com/photos/fixture' + n +
+    '/master/w_900/photo.jpg"></figure>').join(""), key);
+  const [first, second] = slideTargets(key, grid.images);
+  const evidence = (target, n) => ({
+    ...target, sourceUrl: key + "/slideshow/collection#" + n,
+    lookNumber: n, credit: "Studio " + n, model: "Model " + n,
+  });
+  const partial = addSlideLabels(grid, [{ ...evidence(first, 1), model: null }]);
+  const source = await insert(c, "harvester_sources",
+    await buildReviewedImport({ ...partial, gallery_stop: "gallery-complete" }, {}, [1, 2], false));
+  await finish(c, (await job(c, source.id)).id);
+  const reopened = await signIn(owner);
+  const saved = await rows(reopened, source.id);
+  const report = savedExtractionReport(saved, key);
+  mark(report.total === 2 && report.credits === 1 && report.models === 0 && report.checked === 1 &&
+    !report.incomplete && !report.restricted, "partial slide evidence after reopening");
+  const scan = () => scanCollection(reopened, owner.id, key, {}, async () => ({
+    sourceLabel: "Vogue", total: 2, incomplete: false, warnings: [],
+    review: { title: "", fields: [], photos: grid.images.map(photo => ({ ...photo, sourceUrl: key })) },
+  }));
+  const start = signedReviewSchema.parse(await scan());
+  const pending = start.receipt.pendingSlides;
+  mark(pending?.length === 2 && pending[0].id === second.id && pending[1].lookNumber === 1,
+    "unchecked photo first, incomplete slide still eligible");
+  let calls = 0;
+  const read = async () => {
+    calls++;
+    return { labels: [evidence(second, 2)], stop: "deadline" };
+  };
+  for (const request of [
+    () => reviewSavedSlides(other, observer.id, {}, start, key, pending, read),
+    () => reviewSavedSlides(reopened, owner.id, {}, start, key, [{ ...second, id: "outside/photo.jpg" }], read),
+  ]) {
+    mark(await request().then(() => false, () => true), "invalid slide request must be rejected");
+  }
+  mark(calls === 0, "authorization before slide lookup");
+  const paused = await reviewSavedSlides(reopened, owner.id, {}, start, key, pending, read);
+  const next = signedReviewSchema.parse(paused.signed);
+  mark(next.receipt.pendingSlides.length === 1 && next.receipt.pendingSlides[0].id === first.id,
+    "partial checkpoint retains unfinished photo");
+  const done = await reviewSavedSlides(reopened, owner.id, {}, next, key, next.receipt.pendingSlides,
+    async () => ({ labels: [{ ...evidence(first, 1), credit: "Other studio" }], stop: null }));
+  mark(isDeepStrictEqual(saved, await rows(c, source.id)), "slide review never writes");
+  const approved = done.signed.receipt.rows.flatMap(row => row.changes
+    .filter(({ field }) => field === "model" || field === "look_number" || field === "attribution")
+    .map(({ field }) => ({ id: row.id, field })));
+  mark(approved.length === 4, "only four missing fields offered");
+  const result = await saveCollection(reopened, owner.id,
+    fillApprovalSchema.parse({ ...done.signed, approved }), {});
+  const final = await rows(await signIn(owner), source.id);
+  mark(result.savedFields === 4 && final.length === 2 && final.every((row, i) =>
+    row.look_number === i + 1 && row.attribution === "Studio " + (i + 1) &&
+    reviewedModel(row.raw_metadata) === "Model " + (i + 1) && !row.asset_id),
+    "only approved fields persisted and existing credit survived");
+  mark(!(await scan()).receipt.pendingSlides?.length, "completed slides skipped");
+  console.log("Verified partial slide import, signed resume, owner checks, approval and fresh sign-in");
 }
 
 async function checkFill(c, other, owner, observer) {
@@ -648,6 +712,7 @@ async function main() {
     mark(restart.status === 0, "restart verification");
     await checkAccess(c, other, owner, source, first, task);
     await checkFill(c, other, owner, observer);
+    await checkSlides(c, other, owner, observer);
     if (process.argv.includes("--practice-sites")) await checkSites(c, other, owner);
   } finally {
     for (const { id } of users) {

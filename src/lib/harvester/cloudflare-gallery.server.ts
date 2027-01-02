@@ -43,6 +43,11 @@ function galleryScript(pageUrl: string, ids?: readonly string[]) {
   }`;
 }
 
+export function slideRetryAfter(response: Response) {
+  const seconds = Number(response.headers.get('retry-after'));
+  return Number.isInteger(seconds) && seconds > 0 && seconds <= 60 ? { retryAfterSeconds: seconds } : {};
+}
+
 export async function requestCloudflareGallery(
   pageUrl: string, env: CloudflareEnv, fetchImpl: typeof fetch, ids?: readonly string[],
 ): Promise<GalleryReply> {
@@ -70,7 +75,9 @@ export async function requestCloudflareGallery(
       return { ok: false, code: 'BROWSER_AUTH_FAILED', message: 'Check the Cloudflare account, token expiry and Browser Run Edit permission.' };
     }
     if (response.status === 429) {
-      return { ok: false, code: 'BROWSER_RATE_LIMITED', message: 'Cloudflare Browser Run reached a limit. Wait before retrying or check browser usage.' };
+      return { ok: false, code: 'BROWSER_RATE_LIMITED',
+        ...(ids ? slideRetryAfter(response) : {}),
+        message: 'Cloudflare Browser Run reached a limit. Wait before retrying or check browser usage.' };
     }
     if (!response.ok) {
       return { ok: false, code: 'BROWSER_ERROR', message: `Cloudflare Browser Run returned HTTP ${response.status}.` };

@@ -8,6 +8,7 @@ vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
 const { loadPage } = vi.hoisted(() => ({ loadPage: vi.fn() }));
 vi.mock('@/lib/vogue-import.functions', () => ({ importCollectionPage: loadPage }));
 vi.mock('@/lib/vogue-gallery.functions', () => ({
+  checkVogueSlides: vi.fn(),
   importVogueGallery: async ({ data }: { data: { pageUrl: string } }) => ({
     ok: true, pageUrl: data.pageUrl, warnings: [], slidesRead: 2, stoppedBecause: 'gallery-complete',
     diagnostics: { viewAllSelector: 'runway-view-all-button-then-link', nextSelector: null },

@@ -4,6 +4,8 @@ Milestones on the working development branch. Dates are Pacific time (UTC−08:0
 
 ## 2 January 2027
 
+- Kept **Scan collection** and **Fill missing info** on the original Vogue grid request. The same click now starts independent, resumable slide checks once the photos appear. A missing label, network failure or subscription screen leaves the grid usable. The [D&G Spring 2012 check](docs/DEVELOPMENT.md#independent-vogue-slide-checks) kept 62 photo links, six explicit look numbers, one credit and one model. A Cloudflare cooldown resolved on retry. Vogue then restricted slide access. No live import or historical repair ran.
+
 - Closed P165. [1642e2e](https://github.com/sqqnsn/screenshot-exact/commit/1642e2e63102a5fcae180fbd9be43607ba701e7c) scopes the Almond toe assertion to Starting terms. User-reported local checks passed 2/2 focused tests, 202/202 full tests across 28 files, typecheck and `git diff --check`. The whitespace check covered the local working-tree diff.
 
 

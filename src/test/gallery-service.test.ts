@@ -1,11 +1,37 @@
 import { describe, expect, it, vi } from 'vitest';
-import { retrieveVogueGallery, validCollectionUrl } from '../lib/harvester/gallery-service.server';
+import { retrieveSlideLabels, retrieveVogueGallery, validCollectionUrl } from '../lib/harvester/gallery-service.server';
 import { readActiveRunwayPhoto, readRunwayPhotos } from '../../services/vogue-browser/gallery.mjs';
 
 const page = 'https://www.vogue.com/fashion-shows/spring-2011-ready-to-wear/d-g';
 const env = { VOGUE_GALLERY_SERVICE_URL: 'https://browser.example.test', VOGUE_GALLERY_SERVICE_TOKEN: 'test-secret' };
 
 describe('Vogue browser bridge', () => {
+  it('respects a self-hosted browser that is still closing the grid session', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      new Response('Busy', { status: 429, headers: { 'retry-after': '2' } }));
+    const reply = await retrieveSlideLabels(page, [{ id: 'a/a.jpg', lookNumber: null }], env, fetcher);
+    expect(reply).toEqual({ labels: [], stop: 'rate-limited', retryAfterSeconds: 2 });
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('sends only the show on the first call and only confirmed photo IDs to the separate slide endpoint', async () => {
+    const targets = [{ id: 'a/a.jpg', lookNumber: 4 }, { id: 'b/b.jpg', lookNumber: null }];
+    const item = { ...targets[0], sourceUrl: page + '/slideshow/collection#4', credit: 'Studio', model: null };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ ok: true, pageUrl: page, images: [] }))
+      .mockResolvedValueOnce(Response.json({ ok: true, pageUrl: page, slideLabels: [item], stop: 'access-restricted' }));
+    await retrieveVogueGallery(page, env, fetcher);
+    expect(await retrieveSlideLabels(page, targets, env, fetcher))
+      .toEqual({ labels: [item], stop: 'access-restricted' });
+    expect(fetcher.mock.calls.map(([url, init]) => [String(url), JSON.parse(String(init?.body))])).toEqual([
+      [env.VOGUE_GALLERY_SERVICE_URL + '/collect', { pageUrl: page }],
+      [env.VOGUE_GALLERY_SERVICE_URL + '/slides', { pageUrl: page, ids: ['a/a.jpg', 'b/b.jpg'] }],
+    ]);
+    await retrieveSlideLabels(page, [targets[0]!, targets[0]!], env, fetcher);
+    await retrieveSlideLabels(page, Array(26).fill(targets[0]), env, fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it('validates URLs and reports missing configuration without making a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
     expect(validCollectionUrl(page + '#gallery')).toBe(page);
@@ -50,6 +76,46 @@ describe('Cloudflare Browser Run gallery bridge', () => {
   const base = 'https://api.cloudflare.com/client/v4/accounts/' + cloudflare.CLOUDFLARE_ACCOUNT_ID + '/browser-run';
   const headers = { 'cf-browser-session-id': 'session-1' };
 
+  it('passes on a bounded Cloudflare Retry-After only for slides, without opening another session', async () => {
+    const targets = [{ id: 'a/a.jpg', lookNumber: null }];
+    for (const seconds of ['20', '0', '120', 'bad']) {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(
+        Response.json({}, { status: 429, headers: { 'retry-after': seconds } }));
+      expect(await retrieveSlideLabels(page, targets, cloudflare, fetcher)).toEqual({
+        labels: [], stop: 'rate-limited', ...(seconds === '20' ? { retryAfterSeconds: 20 } : {}),
+      });
+      expect(fetcher).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('distinguishes provider failures from a subscription screen without any automatic retry', async () => {
+    const targets = [{ id: 'a/a.jpg', lookNumber: null }];
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ detail: 'private' }, { status: 429 }))
+      .mockResolvedValueOnce(Response.json({ detail: 'private' }, { status: 400 }))
+      .mockRejectedValueOnce(new Error('private'));
+    for (const stop of ['rate-limited', 'browser-error', 'connection-failed']) {
+      expect(await retrieveSlideLabels(page, targets, cloudflare, fetcher)).toEqual({ labels: [], stop });
+    }
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it('runs only the separate slide check and closes its Cloudflare session', async () => {
+    const target = { id: 'a/a.jpg', lookNumber: null };
+    const item = { ...target, sourceUrl: page + '/slideshow/collection#1', model: 'Example', credit: null };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ success: true, result: { ok: true, pageUrl: page,
+        slideLabels: [item], stop: null, images: [{ url: 'untrusted' }] } }, { headers }))
+      .mockResolvedValueOnce(new Response());
+    expect(await retrieveSlideLabels(page, [target], cloudflare, fetcher)).toEqual({ labels: [item], stop: null });
+    const script = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    expect(script.code).toContain('await reviewRunwaySlides(port, pageUrl, ["a/a.jpg"])');
+    expect(script.code).not.toContain('await walkGallery(port, pageUrl)');
+    expect(script.code).not.toContain(cloudflare.CLOUDFLARE_BROWSER_RUN_TOKEN);
+    expect(() => new Function('return (' + script.code + ')')).not.toThrow();
+    expect(fetcher).toHaveBeenLastCalledWith(base + '/devtools/browser/session-1', expect.objectContaining({ method: 'DELETE' }));
+  });
+
   it('rejects incomplete credentials and other hosts before starting a session', async () => {
     const fetcher = vi.fn<typeof fetch>();
     expect(await retrieveVogueGallery(page, { CLOUDFLARE_ACCOUNT_ID: 'bad' }, fetcher))
@@ -74,6 +140,8 @@ describe('Cloudflare Browser Run gallery bridge', () => {
     const script = JSON.parse(String(request?.body));
     expect(script.library).toBe('playwright');
     expect(script.code).toContain('function walkGallery(');
+    expect(script.code).toContain('await walkGallery(port, pageUrl);');
+    expect(script.code).not.toContain('await reviewRunwaySlides(');
     expect(script.code).toContain('function readShowFacts(');
     expect(script.code).toContain('function readActiveRunwayPhoto(');
     expect(script.code).toContain('function readLandingLooks(');

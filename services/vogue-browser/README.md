@@ -6,7 +6,7 @@ found, and walks next controls. It returns image URLs, documented metadata,
 warnings and selector diagnostics. The existing Eye import queue downloads
 and stores the images. No AI model runs during an import.
 
-The Eye sends only `pageUrl` for both **Scan collection** and **Fill missing info**.
+Both **Scan collection** and **Fill missing info** first send only `pageUrl` to `POST /collect`.
 The walker reads the public gallery grid, retains same-show preview labels
 and can use the caption on the already visible photo. It never clicks
 individual thumbnails in this mode. Both actions try **View all** and
@@ -16,8 +16,15 @@ to the requested runway slideshow. For a link, its own destination must
 match. The scan excludes links to Backstage, details and other shows.
 When only preview cards are available, the scan reports partial coverage
 and includes the gallery total if the counter is visible.
-Older clients can opt in to individual slide review with `reviewSlides`.
-Only that service mode checks for a subscription panel.
+
+After the preview appears, `POST /slides` accepts the same `pageUrl` and
+`ids`, an array of 1–25 unique Vogue photo ID/filename pairs. Each batch
+uses its own browser session. The response contains `slideLabels` and a
+`stop` reason. It cannot replace the grid. The reader verifies the active
+photo and same-show runway URL before returning any evidence. A visible
+subscription screen stops the batch and preserves earlier matches.
+Rebuild the self-hosted service to enable this endpoint. Older clients
+can still opt into individual review within `/collect` via `reviewSlides`.
 
 ## Run
 

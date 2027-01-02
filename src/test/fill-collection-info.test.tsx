@@ -6,6 +6,7 @@ import { FillCollectionInfo } from "@/components/fill-collection-info";
 const { scan, save } = vi.hoisted(() => ({ scan: vi.fn(), save: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/vogue-gallery.functions", () => ({
+  checkVogueSlides: vi.fn(),
   scanVogueCollectionGaps: scan,
   saveVogueCollectionGaps: save,
 }));
