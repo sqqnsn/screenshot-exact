@@ -75,6 +75,9 @@ describe('Cloudflare Browser Run gallery bridge', () => {
     expect(script.library).toBe('playwright');
     expect(script.code).toContain('function walkGallery(');
     expect(script.code).toContain('function readShowFacts(');
+    expect(script.code).toContain('function readActiveRunwayPhoto(');
+    expect(script.code).toContain('function readLandingLooks(');
+    expect(() => new Function('return (' + script.code + ')')).not.toThrow();
     expect(script.code).not.toMatch(/^\s*(import|export)\s/m);
     expect(script.code).not.toContain(cloudflare.CLOUDFLARE_BROWSER_RUN_TOKEN);
     expect(reply).toMatchObject({ ok: true, slidesRead: 3, warnings: ['Repeated slide'], stoppedBecause: 'repeat' });
@@ -96,7 +99,7 @@ describe('Cloudflare Browser Run gallery bridge', () => {
     expect(fetcher.mock.calls[1]?.[1]?.method).toBe('DELETE');
   });
 
-  it('asks the Cloudflare walker to inspect individual slides for a collection review', async () => {
+  it('uses the original Cloudflare gallery walk and accepts available exact labels', async () => {
     const result = { ok: true, pageUrl: page, stoppedBecause: 'gallery-complete',
       images: [{ url: 'https://assets.vogue.com/photos/a/master/w_1200/a.jpg', lookNumber: 1 }],
       photoDetails: [{ url: 'https://assets.vogue.com/photos/a/master/w_1200/a.jpg', lookNumber: 1,
@@ -105,8 +108,10 @@ describe('Cloudflare Browser Run gallery bridge', () => {
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json({ success: true, result }, { headers }))
       .mockResolvedValueOnce(new Response());
-    const response = await retrieveVogueGallery(page, cloudflare, fetcher, true);
-    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).code).toContain('{ reviewSlides: true }');
+    const response = await retrieveVogueGallery(page, cloudflare, fetcher);
+    const code = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).code;
+    expect(code).toContain('await walkGallery(port, pageUrl);');
+    expect(code).not.toContain('reviewSlides: true');
     expect(response.ok && response.review?.photos).toEqual(result.photoDetails);
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
@@ -171,12 +176,14 @@ describe('same-look gallery review', () => {
       angles: [detail, detail, counter, { ...detail, url: image('unverified') },
         { ...detail, sourceUrl: page.replace('/d-g', '/other') + '/slideshow/collection' },
         { ...detail, lookNumber: 8 }, { ...detail, url: image('a') + '?session=unsafe' }],
-    }), true);
+    }));
     if (!reply.ok) throw Error(reply.message);
     expect(reply.review?.angles).toEqual([detail]);
-    expect(reply.review?.photos).toHaveLength(2);
+    expect(reply.review?.photos).toHaveLength(3);
+    expect(reply.review.checked).toBe(2);
+    expect(reply.review.photos[2]).toMatchObject({url: image('unverified'), sourceUrl: page, credit: null, model: null});
     expect(reply.review?.photos[1]?.lookDocumented).toBe(false);
-    expect(reply.stoppedBecause).not.toBe('gallery-complete');
+    expect(reply.stoppedBecause).toBe('gallery-complete');
     expect(reply.html.match(/data-look-number=/g)).toHaveLength(2);
   });
 });

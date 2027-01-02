@@ -1,6 +1,7 @@
 // Bundle with Bun for Node, then run only against The Eye on Docker Desktop.
 // The local admin key is used solely to create and clean up randomized users.
 // No live archive owner's credentials or records are needed.
+import { createRequire } from "node:module";
 import { createClient } from "@supabase/supabase-js";
 import { JSDOM } from "jsdom";
 import { randomUUID, createHash } from "node:crypto";
@@ -9,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { setTimeout as wait } from "node:timers/promises";
 import { extractPage } from "../src/lib/harvester/extract-page";
+import { savedExtractionReport } from "../src/lib/harvester/extraction-report";
 import { buildReviewedImport } from "../src/lib/harvester/reviewed-import";
 import { processJob } from "../src/lib/harvester/processor.server";
 import { exportReferences } from "../src/lib/exports/export-references";
@@ -101,11 +103,18 @@ async function checkReopen({ owner, source, task, first }) {
         r.rights === "unconfirmed" &&
         r.image_url.endsWith("/" + r.look_number + ".jpg") &&
         r.attribution === "Studio A" &&
+        r.raw_metadata.extraction.model === "Model " + r.look_number &&
+        r.raw_metadata.extraction.slideSource === pageUrl.split("#")[0] + "/slideshow/collection#" + r.look_number &&
+        !r.raw_metadata.extraction.caption &&
         r.raw_metadata.show_evidence.season === "Fall 2028" &&
         isDeepStrictEqual(r.raw_metadata.show_review, saved.show_review),
     ),
-    "fields, evidence, credits, rights",
+    "fields, slide sources, model evidence, credits, rights",
   );
+  const report = savedExtractionReport(list, pageUrl);
+  mark(report.total === 2 && report.models === 2 && report.checked === 2 && report.credits === 2 &&
+    report.looks === 2 && report.files === 0, "coverage after restart");
+  console.log("PASS first import preserved model, credit and slide source after restart");
   mark(
     saved.show_review.season === "title" &&
       saved.show_review.collection === "cleared" &&
@@ -342,7 +351,74 @@ async function checkFill(c, other, owner, observer) {
   );
 }
 
-async function checkSites(c, other) {
+// Exercise the same UI and authenticated server functions a researcher uses.
+// Only the local app and loopback Supabase are available to this empty profile.
+async function checkBrowserReview(owner) {
+  const { chromium } = createRequire(
+    new URL("../services/vogue-browser/package.json", import.meta.url),
+  )("playwright");
+  const app = "http://127.0.0.1:5173";
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.CHROMIUM_EXECUTABLE_PATH
+      ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH }
+      : {}),
+  });
+  let stage = "local login";
+  try {
+    const context = await browser.newContext({ serviceWorkers: "block", acceptDownloads: false });
+    await context.route("**/*", (route) =>
+      [app, base].includes(new URL(route.request().url()).origin)
+        ? route.continue()
+        : route.abort(),
+    );
+    await context.routeWebSocket("**/*", (socket) => socket.close());
+    const page = await context.newPage();
+    page.setDefaultTimeout(25000);
+    await page.goto(app + "/auth", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("auth-ready").waitFor({ state: "attached" });
+    await page.getByLabel("Email", { exact: true }).fill(owner.email);
+    await page.getByLabel("Password", { exact: true }).fill(owner.password);
+    const button = (name) => page.getByRole("button", { name, exact: true });
+    await button("Sign in").click();
+    await page.waitForURL(app + "/archive**");
+    const open = async () => {
+      stage = "opening the practice collection";
+      await button("Open Local sample gallery").click();
+      stage = "scanning the public practice collection";
+      await button("Fill missing info").click();
+      await page.getByText(/Matched 2 of 2 saved references/).waitFor();
+    };
+    await open();
+    const photo = page.getByRole("checkbox", { name: "Save photo to private storage" });
+    stage = "choosing one public practice photo";
+    mark((await photo.count()) === 1 && !(await photo.isChecked()), stage);
+    await photo.check();
+    await button("Save selected").click();
+    stage = "confirming the first save";
+    await page.getByText("Saved 0 details and 1 photo.").waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await open();
+    stage = "checking mobile review after reload";
+    const dialog = page.getByRole("dialog");
+    mark(
+      (await photo.count()) === 0 &&
+        (await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)),
+      stage,
+    );
+    console.log(
+      "PASS browser sign-in, practice collection scan, private save, mobile reload and rescan",
+    );
+  } catch {
+    // Keep client logs, generated credentials and URL parameters out of the report.
+    throw new Error("Local browser review failed while " + stage);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function checkSites(c, other, owner) {
   for (const url of [
     "https://books.toscrape.com/",
     "https://webscraper.io/test-sites/e-commerce/static",
@@ -434,44 +510,48 @@ async function checkSites(c, other) {
       await finish(c, (await job(c, linkOnly.id)).id);
       const [link] = await rows(c, linkOnly.id);
       mark(!link.asset_id, "practice link before review");
-      const scan = await scanCollection(c, row.user_id, url, {}, async () => {
-        const review = await readPublicReview(url, async (pageUrl) => {
-          mark(pageUrl === url, "only the practice page fixture");
-          return response;
+      if (process.argv.includes("--browser-review")) {
+        await checkBrowserReview(owner);
+      } else {
+        const scan = await scanCollection(c, row.user_id, url, {}, async () => {
+          const review = await readPublicReview(url, async (pageUrl) => {
+            mark(pageUrl === url, "only the practice page fixture");
+            return response;
+          });
+          return {
+            review,
+            total: review.total,
+            sourceLabel: "Practice",
+            incomplete: review.incomplete,
+            warnings: review.warnings,
+          };
         });
-        return {
-          review,
-          total: review.total,
-          sourceLabel: "Practice",
-          incomplete: review.incomplete,
-          warnings: review.warnings,
-        };
-      });
-      mark(
-        scan.ok &&
-          scan.receipt.rows.some(
-            (r) =>
-              r.id === link.id &&
-              r.changes.some(
-                (change) => change.field === "image_file" && change.value === second.url,
-              ),
-          ),
-        "verified public photo",
-      );
-      const saved = await saveCollection(
-        c,
-        row.user_id,
-        {
-          receipt: scan.receipt,
-          signature: scan.signature,
-          approved: [{ id: link.id, field: "image_file" }],
-        },
-        {},
-      );
-      mark(
-        saved.savedPhotos === 1 && !saved.savedFields && !saved.issues.length,
-        "save approved public photo",
-      );
+        mark(
+          scan.ok &&
+            scan.receipt.rows.some(
+              (r) =>
+                r.id === link.id &&
+                r.changes.some(
+                  (change) => change.field === "image_file" && change.value === second.url,
+                ),
+            ),
+          "verified public photo",
+        );
+        const saved = await saveCollection(
+          c,
+          row.user_id,
+          {
+            receipt: scan.receipt,
+            signature: scan.signature,
+            approved: [{ id: link.id, field: "image_file" }],
+          },
+          {},
+        );
+        mark(
+          saved.savedPhotos === 1 && !saved.savedFields && !saved.issues.length,
+          "save approved public photo",
+        );
+      }
       const updated = await one(c, "harvester_records", link.id);
       const replacement = await one(c, "harvester_assets", updated.asset_id);
       const bytes = await value(mine.download(replacement.storage_path), "reviewed photo");
@@ -531,11 +611,12 @@ async function main() {
       [1, 2, 3]
         .map(
           (n) =>
-            '<figure data-credit="Studio A" data-look-number="' +
+            '<figure data-slide-source="' + pageUrl.split("#")[0] + '/slideshow/collection#' + n +
+            '" data-credit="Studio A" data-look-number="' +
             n +
-            '"><img src="https://example.org/' +
+            '"><img src="https://assets.vogue.com/photos/fixture/master/w_900/' +
             n +
-            '.jpg"></figure>',
+            '.jpg"><figcaption>Model: Model ' + n + '</figcaption></figure>',
         )
         .join("");
     const sourceData = await buildReviewedImport(
@@ -567,7 +648,7 @@ async function main() {
     mark(restart.status === 0, "restart verification");
     await checkAccess(c, other, owner, source, first, task);
     await checkFill(c, other, owner, observer);
-    if (process.argv.includes("--practice-sites")) await checkSites(c, other);
+    if (process.argv.includes("--practice-sites")) await checkSites(c, other, owner);
   } finally {
     for (const { id } of users) {
       const files = await value(admin.storage.from(bucket).list(id), "test file inventory");

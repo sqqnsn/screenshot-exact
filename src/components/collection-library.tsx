@@ -26,7 +26,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { ReferenceExport } from "@/components/reference-export";
 import { ResearchReview } from "@/components/research-review";
 import { FillCollectionInfo } from "@/components/fill-collection-info";
-import { reviewedModel } from "@/lib/collection-fill";
+import { referenceModel } from "@/lib/collection-fill";
+import { sourceSlide } from "@/lib/harvester/extraction-report";
+import { ExtractionReport } from "./extraction-report";
 import { PieceButton } from "@/components/piece-button";
 import { sameLook, sourceMetadata } from "@/lib/pieces";
 import { ReferenceCard } from "@/components/harvester-workspace";
@@ -726,7 +728,8 @@ function ComparisonPanel({ picks, side, groups, selection, otherLook, disabled, 
   const sourceUrl = record ? webLink(record.source_url) : null;
   const licenseUrl = record ? webLink(record.license_url) : null;
   const imageLink = record ? webLink(record.image_url) : null;
-  const model = reviewedModel(record?.raw_metadata);
+  const model = referenceModel(record?.raw_metadata);
+  const slide = record && sourceSlide(record);
   return <section className="look-comparison-panel" aria-label={"Look " + side}>
     <div className="harvester-line"><h3>{side} · Look {selection.look}</h3><span>{photo + 1} / {group?.records.length ?? 0}</span></div>
     <div className="look-comparison-controls">
@@ -750,6 +753,7 @@ function ComparisonPanel({ picks, side, groups, selection, otherLook, disabled, 
       <p>{[record.designer, record.fashion_house, record.season].filter(Boolean).join(" · ")}</p>
       {record.attribution && <p><strong>Attribution:</strong> {record.attribution}</p>}
       {model && <p><strong>Model:</strong> {model}</p>}
+      {slide && <a className="harvester-link" href={slide} target="_blank" rel="noopener noreferrer">Source slide</a>}
       <FirstViewPhotoLinks metadata={record.raw_metadata} />
       {record.license && <p>License: {licenseUrl ? <a href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license}</a> : record.license}</p>}
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
@@ -912,6 +916,7 @@ export function ImportedCollectionGallery({
           Open source collection <ExternalLink size={12} />
         </a>
       )}
+      {query.data?.report && <ExtractionReport report={query.data.report} />}
       <FillCollectionInfo key={collectionKey} collectionKey={collectionKey} userId={userId}
         disabled={query.isPending || query.isError || !count} />
       {query.data?.truncated && (

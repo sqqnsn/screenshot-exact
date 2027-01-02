@@ -10,7 +10,7 @@ vi.mock('@/lib/vogue-import.functions', () => ({ importCollectionPage: loadPage 
 vi.mock('@/lib/vogue-gallery.functions', () => ({
   importVogueGallery: async ({ data }: { data: { pageUrl: string } }) => ({
     ok: true, pageUrl: data.pageUrl, warnings: [], slidesRead: 2, stoppedBecause: 'gallery-complete',
-    diagnostics: { viewAllSelector: null, nextSelector: null },
+    diagnostics: { viewAllSelector: 'runway-view-all-button-then-link', nextSelector: null },
     html: '<title>Aster Spring 2028 Ready-to-Wear Fashion Show | Vogue</title>' +
       '<figure data-look-number="4"><img src="/one.jpg" alt="Caption"></figure>' +
       '<figure data-look-number="7"><img src="/two.jpg"></figure>',
@@ -26,9 +26,11 @@ it('reviews one show, preserves edits and selection across text options, and sav
   fireEvent.change(screen.getByLabelText('Collection URL'), {
     target: { value: 'https://www.vogue.com/fashion-shows/spring-2028-ready-to-wear/aster' },
   });
-  fireEvent.click(screen.getByText('Retrieve full Vogue gallery'));
+  fireEvent.click(screen.getByText('Scan collection'));
   const house = await screen.findByRole('textbox', { name: 'Fashion house' });
   expect(house).toHaveValue('Aster');
+  fireEvent.click(screen.getByText('Scan details'));
+  expect(screen.getByText('Clicked View all, then opened the collection slideshow.')).toBeVisible();
   fireEvent.click(screen.getByText('Use documented only'));
   expect(house).toHaveValue('');
   fireEvent.click(screen.getByText('Reset details'));
@@ -57,7 +59,7 @@ it('blocks confirmation until conflicting fields are chosen or explicitly cleare
   fireEvent.change(screen.getByLabelText('Collection URL'), {
     target: { value: 'https://www.vogue.com/fashion-shows/fall-2028-ready-to-wear/aster' },
   });
-  fireEvent.click(screen.getByText('Retrieve full Vogue gallery'));
+  fireEvent.click(screen.getByText('Scan collection'));
   const confirm = await screen.findByRole('button', { name: 'Confirm details & import 2' });
   expect(confirm).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Suggested from title “Spring 2028”' }));
@@ -80,7 +82,7 @@ it('uses the same import review for a public collection page outside Vogue', asy
     '<figure class="runway"><img src="https://static.firstview.com/photo.jpg" data-credit="Photographer"></figure>' });
   render(<HarvesterHtmlImport onSave={onSave} disabled={false} />);
   fireEvent.change(screen.getByLabelText('Collection URL'), { target: { value: pageUrl } });
-  fireEvent.click(screen.getByRole('button', { name: 'Scan collection page' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Scan collection' }));
   expect(await screen.findByRole('checkbox', { name: 'Save image files to private storage' })).toBeChecked();
   expect(loadPage).toHaveBeenCalledWith({ data: { pageUrl } });
   expect(onSave).not.toHaveBeenCalled();

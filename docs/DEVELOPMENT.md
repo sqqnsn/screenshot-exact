@@ -1,6 +1,6 @@
 # The Eye — developer guide
 
-Updated 1 January 2027 for `dev/eye-002-manual-harvester`. Read the [roadmap](../roadmap.md) for status and the [changelog](../CHANGELOG.md) for history. See [Windows startup and backup instructions](LOCAL-ARCHIVE.md) for the local archive.
+Updated 2 January 2027 for `dev/eye-002-manual-harvester`. Read the [roadmap](../roadmap.md) for status and the [changelog](../CHANGELOG.md) for history. See [Windows startup and backup instructions](LOCAL-ARCHIVE.md) for the local archive.
 
 ## Application boundaries
 
@@ -59,9 +59,38 @@ The workflow first landed in [`867cc38c`](https://github.com/sqqnsn/screenshot-e
 
 See [EYE-002](EYE-002-manual-harvester.md#review-a-runway-import) for the review steps. No migration or historical backfill is involved.
 
+### First scan and extraction report
+
+Both Vogue actions use [the same gallery request](../src/lib/harvester/gallery-service.server.ts) with just the collection URL. The browser can read an explicit designer line within the runway heading and same-show preview cards before it opens the gallery. The reader matches photo ID and filename across CDN sizes. It can use an already visible caption but never clicks each thumbnail. The automatic scan ignores subscription wording and reports the photos it finds. A displayed total can explain partial coverage but cannot supply a look number.
+
+The [gallery walker](../services/vogue-browser/gallery.mjs) matches **View all** to the requested show's exact `/slideshow/collection` path. A button without a destination needs a group of cards pointing to that gallery. Backstage, other shows and mixed or empty groups do not qualify. The scanner also accepts a verified **View all** link. If the button expands the page in place, the walker reads the newly available labels before following a verified slideshow link. The first scan shows which path succeeded under **Scan details**.
+
+The first preview and public HTML rescans use [the same rules for photo attributes and labeled captions](../src/lib/harvester/photo-evidence.ts). Caption prose and alternative text remain opt-in. The gallery capture bookmark and service share the [active-slide reader](../services/vogue-browser/slide-labels.mjs). On confirmation the manual package carries optional `extraction.model` and `extraction.slideSource` into the reference's raw metadata. Review evidence takes precedence over the original extracted model. The queue checks both new fields on resume. Existing packages need neither field.
+
+The [extraction report](../src/lib/harvester/extraction-report.ts) covers all preview candidates before selection. On reopening an imported collection the report uses its unassigned owner records before the 50-row page slice, subject to the existing scan limit. A recorded slide link counts a check even when its labels are blank. Old records with no such evidence remain unknown. Opening the report starts no external acquisition and writes nothing. A requested Vogue rescan uses the same grid. Matching an image in the grid does not require an active slide or a credit. A complete grid with missing labels is still a complete photo scan.
+
+The following checks ran locally on the development branch on 1–2 January 2027. The disposable import check preceded the navigation fix.
+
+~~~powershell
+bun run typecheck
+bun run build
+bun run test src/test/first-scan.test.tsx src/test/harvester-page-coverage.test.tsx src/test/collection-fill.test.ts src/test/gallery-service.test.ts src/test/show-review.test.tsx src/test/show-metadata.test.ts src/test/harvester-reliability.test.ts src/lib/harvester/public-review.server.test.ts src/test/collection-library.test.tsx src/test/fill-collection-info.test.tsx
+$env:CHROMIUM_EXECUTABLE_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node --test services/vogue-browser/browser.test.mjs services/vogue-browser/gallery.test.mjs
+& .\scripts\local-supabase.ps1 -Action TestImports
+bun run test
+git diff --check
+~~~
+
+Typecheck, build, 97 focused Vitest cases, 28 Node tests and the whitespace check passed. The [walker](../services/vogue-browser/gallery.test.mjs) and [Chrome fixtures](../services/vogue-browser/browser.test.mjs) cover zero panel checks on the default path, buttons alongside Backstage and other shows, in-place expansion, a full 62-photo grid, partial previews and opt-in slide review. The [earlier local import check](LOCAL-ARCHIVE.md#repeat-the-import-checks) used two disposable accounts and verified model, credit and source slide through a fresh worker process. It verified the original archive fingerprint, image bytes and user count after cleanup. The full Vitest run passed 201 of 202. The existing ambiguous “Almond toe” link assertion remains at `src/test/footwear-learning-view.test.tsx:33`. ESLint on changed TypeScript files reported only Prettier formatting issues, including Windows line endings.
+
+Before the fix, an authorized Cloudflare scan of [D&G Spring 2012](https://www.vogue.com/fashion-shows/spring-2012-ready-to-wear/d-g) stopped at six preview cards when the subscription message appeared. The public HTML had three **View all** buttons and no link with that label. Six slideshow links belonged to Collection, another six to Backstage and the third group had no slideshow links.
+
+After the fix, four authorized Cloudflare Browser Run sessions exercised the local app's `retrieveVogueGallery` with temporary navigation and count diagnostics. Each scan returned 62 photos in the import preview HTML and 62 review candidates. The final trace showed one Collection button click, followed by the verified slideshow link. Only the supplied show and its runway gallery were visited. The scan matched six explicit look labels, one credit and one model. Checking the Collection section after the click and scrolling yielded no additional labels. All four sessions closed. These checks covered the shared request. They did not exercise a signed-in save or verify downloaded files. No real import, historical repair or deployment ran.
+
 ### Review a saved collection for missing information
 
-The imported collection view calls [scanVogueCollectionGaps](../src/lib/vogue-gallery.functions.ts) for both Vogue and reviewed public imports. The server loads unassigned owner records in batches of 200, up to 3,000. The review dialog renders 50 matches at a time, independently of scan coverage. Vogue checks each active slide against its exact filmstrip photo. A counter can help locate an image but cannot establish a look number. Each additional angle requires a verified photo, role and unique documented look. Vogue retains the 100-image limit and reports missed slides.
+The imported collection view calls [scanVogueCollectionGaps](../src/lib/vogue-gallery.functions.ts) for both Vogue and reviewed public imports. The server loads unassigned owner records in batches of 200, up to 3,000. The review dialog renders 50 matches at a time, independently of scan coverage. Vogue checks the grid and matches a caption already on screen to its exact photo. A counter can help locate an image but cannot establish a look number. Each additional angle requires a verified photo, role and unique documented look. Vogue retains the 100-image limit and reports missed slides.
 
 The [public page reader](../src/lib/harvester/public-review.server.ts) parses inert HTML using parse5. The reader follows only explicit, sequential same-origin next links with the same gallery path and non-page parameters. The page budget is 20 pages, 500 candidate images per page, 3,000 usable photos, 40 MB total HTML and a 75-second traversal deadline checked before each request. Missing or ambiguous pagination, unsupported images and access stops can leave a partial scan. Public image matching uses exact reviewed URLs or variants on the same image. The downloader checks the approved host and resolves public addresses on the connection. Public galleries that need JavaScript or authentication may provide no useful labels.
 
@@ -72,6 +101,17 @@ The [public page reader](../src/lib/harvester/public-review.server.ts) parses in
 The same approval can keep a private copy of a photo for a link-only reference. The server rechecks the original allowlisted URL, stored rights, empty asset slot, and metadata revision, then uses the normal bounded image downloader and owner-scoped private storage. The client sends at most four photos per request from the same confirmation. Refusals and rate limits stop further photo requests. Selected details can still be saved. Attachment failures trigger cleanup of newly created, unused assets. Existing assets remain protected by the reference foreign key.
 
 For D&G Spring 2011, the review also offers a visually matched firstVIEW runway and detail pair for Look 1. Signed review targets cover the owner's documented looks. Additional matches require a look number and an exact photo page link from one of the two approved galleries. The server checks the current collection for conflicting links and stores the selected links under `the_eye_firstview_links_v1`. The look and comparison viewers expose these links as reviewed research. A catalog-wide firstVIEW scan and automated look matching remain open. Fixtures cover the signed-in review UI, owner-scoped writes, duplicate and conflicting links, and preservation of the existing image slot.
+
+On 1 January 2027 the Phase 3 checks ran on Windows with local Docker Desktop, Chrome and the development branch at `f0b80b2` plus the browser coverage changes. The signed-in [local checks](LOCAL-ARCHIVE.md#repeat-the-import-checks) passed both with `-PracticeSites` and with `-PracticeSites -BrowserReview`. The latter exercised a real button click, a private practice image save, a reload and a second scan at 390 pixels wide. The synthetic two-page test verified a signed model and credit change, exact link selection, dismissal, reapproval and stale and cross-user rejection. The checks removed the temporary accounts and confirmed the starting archive fingerprint, file hashes and user count after each run.
+
+~~~powershell
+bun run typecheck
+bun run build
+bun run test src/lib/harvester/public-review.server.test.ts src/test/collection-fill.test.ts src/test/collection-library.test.tsx src/test/gallery-service.test.ts src/test/fill-collection-info.test.tsx src/lib/harvester/public-page.server.test.ts src/test/look-comparison.test.tsx
+node --test services/vogue-browser/browser.test.mjs services/vogue-browser/gallery.test.mjs
+~~~
+
+Typecheck, build, 68 focused Vitest cases and 16 Node tests passed with Chrome selected through `CHROMIUM_EXECUTABLE_PATH`. The full `bun run test` had 194 passes and the existing duplicate “Almond toe” assertion at `src/test/footwear-learning-view.test.tsx:33`. The browser fixtures use synthetic slideshow markup. Live D&G and firstVIEW coverage still require separate checks.
 
 Verification on December 31 used `bun run typecheck`, `bun run build`, and `bun run test -- src/test/collection-fill.test.ts src/test/collection-library.test.tsx src/test/gallery-service.test.ts src/test/look-comparison.test.tsx`. The four suites passed 29 tests. After a signed-in local save, a read-only SQL check found both firstVIEW links on documented Look 1 and 58 numbered references with an attached image in the imported D&G collection. Link display in the live viewer and firstVIEW pairs beyond Look 1 remain to be checked.
 
@@ -119,6 +159,8 @@ A reference describes a photograph. A piece describes an individual observed gar
 - [EXPORT-001](EXPORT-001.md) produces `the-eye.taxonomy` and `the-eye.references` JSON v1 plus CSV and Markdown. JSON retains stable IDs and vocabulary base revision. No media, private notes, signed previews or raw metadata are included. Citation links need explicit review. The export is an outgoing exchange format, with return/import and backup/restore still open.
 
 ## Verification
+
+For a previously working feature, start with [Debugging regressions](STANDARDS.md#debugging-regressions). Compare the failing case with the last working result and use the relevant local checks below before deciding whether a paid run adds evidence.
 
 From the repository root with Bun and configured dependencies, run
 

@@ -50,6 +50,7 @@ export async function buildReviewedImport(
     look_number: img.lookNumber ?? undefined, attribution: img.credit || 'Credit not documented',
     license: 'Unconfirmed', license_url: '',
     extraction: { sourceOrder: img.sourceOrder, occurrences: img.occurrences, role: img.role,
+      ...(img.model ? { model: img.model } : {}), ...(img.slideSource ? { slideSource: img.slideSource } : {}),
       ambiguous: img.ambiguous, width: img.width, displayWidth: img.displayWidth,
       displayHeight: img.displayHeight, alternativeUrls: img.alternativeUrls, alt: img.alt, caption: img.caption },
   })));

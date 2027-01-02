@@ -85,6 +85,7 @@ describe('collection fill', () => {
     ], key, { ...review, fields: [], accessRestricted: true });
     expect(result.rows.map(proposal => proposal.id)).toEqual([row.id]);
     expect(result.matchedPhotos).toBe(1);
+    expect(result.unmatched.find(item => item.id === 'different-photo')?.reason).toContain('limited access');
   });
 
   it('keeps labels from an exact counter-only photo without turning the counter into a look number', () => {
@@ -96,7 +97,7 @@ describe('collection fill', () => {
     expect(check(true)).toContain('look_number');
   });
 
-  it('requests the second pass and keeps only evidence for photos in the requested gallery', async () => {
+  it('uses the original gallery request and keeps only evidence for photos in the requested gallery', async () => {
     const env = { VOGUE_GALLERY_SERVICE_URL: 'https://browser.example.test', VOGUE_GALLERY_SERVICE_TOKEN: 'fixture' };
     const detail = review.photos[0]!;
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({
@@ -105,8 +106,8 @@ describe('collection fill', () => {
       photoDetails: [detail, { ...detail, lookNumber: 2 }, { ...detail, sourceUrl: 'https://other.example.test/' }],
       stoppedBecause: 'gallery-complete',
     })));
-    const result = await retrieveVogueGallery(key, env, request, true);
-    expect(JSON.parse(String(request.mock.calls[0]?.[1]?.body))).toEqual({ pageUrl: key, reviewSlides: true });
+    const result = await retrieveVogueGallery(key, env, request);
+    expect(JSON.parse(String(request.mock.calls[0]?.[1]?.body))).toEqual({ pageUrl: key });
     expect(result.ok && result.review?.photos).toEqual([detail]);
   });
 

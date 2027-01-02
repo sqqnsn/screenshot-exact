@@ -58,6 +58,12 @@ main { max-width: 1600px; padding: 46px 43px 0; margin: 0 auto; }.page-heading {
 .harvester-panel .show-review p { font-size: 12px; margin: 0; }
 .harvester-panel .show-review .show-review-warning { color: var(--highlight); margin-top: 5px; }
 .show-review .harvester-link { font-size: 12px; cursor: pointer; }
+.extraction-report { margin-block: 14px; padding: 14px; border: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+.extraction-report > header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.extraction-report h3 { font: 20px var(--font-editorial); color: var(--foreground); margin: 0; }
+.extraction-report dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(108px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+.extraction-report dd { font-size: 15px; font-variant-numeric: tabular-nums; margin: 0; color: var(--foreground); }
+.extraction-report p { margin: 4px 0 0; font-size: 12px; }
 .harvester-source-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; gap: 24px; }
 .harvester-form-row, .harvester-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .harvester-panel small, .harvester-panel p, .harvester-reference-body p { color: var(--muted-foreground); line-height: 1.65; overflow-wrap: anywhere; }

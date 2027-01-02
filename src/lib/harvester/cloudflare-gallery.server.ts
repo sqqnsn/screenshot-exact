@@ -1,6 +1,8 @@
 // Vite bundles the trusted SRC-003 module as text. This keeps its selectors, host
 // restrictions and deduplication identical to the self-hosted Playwright service.
 import gallerySource from '../../../services/vogue-browser/gallery.mjs?raw';
+import slideReviewSource from '../../../services/vogue-browser/slide-review.mjs?raw';
+import labelsSource from '../../../services/vogue-browser/slide-labels.mjs?raw';
 import factsSource from '../../../services/vogue-browser/show-facts.mjs?raw';
 import type { GalleryReply } from './gallery-service.server';
 
@@ -10,11 +12,17 @@ export type CloudflareEnv = {
 };
 
 // Browser Run accepts one function expression, so make the module's exports local.
-// Only the validated URL is supplied as data. No credentials enter the script.
+// The regular gallery script only receives the validated collection URL.
 const walker = gallerySource
+  .replace(/^import .* from ['"]\.\/slide-labels\.mjs['"];?$/m, () => labelsSource)
+  .replace(/^export \{ readActiveRunwayPhoto, vogueSubscriberWallVisible \};?$/m, '')
   .replace(/^import .* from ['"]\.\/show-facts\.mjs['"];?$/m, () => factsSource)
   .replace(/^export (?=(?:async )?function |const )/gm, '');
-function galleryScript(pageUrl: string, reviewSlides: boolean) {
+function galleryScript(pageUrl: string, ids?: readonly string[]) {
+  const action = ids
+    ? slideReviewSource.replace(/^import .+$/m, '').replace('export async function', 'async function') +
+      '\nconst result = await reviewRunwaySlides(port, pageUrl, ' + JSON.stringify(ids) + ');'
+    : 'const result = await walkGallery(port, pageUrl);';
   return `async ({ browser }) => {
     if (typeof browser?.newContext !== 'function') {
       return { ok: false, code: 'BROWSER_UNAVAILABLE' };
@@ -25,7 +33,7 @@ function galleryScript(pageUrl: string, reviewSlides: boolean) {
     let port;
     try {
       port = await createPlaywrightPort(browser);
-      const result = await walkGallery(port, pageUrl${reviewSlides ? ', { reviewSlides: true }' : ''});
+      ${action}
       return { ...result, pageUrl };
     } catch {
       return { ok: false, code: port ? 'GALLERY_READ_FAILED' : 'BROWSER_UNAVAILABLE' };
@@ -36,7 +44,7 @@ function galleryScript(pageUrl: string, reviewSlides: boolean) {
 }
 
 export async function requestCloudflareGallery(
-  pageUrl: string, env: CloudflareEnv, fetchImpl: typeof fetch, reviewSlides = false,
+  pageUrl: string, env: CloudflareEnv, fetchImpl: typeof fetch, ids?: readonly string[],
 ): Promise<GalleryReply> {
   const account = env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const token = env.CLOUDFLARE_BROWSER_RUN_TOKEN?.trim();
@@ -53,7 +61,7 @@ export async function requestCloudflareGallery(
     const response = await fetchImpl(base + '/script?keep_alive=10000', {
       method: 'POST', redirect: 'error', credentials: 'omit',
       headers: { ...auth, 'content-type': 'application/json' },
-      body: JSON.stringify({ library: 'playwright', code: galleryScript(pageUrl, reviewSlides), timeout: 100000 }),
+      body: JSON.stringify({ library: 'playwright', code: galleryScript(pageUrl, ids), timeout: 100000 }),
       signal: AbortSignal.timeout(110000),
     });
     session = response.headers.get('cf-browser-session-id');

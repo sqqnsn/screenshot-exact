@@ -40,10 +40,13 @@ export function candidateForStep(source: SourceInput, queue: Candidate[], cursor
   // A pause can follow the final insert but precede the status update.
   if (Array.isArray(queue) && cursor === queue.length && records.length === queue.length) return;
   const record = records[cursor];
+  const extraction = cached?.raw_metadata?.['extraction'] as Record<string, unknown> | undefined;
   const saved = cached?.raw_metadata?.['show_review'] as Record<string, unknown> | undefined;
   if (!Array.isArray(queue) || records.length !== queue.length || !record || !cached ||
     saved?.['confirmed'] !== true || showFields.some(key => saved[key] !== review[key]) ||
     cached.raw_metadata['page_title'] !== manual.title || cached.attribution !== record.attribution ||
+    (extraction?.['model'] ?? null) !== (record.extraction?.model ?? null) ||
+    extraction?.['slideSource'] !== record.extraction?.slideSource ||
     record.external_id !== cached.external_id || record.source_url !== cached.source_url ||
     (record.image_url ?? null) !== cached.image_url || (record.look_number ?? null) !== cached.look_number ||
     (record.fashion_house ?? null) !== cached.fashion_house || (record.designer ?? null) !== cached.designer ||

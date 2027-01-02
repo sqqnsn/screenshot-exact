@@ -95,7 +95,8 @@ describe("Signed-in archive views", () => {
   });
 
   it('saves selected details, photos and firstVIEW links from the same collection review', async () => {
-    references.mockResolvedValue({ records: [], count: 58, truncated: false });
+    references.mockResolvedValue({ records: [], count: 58, truncated: false,
+      report: {total:58, files:54, looks:58, numbered:58, credits:0, models:0, designers:0, checked:0, vogue:true} });
     const receipt = { key: showSummary.key, expiresAt: Date.now() + 60_000,
       firstViewLooks: [{ id: 'saved-look', look: 1, title: 'Look 1', stamp: 'fixture' }], rows: [{
       id: 'saved-look', title: 'Look 1', stamp: 'fixture', changes: [
@@ -115,6 +116,7 @@ describe("Signed-in archive views", () => {
         userId="reader" backLabel="Back" onBack={vi.fn()} />
     </QueryClientProvider>);
     await screen.findByText('58 references');
+    expect(screen.getByRole('region', { name: 'Extraction report' })).toHaveTextContent('54 / 58');
     expect(scan).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Fill missing info' }));
     const credit = await screen.findByRole('checkbox', { name: 'Photo credit First photographer' });

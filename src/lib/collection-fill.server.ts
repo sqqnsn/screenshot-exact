@@ -1,4 +1,6 @@
-import { hasUrlCredentials } from "./harvester/public-url";
+import { slideTargets, voguePhotoIdentity, type SlideLabel } from "./harvester/vogue-slides";
+import { validSlideSource } from "./harvester/slide-source";
+export { voguePhotoIdentity } from "./harvester/vogue-slides";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import {
@@ -7,7 +9,8 @@ import {
   readFillList,
   isFirstViewField,
   jsonFields,
-  reviewedModel,
+  referenceModel,
+  reviewedFillChanges,
   type FillApproval,
   type FillChange,
   type FillField,
@@ -113,20 +116,6 @@ async function loadApprovedReferences(client: Client, userId: string, key: strin
   return rows;
 }
 
-export function voguePhotoIdentity(value: string | null) {
-  if (!value || value.length > 4096) return null;
-  try {
-    const url = new URL(value);
-    if (url.origin !== "https://assets.vogue.com" || url.hash || hasUrlCredentials(url))
-      return null;
-    const [, bucket, id, ...parts] = decodeURIComponent(url.pathname).split("/");
-    const name = parts.at(-1);
-    return bucket === "photos" && id && name ? `${id}/${name}` : null;
-  } catch {
-    return null;
-  }
-}
-
 function canFill(row: FillReference, field: FillField) {
   if (isFirstViewField(field)) return knownLook(row)?.show === firstViewDgShow;
   if (isAngleField(field)) return row.sequence_kind === "documented" && !!row.look_number;
@@ -143,11 +132,7 @@ function canFill(row: FillReference, field: FillField) {
     return (
       !row.attribution.trim() || row.attribution.trim().toLowerCase() === "credit not documented"
     );
-  if (field === "model")
-    return (
-      !reviewedModel(row.raw_metadata) &&
-      !jsonFields(jsonFields(row.raw_metadata)["extraction"])["model"]
-    );
+  if (field === "model") return !referenceModel(row.raw_metadata);
   if (field === "look_number")
     return row.look_number === null && row.sequence_kind !== "documented";
   const key = field === "fashion_house" ? "house" : field;
@@ -429,7 +414,9 @@ export function proposeCollectionFill(rows: FillReference[], key: string, review
         id: row.id,
         title: row.title,
         reason: !matches.length
-          ? "No matching photo found."
+          ? review.accessRestricted
+            ? "The source limited access. This photo could not be checked."
+            : "No matching photo found."
           : matches.length > 1
             ? "Conflicting photo labels."
             : "The look number disagrees.",
@@ -451,6 +438,56 @@ export function proposeCollectionFill(rows: FillReference[], key: string, review
     return changes.length ? [{ id: row.id, title: row.title, stamp: stamp(row), changes }] : [];
   });
   return { rows: proposals, matchedPhotos, unmatched, warnings };
+}
+
+// Only unambiguous photos already matched to this owner's saved show can
+// enter pass two. A source slide retained at import or on approval is a
+// checkpoint even when the slide did not document every field.
+export function pendingSavedSlides(
+  rows: FillReference[], key: string, review: GalleryReview, unmatched: { id: string }[],
+) {
+  const excluded = new Set(unmatched.map(row => row.id));
+  const eligible = new Set<string>();
+  for (const row of rows) {
+    if (excluded.has(row.id) || importedCollectionKey(row) !== key) continue;
+    const id = voguePhotoIdentity(row.image_url);
+    if (!id || ![canFill(row, "look_number"), canFill(row, "attribution"), canFill(row, "model")].some(Boolean))
+      continue;
+    const extraction = jsonFields(jsonFields(row.raw_metadata)["extraction"]);
+    if (validSlideSource(extraction["slideSource"], key) ||
+        reviewedFillChanges(row.raw_metadata).some(change => validSlideSource(change.sourceUrl, key)))
+      continue;
+    eligible.add(id);
+  }
+  return slideTargets(key, review.photos).filter(target => eligible.has(target.id));
+}
+
+// Only append new photo-level suggestions. Existing suggestions, dismissals,
+// revision stamps and approvals always retain their original values.
+export function addSlideSuggestions(rows: FillReference[], receipt: FillReceipt, labels: SlideLabel[]) {
+  const byId = new Map(labels.map(label => [label.id, label]));
+  const members = rows.filter(row => byId.has(voguePhotoIdentity(row.image_url) ?? ""));
+  const photos = members.map(row => {
+    const label = byId.get(voguePhotoIdentity(row.image_url)!)!;
+    return { ...label, url: row.image_url! };
+  });
+  const proposals = proposeCollectionFill(members, receipt.key, { title: "", fields: [], photos });
+  const merged = new Map(receipt.rows.map(row => [row.id, row]));
+  for (const proposal of rememberReview(members, proposals.rows)) {
+    const previous = merged.get(proposal.id);
+    if (previous && previous.stamp !== proposal.stamp) continue;
+    const fresh = proposal.changes.filter(change =>
+      ["model", "attribution", "look_number"].includes(change.field) &&
+      !previous?.changes.some(old => old.field === change.field));
+    if (fresh.length) merged.set(proposal.id, {
+      ...(previous ?? proposal), changes: [...(previous?.changes ?? []), ...fresh],
+    });
+  }
+  return {
+    ...receipt,
+    pendingSlides: receipt.pendingSlides?.filter(target => !byId.has(target.id)) ?? [],
+    rows: [...merged.values()],
+  };
 }
 
 function sameSuggestion(a: FillChange, b: FillChange) {

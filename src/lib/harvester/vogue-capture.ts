@@ -1,3 +1,4 @@
+import labelsSource from '../../../services/vogue-browser/slide-labels.mjs?raw';
 import factsSource from '../../../services/vogue-browser/show-facts.mjs?raw';
 
 // Runs when the user activates the bookmark on a page they have opened.
@@ -9,6 +10,10 @@ const captureScript = String.raw`(function () {
   if (document.getElementById('the-eye-capture')) return;
   const vogue = location.origin === 'https://www.vogue.com' && location.pathname.startsWith('/fashion-shows/');
   ${factsSource.replace(/^export /gm, '')}
+  ${labelsSource.replace(/^export /gm, '')}
+  if (vogue && vogueSubscriberWallVisible()) {
+    alert('The gallery is showing a subscription screen. Capture stopped.'); return;
+  }
   const facts = readShowFacts(showKeys);
   const photos = new Map();
   const savedKeys = new Set();
@@ -36,19 +41,31 @@ const captureScript = String.raw`(function () {
     } catch { return null; }
   }
   function scan() {
+    if (vogue && vogueSubscriberWallVisible()) {
+      const message = 'Subscription screen. Capture paused. ' + photos.size + ' earlier photos available to save.';
+      if (status.textContent !== message) status.textContent = message;
+      return;
+    }
+    const onRunway = vogue && /^\/fashion-shows\/[\w-]+\/[\w-]+\/slideshow\/collection\/?$/.test(location.pathname);
+    const active = onRunway ? readActiveRunwayPhoto() : null;
+    const slide = onRunway ? location.origin + location.pathname + (/^#[\w-]{1,100}$/.test(location.hash) ? location.hash : '') : '';
     const dialogs = Array.from(document.querySelectorAll('dialog[open], [role="dialog"]'))
       .filter(el => el.getClientRects().length);
     const scope = dialogs[dialogs.length - 1] || document.querySelector('main, [role="main"]') || document;
     for (const img of scope.querySelectorAll('img')) {
       if (!img.getClientRects().length || img.closest('nav,header,footer,aside,[data-ad]')) continue;
-      const figure = img.closest('figure, [data-look-number], [data-look]');
+      const owner = img.closest('figure, [data-look-number], [data-look]');
+      const figure = owner?.querySelectorAll('img').length === 1 ? owner : null;
       const look = img.getAttribute('data-look-number') || figure?.getAttribute('data-look-number') ||
         img.getAttribute('data-look') || figure?.getAttribute('data-look') || '';
-      const credit = img.getAttribute('data-credit') || figure?.getAttribute('data-credit') || '';
+      const credit = img.getAttribute('data-credit') || figure?.getAttribute('data-credit') ||
+        img.getAttribute('data-photographer') || figure?.getAttribute('data-photographer') || '';
+      const model = img.getAttribute('data-model') || figure?.getAttribute('data-model') ||
+        img.getAttribute('data-model-name') || figure?.getAttribute('data-model-name') || '';
       if (!vogue) {
         if (!img.complete || !img.naturalWidth || getComputedStyle(img).visibility !== 'visible') continue;
         const shown = photoUrl(img.currentSrc);
-        if (shown && photos.size < 100 && !savedKeys.has(shown.href)) photos.set(shown.href, { url: shown.href, look, credit });
+        if (shown && photos.size < 100 && !savedKeys.has(shown.href)) photos.set(shown.href, { url: shown.href, look, credit, model });
         continue;
       }
       const candidates = [];
@@ -80,16 +97,27 @@ const captureScript = String.raw`(function () {
           if (!descriptor || width || /^\d*\.?\d+x$/.test(descriptor)) add(token.replace(/,+$/, ''), width ? Number(width[1]) : 0);
         }
       }
+      const current = photoUrl(img.currentSrc || img.getAttribute('src') || img.getAttribute('data-src'));
+      const activePhoto = active && current && photoUrl(active.src)?.href === current.href &&
+        img.closest('[data-testid="ImageCollectionListItem"].active') ? active : null;
       for (const candidate of candidates) {
         if (!candidate.key || candidate.key.startsWith('undefined/')) continue;
         if (savedKeys.has(candidate.key)) continue;
         const previous = photos.get(candidate.key);
         if (!previous && photos.size >= 100) continue;
-        if (!previous || candidate.score > previous.score) {
-          photos.set(candidate.key, {
-            url: candidate.url, score: candidate.score, look, credit,
-          });
-        }
+        if (current && candidate.key !== current.pathname.split('/')[2] + '/' + current.pathname.split('/').pop()) continue;
+        const best = previous && previous.score >= candidate.score ? previous : candidate;
+        const merge = (...values) => {
+          const present = new Set(values.filter(Boolean).map(v => String(v).trim()));
+          return values.includes(null) || present.size > 1 ? null : [...present][0] || '';
+        };
+        photos.set(candidate.key, {
+          url: best.url, score: best.score,
+          look: merge(look, previous?.look, activePhoto?.lookNumber),
+          credit: merge(credit, previous?.credit, activePhoto?.credit ?? ''),
+          model: merge(model, previous?.model, activePhoto?.model ?? ''),
+          slide: previous?.slide || (activePhoto ? slide : ''),
+        });
       }
     }
     const text = photos.size + ' new photos · ' + savedKeys.size + ' saved' +
@@ -104,7 +132,7 @@ const captureScript = String.raw`(function () {
   }
   const observer = new MutationObserver(schedule);
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true,
-    attributeFilter: ['src', 'srcset', 'data-src', 'data-original', 'data-srcset'] });
+    characterData: true, attributeFilter: ['class', 'data-credit', 'data-model', 'data-look-number', 'src', 'srcset', 'data-src', 'data-original', 'data-srcset'] });
   window.addEventListener('scroll', schedule, true);
   document.addEventListener('load', schedule, true);
   function stop() {
@@ -132,6 +160,8 @@ const captureScript = String.raw`(function () {
       const figure = doc.createElement('figure');
       if (/^\d+$/.test(photo.look)) figure.setAttribute('data-look-number', photo.look);
       if (photo.credit) figure.setAttribute('data-credit', photo.credit.slice(0, 1000));
+      if (photo.model) figure.setAttribute('data-model', photo.model.slice(0, 500));
+      if (photo.slide) figure.setAttribute('data-slide-source', photo.slide);
       const image = doc.createElement('img');
       image.setAttribute('data-src', photo.url);
       figure.append(image);

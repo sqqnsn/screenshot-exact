@@ -1,3 +1,4 @@
+import { savedExtractionReport } from './harvester/extraction-report';
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -220,5 +221,5 @@ export const listImportedCollectionReferences = createServerFn({ method: 'GET' }
       return { ...row, preview_url: signed?.data?.signedUrl ?? null };
     }));
 
-    return { records, count: group.length, truncated };
+    return { records, count: group.length, truncated, report: savedExtractionReport(group, key) };
   });

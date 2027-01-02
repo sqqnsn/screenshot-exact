@@ -6,6 +6,19 @@ found, and walks next controls. It returns image URLs, documented metadata,
 warnings and selector diagnostics. The existing Eye import queue downloads
 and stores the images. No AI model runs during an import.
 
+The Eye sends only `pageUrl` for both **Scan collection** and **Fill missing info**.
+The walker reads the public gallery grid, retains same-show preview labels
+and can use the caption on the already visible photo. It never clicks
+individual thumbnails in this mode. Both actions try **View all** and
+**Show Collection** without checking the page for subscription wording.
+For a **View all** button, the show links in its card group must all lead
+to the requested runway slideshow. For a link, its own destination must
+match. The scan excludes links to Backstage, details and other shows.
+When only preview cards are available, the scan reports partial coverage
+and includes the gallery total if the counter is visible.
+Older clients can opt in to individual slide review with `reviewSlides`.
+Only that service mode checks for a subscription panel.
+
 ## Run
 
 Build this directory as a Docker image on a container host with Chromium

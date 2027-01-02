@@ -1,3 +1,4 @@
+import { validSlideSource } from './slide-source';
 import { z } from 'zod';
 import { fieldLimits, matchesShowLabel, origins, showFields, showYear, suggestShow, usableShowValue } from './show-metadata';
 const nullableText = z.string().max(1000).nullable();
@@ -6,6 +7,7 @@ const extraction = z.object({
   role: z.enum(['runway','detail','backstage','editorial','unknown']), ambiguous: z.boolean(),
   width: z.number().int().positive().nullable(), displayWidth: z.number().int().positive().nullable(),
   displayHeight: z.number().int().positive().nullable(),
+  model: z.string().trim().min(1).max(500).nullable().optional(), slideSource: z.url().max(4096).optional(),
   alternativeUrls: z.array(z.url().max(4096)).max(20), alt: nullableText, caption: nullableText,
 });
 const origin = z.enum(origins);
@@ -33,7 +35,9 @@ const packageRecord = z.object({
   look_number: z.number().int().min(1).optional(), attribution: z.string().min(1).max(2000),
   license: z.string().max(100), license_url: z.union([z.url(), z.literal('')]),
   extraction: extraction.optional(),
-});
+}).refine(r => !r.extraction?.slideSource || (r.image_url && allowedVogueMediaUrl(r.image_url, r.source_url) &&
+  validSlideSource(r.extraction.slideSource, r.source_url) === r.extraction.slideSource),
+  { message: 'The slide must belong to this collection.' });
 
 export const sourceInput = z.object({
   name: z.string().trim().min(1).max(160), adapter: z.enum(['commons', 'package']),

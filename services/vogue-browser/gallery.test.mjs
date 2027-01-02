@@ -181,3 +181,89 @@ test('a conflicting active look and a different show are excluded from review', 
   assert.deepEqual(result.angles ?? [], []);
   assert.notEqual(result.stoppedBecause, 'gallery-complete');
 });
+
+test('62 positions, visible landing labels and a gate preserve separate photo and label coverage', async () => {
+  const p = port([Array.from({ length: 62 }, (_, i) => ({
+    src: photo(String(i + 1), 1920), galleryTotal: 62, galleryPosition: i + 1,
+    lookNumber: i + 1, lookDocumented: false,
+  }))]);
+  p.landingLooks = async () => [
+    { src: photo('6', 360), lookNumber: 4 },
+    { src: photo('5', 360), lookNumber: 3 },
+    { src: photo('5', 640), lookNumber: 13 },
+  ];
+  let blocked = false;
+  const clicked = [];
+  p.accessRestricted = async () => blocked;
+  p.inspectLook = async (look, id) => {
+    clicked.push(id);
+    blocked = clicked.length === 3;
+    return { sourceUrl: runwayGalleryUrl(page) + '#' + look, lookNumber: 1, credit: 'Fixture credit' };
+  };
+  const result = await walkGallery(p, page, { reviewSlides: true });
+  assert.equal(result.images.length, 62);
+  assert.equal(result.stoppedBecause, 'access-restricted');
+  assert.equal(result.slidesRead, 1);
+  assert.deepEqual(clicked, ['1/1.jpg', '2/2.jpg', '3/3.jpg']);
+  assert.deepEqual(result.photoDetails.map(p => p.lookNumber), [1, 1]);
+  assert.equal(result.images[1].lookNumber, 1);
+  assert.equal(result.images[2].lookDocumented, false);
+  assert.equal(result.images[4].lookDocumented, false);
+  assert.equal(result.images[5].lookNumber, 4);
+  assert.equal(result.images[5].landingLook, true);
+});
+
+test('an inaccessible slideshow keeps public cards and never reads behind the wall', async () => {
+  const p = port([]);
+  let blocked = false;
+  p.viewAll = async () => { blocked = true; return 'link'; };
+  p.accessRestricted = async () => blocked;
+  p.landingLooks = async () => [{ src: photo('front', 600), lookNumber: 9 }];
+  p.read = p.inspectLook = () => assert.fail('no reading after a gate');
+  const result = await walkGallery(p, page, { reviewSlides: true });
+  assert.equal(result.stoppedBecause, 'access-restricted');
+  assert.equal(result.images.length, 1);
+  assert.equal(result.images[0].lookNumber, 9);
+  assert.deepEqual(result.photoDetails, []);
+});
+
+test('a direct service review retains evidence on a later error', async () => {
+  const p = port([['front', 'back', 'detail'].map((id, i) => ({
+    src: photo(id, 2048), galleryTotal: 3, galleryPosition: i + 1, lookNumber: 1, role: 'runway',
+  }))]);
+  const clicks = [];
+  p.inspectLook = async (_, id) => {
+    clicks.push(id);
+    if (clicks.length === 2) throw Error('fixture timeout');
+    return { sourceUrl: runwayGalleryUrl(page), model: 'Model' };
+  };
+  const result = await walkGallery(p, page, {
+    reviewSlides: true,
+  });
+  assert.deepEqual(clicks, ['front/front.jpg', 'back/back.jpg']);
+  assert.equal(result.photoDetails.length, 1);
+  assert.equal(result.angles[0].url, photo('front', 2048));
+  assert.equal(result.stoppedBecause, 'labels-incomplete');
+});
+
+test('the default walk keeps the grid without consulting subscription text or opening individual photos', async () => {
+  const p = port([Array.from({length:62}, (_,i) => ({
+    src:photo(String(i+1), 1280), galleryTotal:62, galleryPosition:i+1, lookNumber:i+1, lookDocumented:false,
+  }))]);
+  p.landingLooks = async () => Array.from({length:6}, (_,i) => ({src:photo(String(i+1),360),lookNumber:i+1}));
+  p.visiblePhoto = async () => ({src:photo('1',900),sourceUrl:runwayGalleryUrl(page)+'#1',credit:'Already visible'});
+  let checks = 0;
+  p.accessRestricted = async () => { checks++; return true; };
+  const opened = [];
+  p.inspectLook = async look => { opened.push(look); };
+  const result = await walkGallery(p, page, {pacingMs:0});
+  assert.equal(checks, 0);
+  assert.deepEqual(opened, []);
+  assert.equal(result.images.length, 62);
+  assert.equal(result.stoppedBecause, 'gallery-complete');
+  assert.equal(result.images.filter(img => img.lookDocumented !== false).length, 6);
+  assert.equal(result.photoDetails.length, 1);
+  assert.equal(result.photoDetails[0].url, photo('1',1280));
+  assert.equal(result.photoDetails[0].credit, 'Already visible');
+  assert.equal(p.advances, 0);
+});

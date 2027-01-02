@@ -1,3 +1,5 @@
+import { ExtractionReport } from './extraction-report';
+import { extractionReport } from '@/lib/harvester/extraction-report';
 import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { importCollectionPage } from '@/lib/vogue-import.functions';
@@ -16,6 +18,18 @@ function coverageStop(page: ExtractedPage, walkStop?: string) {
   if (page.skippedImages) return 'photos-omitted';
   if (page.truncated) return 'preview-limit';
   return walkStop;
+}
+
+function galleryNavigation(selector: string | null) {
+  switch (selector) {
+    case 'runway-view-all-button-then-link':
+    case 'runway-view-all-link-then-link': return 'Clicked View all, then opened the collection slideshow.';
+    case 'runway-view-all-button': return 'Clicked the collection’s View all button.';
+    case 'runway-view-all-link': return 'Clicked the collection’s View all link.';
+    case 'runway-slideshow-link': return 'Opened the collection slideshow link directly.';
+    case 'runway-slideshow': return 'The collection slideshow was already open.';
+    default: return selector ? 'View all · ' + selector : 'No matching View all control found.';
+  }
 }
 
 function CandidatePreview({ image, pageUrl }: {
@@ -119,22 +133,27 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       }} /></label>
     <button type="button" className="primary-button"
       disabled={disabled || busy || !pageUrl.trim()} onClick={() => void (vogueCollection ? retrieveGallery() : retrievePage())}>
-      {busy ? 'Working…' : vogueCollection ? 'Retrieve full Vogue gallery' : 'Scan collection page'}
+      {busy ? 'Working…' : 'Scan collection'}
     </button>
 
-    {vogueCollection && <button type="button" className="secondary-button" disabled={disabled || busy}
-      onClick={() => void retrievePage()}>Retrieve static HTML instead</button>}
+    {vogueCollection && <small>Reads the collection grid and labels already on the page.</small>}
+    {vogueCollection && <details>
+      <summary>Other Vogue options</summary>
+      <button type="button" className="secondary-button" disabled={disabled || busy}
+        onClick={() => void retrievePage()}>Read the public page only</button>
+    </details>}
     {result && stop && <div className="harvester-notice" role="status">
-      {stop !== 'gallery-complete' && <strong>This gallery may be incomplete.</strong>}
+      {stop === 'access-restricted' ? <strong>Partial preview only. Vogue limited access to this gallery.</strong>
+        : stop !== 'gallery-complete' && stop !== 'labels-incomplete' && <strong>This gallery may be incomplete.</strong>}
       {result.hasNextPage && <p>The scan stopped here. Open the next page to check for more photos.</p>}
       {result.skippedImages > 0 && <p>Skipped {result.skippedImages} image{result.skippedImages === 1 ? '' : 's'} without a usable link. Check the source before importing.</p>}
       {result.truncated && <p>The preview checks up to 500 image tags and shows up to 100 candidates. Split larger galleries into smaller captures.</p>}
       {galleryInfo && <>
-        <p>Read {galleryInfo.slidesRead} gallery {galleryInfo.slidesRead === 1 ? 'view' : 'views'}.</p>
         {galleryInfo.warnings.map((warning, i) => <p key={i}>{warning}</p>)}
         <details><summary>Scan details</summary>
+          <p>Gallery views · {galleryInfo.slidesRead}</p>
           <p>Stop reason · {stop}</p>
-          <p>View all · {galleryInfo.diagnostics.viewAllSelector || 'Not found'}</p>
+          <p>{galleryNavigation(galleryInfo.diagnostics.viewAllSelector)}</p>
           <p>Next · {galleryInfo.diagnostics.nextSelector || 'Not found'}</p>
         </details>
       </>}
@@ -213,6 +232,7 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
         {result.images.slice(0,6).map(img => <CandidatePreview key={img.sourceOrder} image={img} pageUrl={result.pageUrl} />)}
       </div>}
       <p>{result.images.length} candidates found · {selected.length} selected</p>
+      <ExtractionReport report={extractionReport(result.images, result.pageUrl, [stop], review.designer.value ? result.images.length : 0)} />
       {!selected.length && result.images.length > 0 && <p>No clear runway or detail images were selected automatically. Open the selection to choose images.</p>}
       {!result.images.length && <p>No image candidates were found in the page HTML. If photos load after you open the gallery, try saved HTML from that view.</p>}
       <label className="harvester-check"><input type="checkbox" checked={retainImages} disabled={busy}
@@ -237,6 +257,9 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
               }} />
               {img.lookNumber ? 'Look ' + img.lookNumber : 'Candidate ' + img.sourceOrder} · {img.role}{img.ambiguous ? ' (review)' : ''}
             </label>
+            {img.model && <small>Model · {img.model}</small>}
+            {img.credit && <small>Photo · {img.credit}</small>}
+            {img.slideSource && <a className="harvester-link" href={img.slideSource} target="_blank" rel="noopener noreferrer">Source slide</a>}
             <a className="harvester-link" href={img.url} target="_blank" rel="noopener noreferrer">Image link</a>
           </div>)}
         </div>

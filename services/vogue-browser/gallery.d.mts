@@ -1,3 +1,4 @@
+export function readLandingLooks(expected: string, root?: Document | DocumentFragment): Array<{ src: string; lookNumber: number }>;
 export function readActiveRunwayPhoto(): {
   src: string | null;
   lookNumber?: number;

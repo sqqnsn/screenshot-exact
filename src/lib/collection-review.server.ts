@@ -2,6 +2,8 @@ import {
   addApprovedFirstViewMatches,
   addFirstViewReview,
   applyCollectionFill,
+  addSlideSuggestions,
+  pendingSavedSlides,
   loadFillReferences,
   proposeCollectionFill,
   rememberReview,
@@ -14,7 +16,10 @@ import {
   type FillApproval,
   type FillField,
   type FillReceipt,
+  type SignedReview,
 } from "./collection-fill";
+import { canonicalVogueCollectionUrl } from "./imported-collection-utils";
+import type { SlideBatch, SlideTarget } from "./harvester/vogue-slides";
 import { firstViewDgShow } from "./firstview-links";
 
 type Env = Record<string, string | undefined>;
@@ -80,8 +85,11 @@ export async function scanCollection(
     ? proposeCollectionFill(rows, key, source.review)
     : { rows: [], matchedPhotos: 0, warnings: [], unmatched: [] };
   const combined = addFirstViewReview(rows, key, proposals.rows);
+  const pending = source.review && canonicalVogueCollectionUrl(key) && !source.review.accessRestricted
+    ? pendingSavedSlides(rows, key, source.review, proposals.unmatched) : [];
   const receipt = fillReceiptSchema.parse({
     key,
+    ...(pending.length ? { pendingSlides: pending } : {}),
     expiresAt: Date.now() + 30 * 60_000,
     ...combined,
     rows: rememberReview(rows, combined.rows),
@@ -101,6 +109,24 @@ export async function scanCollection(
     receipt,
     signature,
   };
+}
+
+export async function reviewSavedSlides(
+  client: Client, userId: string, env: Env, signed: SignedReview, pageUrl: string,
+  targets: SlideTarget[], read: () => Promise<SlideBatch>,
+) {
+  const { receipt, signature } = signed;
+  if (receipt.expiresAt <= Date.now() || receipt.key !== pageUrl || !canonicalVogueCollectionUrl(pageUrl))
+    throw new Error("This review expired or the show changed.");
+  await reviewProof(userId, receipt, env, signature);
+  if (targets.some(target => !receipt.pendingSlides?.some(p =>
+    p.id === target.id && p.lookNumber === target.lookNumber)))
+    throw new Error("These photos are outside the current review.");
+  const batch = await read();
+  if (!batch.labels.length) return { ...batch, signed };
+  const rows = await loadFillReferences(client, userId, pageUrl);
+  const updated = fillReceiptSchema.parse(addSlideSuggestions(rows, receipt, batch.labels));
+  return { ...batch, signed: { receipt: updated, signature: await reviewProof(userId, updated, env) } };
 }
 
 // A receipt describes everything offered. Only the exact submitted choices may

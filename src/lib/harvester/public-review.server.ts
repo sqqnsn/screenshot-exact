@@ -1,3 +1,4 @@
+import { photoEvidence } from "./photo-evidence";
 import { parse, defaultTreeAdapter, type DefaultTreeAdapterTypes as Tree } from "parse5";
 import { readShowFacts, showKeys } from "../../../services/vogue-browser/show-facts.mjs";
 import { bestVariant, imageVariants } from "./extract-page";
@@ -132,21 +133,7 @@ function showFacts(elements: Tree.Element[], url: URL) {
   return readShowFacts(showKeys, root as unknown as DocumentFragment, false, url.href);
 }
 
-function single(values: Array<string | null | undefined>) {
-  const unique = new Set(
-    values.map((v) => v?.trim().replace(/\s+/g, " ")).filter((v): v is string => !!v),
-  );
-  const [value] = unique;
-  return unique.size === 1 &&
-    value &&
-    value.length <= 500 &&
-    !/[<>]/.test(value) &&
-    !/^(?:unknown|n\/?a|not documented|credit not documented|[-–—]+)$/i.test(value)
-    ? value
-    : null;
-}
-
-function photoEvidence(
+function pagePhotoEvidence(
   image: Tree.Element,
   parents: Tree.Element[],
   counts: Map<Tree.Element, number>,
@@ -170,40 +157,9 @@ function photoEvidence(
               attr(n, "hidden") === null &&
               attr(n, "aria-hidden") !== "true",
           )
-          .flatMap((n) =>
-            textContent(n)
-              .split(/[\n|;·]/)
-              .map((s) => s.trim()),
-          )
+          .map((n) => textContent(n))
       : [];
-  const labels = (pattern: RegExp) => captions.map((line) => line.match(pattern)?.[1]);
-  const look = single([
-    ...attributes("data-look-number", "data-look"),
-    ...labels(/^look\s*[:#]?\s*(\d+)$/i),
-  ]);
-  const credit = single([
-    ...attributes("data-credit", "data-photographer"),
-    ...labels(/^(?:photo(?:grapher|graphy)?|credit)\s*:\s*(.+)$/i),
-  ]);
-  const model = single([
-    ...attributes("data-model", "data-model-name"),
-    ...labels(/^models?\s*:\s*(.+)$/i),
-  ]);
-  const context = attributes("data-role", "data-angle", "data-view", "class")
-    .join(" ")
-    .replace(/[_-]/g, " ");
-  const angle = single(attributes("data-angle", "data-view"));
-  const role = /\b(detail|close ?up)\b/i.test(context)
-    ? ("detail" as const)
-    : /\b(runway|catwalk)\b/i.test(context) || /^(front|side|back|rear|profile)$/i.test(angle ?? "")
-      ? ("runway" as const)
-      : undefined;
-  return {
-    credit,
-    model,
-    lookNumber: look && /^\d{1,6}$/.test(look) && +look > 0 && +look <= 100000 ? +look : null,
-    ...(role ? { role } : {}),
-  };
+  return photoEvidence(attributes, captions);
 }
 
 function readPage(html: string, url: URL) {
@@ -262,7 +218,7 @@ function readPage(html: string, url: URL) {
     photos.push({
       url: best.url,
       sourceUrl: url.href,
-      ...photoEvidence(el, parents, counts),
+      ...pagePhotoEvidence(el, parents, counts),
       ...(alternatives.length ? { alternativeUrls: alternatives } : {}),
     });
   }

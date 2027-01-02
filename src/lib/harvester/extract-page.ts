@@ -1,3 +1,5 @@
+import { photoEvidence, singleLabel } from './photo-evidence';
+import { validSlideSource } from './slide-source';
 import { hasUrlCredentials } from './public-url';
 import { readShowFacts, showKeys } from '../../../services/vogue-browser/show-facts.mjs';
 import { suggestShow, type Suggestions } from './show-metadata';
@@ -10,6 +12,7 @@ export type ExtractedImage = {
   url: string; alternativeUrls: string[]; width: number | null;
   displayWidth: number | null; displayHeight: number | null;
   sourceOrder: number; occurrences: number[]; role: Role; ambiguous: boolean;
+  model?: string | null; slideSource?: string;
   lookNumber: number | null; credit: string | null; caption: string | null; alt: string | null;
 };
 export type ExtractedPage = {
@@ -108,19 +111,36 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
   const pick = (...keys: string[]) => keys.map(k => metadata[k]).find(Boolean) ?? null;
   const suggestions = suggestShow({ fields, title }, base);
   const groups: { image: ExtractedImage; variants: Variant[] }[] = [];
+  const conflicts = new Map<ExtractedImage, Set<'credit' | 'model'>>();
   const tags = root.querySelectorAll('img');
   let skippedImages = 0;
   for (const [i, img] of Array.from(tags).slice(0, 500).entries()) {
-    if (img.closest('nav, header, footer, aside, [role="navigation"], [data-ad]')) continue;
+    if (img.closest('[hidden], [aria-hidden="true"], nav, header, footer, aside, [role="navigation"], [data-ad]')) continue;
     let decorative = false;
     for (let el: Element | null = img; el; el = el.parentElement) {
       if (decoration.test((el.getAttribute('class') || '') + ' ' + el.id)) { decorative = true; break; }
     }
     if (decorative) continue;
-    const lookOwner = img.closest('[data-look-number], [data-look]');
-    const figure = img.closest('figure') ?? lookOwner;
-    const look = num(lookOwner?.getAttribute('data-look-number') || lookOwner?.getAttribute('data-look') || null);
-    const role = contextualRole(img, look);
+    const scope: Element[] = [img];
+    const figure = img.closest('figure');
+    for (let el = img.parentElement; el; el = el.parentElement) {
+      if (el !== figure && !el.matches('[data-look-number], [data-look]')) continue;
+      if (el.querySelectorAll('img').length !== 1) break;
+      scope.push(el);
+    }
+    const captions = figure && scope.includes(figure) ? Array.from(figure.children)
+      .filter(el => el.matches('figcaption:not([hidden]):not([aria-hidden="true"])'))
+      .map(el => {
+        const copy = el.cloneNode(true) as Element;
+        copy.querySelectorAll('br').forEach(n => n.replaceWith('\n'));
+        copy.querySelectorAll('[hidden], [aria-hidden="true"], script, style, template').forEach(n => n.remove());
+        return copy.textContent || '';
+      }) : [];
+    const attributes = (...keys: string[]) => scope.flatMap(el => keys.map(key => el.getAttribute(key)));
+    const evidence = photoEvidence(attributes, captions);
+    const { lookNumber: look, model, credit } = evidence;
+    const slideSource = validSlideSource(attributes('data-slide-source').find(Boolean), base);
+    const role = evidence.role ?? contextualRole(img, look);
     const variants = imageVariants(img, base);
     if (!variants.length) { skippedImages++; continue; }
     const chosen = bestVariant(variants);
@@ -128,14 +148,24 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
     const same = groups.find(g => g.variants.some(v => !v.fallback && urls.has(v.url)) &&
       !(g.image.lookNumber && look && g.image.lookNumber !== look) &&
       !(g.image.role !== 'unknown' && role !== 'unknown' && g.image.role !== role));
-    const credit = clean(img.getAttribute('data-credit') || figure?.getAttribute('data-credit') || lookOwner?.getAttribute('data-credit'), 1000);
-    const caption = allowTextRetention ? clean(figure?.querySelector('figcaption')?.textContent, 1000) : null;
+    const caption = allowTextRetention ? clean(captions[0], 1000) : null;
     const alt = allowTextRetention ? clean(img.getAttribute('alt')) : null;
     if (same) {
       same.variants.push(...variants);
       same.image.occurrences.push(i + 1);
       same.image.lookNumber ??= look;
-      same.image.credit ??= credit; same.image.caption ??= caption; same.image.alt ??= alt;
+      for (const field of ['credit', 'model'] as const) {
+        if (conflicts.get(same.image)?.has(field)) continue;
+        const previous = same.image[field];
+        same.image[field] = singleLabel([previous, evidence[field]]);
+        if (previous && !same.image[field]) {
+          const disputed = conflicts.get(same.image) ?? new Set();
+          disputed.add(field);
+          conflicts.set(same.image, disputed);
+        }
+      }
+      if (slideSource) same.image.slideSource ??= slideSource;
+      same.image.caption ??= caption; same.image.alt ??= alt;
       if (same.image.role === 'unknown') same.image.role = role;
       continue;
     }
@@ -143,7 +173,7 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
       url: chosen.url, alternativeUrls: [], width: chosen.width,
       displayWidth: num(img.getAttribute('width')), displayHeight: num(img.getAttribute('height')),
       sourceOrder: i + 1, occurrences: [i + 1], role, ambiguous: role === 'unknown',
-      lookNumber: look, credit, caption, alt,
+      lookNumber: look, credit, model, ...(slideSource ? { slideSource } : {}), caption, alt,
     } });
   }
   const images = groups.slice(0, 100).map(({image, variants}) => {

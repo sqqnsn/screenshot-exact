@@ -107,7 +107,7 @@ describe("import review coverage", () => {
     });
     render(<HarvesterHtmlImport disabled={false} onSave={save} />);
     fireEvent.change(screen.getByLabelText("Collection URL"), { target: { value: editorial } });
-    fireEvent.click(screen.getByRole("button", { name: "Scan collection page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Scan collection" }));
     const notice = await screen.findByRole("status");
     expect(notice).toHaveTextContent(/next page/i);
     expect(notice).toHaveTextContent(/skipped 1 image/i);
@@ -145,7 +145,7 @@ describe("import review coverage", () => {
     });
     render(<HarvesterHtmlImport disabled={false} onSave={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Collection URL"), { target: { value: vogue } });
-    fireEvent.click(screen.getByRole("button", { name: "Retrieve full Vogue gallery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Scan collection" }));
     expect(await screen.findByRole("status")).toHaveTextContent(/may be incomplete/i);
     expect(screen.getByRole("button", { name: "Confirm details & import 1" })).toBeEnabled();
   });
@@ -164,11 +164,46 @@ describe("import review coverage", () => {
     });
     render(<HarvesterHtmlImport disabled={false} onSave={save} />);
     fireEvent.change(screen.getByLabelText("Collection URL"), { target: { value: vogue } });
-    fireEvent.click(screen.getByRole("button", { name: "Retrieve full Vogue gallery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Scan collection" }));
     expect(await screen.findByRole("status")).toHaveTextContent(/skipped 1 image/i);
     fireEvent.click(screen.getByRole("button", { name: "Confirm details & import 1" }));
     await waitFor(() => expect(save).toHaveBeenCalledOnce());
     expect(save.mock.calls[0]![0].rules.manual_html?.gallery_stop).toBe("photos-omitted");
     expect(JSON.stringify(save.mock.calls[0]![0])).not.toContain("fixture");
+  });
+
+  it("shows a partial label report and keeps confirmation separate from one scan", async () => {
+    const save = vi.fn();
+    const slide = vogue + "/slideshow/collection#1";
+    walk.mockResolvedValueOnce({
+      ok: true,
+      pageUrl: vogue,
+      slidesRead: 1,
+      warnings: [],
+      diagnostics: {},
+      stoppedBecause: "access-restricted",
+      html:
+        '<figure class="runway" data-slide-source="' +
+        slide +
+        '" data-credit="Studio A" data-model="Lee">' +
+        '<img src="https://assets.vogue.com/photos/fixture/a.jpg"></figure>' +
+        '<figure class="runway"><img src="https://assets.vogue.com/photos/fixture/b.jpg"></figure>',
+    });
+    render(<HarvesterHtmlImport disabled={false} onSave={save} />);
+    fireEvent.change(screen.getByLabelText("Collection URL"), { target: { value: vogue } });
+    fireEvent.click(screen.getByRole("button", { name: "Scan collection" }));
+    const report = await screen.findByRole("region", { name: "Extraction report" });
+    expect(report).toHaveTextContent("2 photos in preview");
+    expect(report).toHaveTextContent("Slide checks recorded for 1 of 2");
+    expect(report).toHaveTextContent("subscription screen");
+    expect(report).toHaveTextContent(/Look numbers\s*0 \/ 2/);
+    expect(report).toHaveTextContent(/Photo credits\s*1 \/ 2/);
+    expect(report).toHaveTextContent(/Model names\s*1 \/ 2/);
+    fireEvent.click(screen.getByText("Review or change selected images"));
+    expect(screen.getByText("Model · Lee")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Source slide" })).toHaveAttribute("href", slide);
+    expect(walk).toHaveBeenCalledOnce();
+    expect(scan).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 });

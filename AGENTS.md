@@ -35,6 +35,7 @@ use the editor.
 - Follow the [model-routing guide](docs/tasks/MODEL-ROUTING.md). A no-context contract can be drafted separately; integration and acceptance still require current project evidence. Keep private source inputs out of the public repository, use the smallest authorized context, and do not dispatch or spend model credits without authorization.
 
 - Before editing or preparing a task for another AI, read the relevant [Design and Engineering Standards](docs/STANDARDS.md) and [mistake register](docs/STANDARDS.md#mistake-register). Apply the prevention checks that match the task.
+- When a working feature breaks, follow [Debugging regressions](docs/STANDARDS.md#debugging-regressions). Compare our changes with the last working version, check prior mistakes and existing evidence, and test locally before spending credits on external checks.
 - For realistic illustrations, follow the [F02 photo comparison](docs/STANDARDS.md#illustrations) on one prototype before extending it to variants. Report visual review separately from software tests.
 - Include the relevant rules and previous mistakes in [handoffs](docs/STANDARDS.md#handoff) to tools without repository access. Update the register when a consequential defect or repeat mistake is confirmed.
 

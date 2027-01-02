@@ -5,9 +5,13 @@ param(
     [Parameter(Mandatory)][ValidateSet('Check','Start','Stop','Backup','VerifyBackup','TestImports')][string]$Action,
     [ValidatePattern('^\d{8}T\d{6}Z$')][string]$Snapshot,
     [switch]$PracticeSites,
+    [switch]$BrowserReview,
     [string]$Cli = 'supabase'
 )
 $ErrorActionPreference = 'Stop'
+if ($BrowserReview -and ($Action -ne 'TestImports' -or !$PracticeSites)) {
+    throw 'Use -BrowserReview with -Action TestImports -PracticeSites.'
+}
 $PSNativeCommandUseErrorActionPreference = $true
 $root = Split-Path $PSScriptRoot
 $project = (Select-String -LiteralPath "$root/supabase/config.toml" -Pattern '^project_id\s*=\s*"([a-z0-9_-]+)"').Matches.Groups[1].Value
@@ -159,8 +163,9 @@ if ($Action -eq 'TestImports') {
             if ($_ -match '^(API_URL|ANON_KEY|PUBLISHABLE_KEY|SERVICE_ROLE_KEY)="?([^"]+)"?$') { $params[$matches[1]] = $matches[2] }
         }
         if ($params.Count -ne 4) { throw 'Missing local Supabase settings.' }
-        $options = if ($PracticeSites) { '--practice-sites' } else { '--offline' }
-        $params | ConvertTo-Json -Compress | node $bundle $options
+        $options = @(if ($PracticeSites) { '--practice-sites' } else { '--offline' })
+        if ($BrowserReview) { $options += '--browser-review' }
+        $params | ConvertTo-Json -Compress | node $bundle @options
     } finally {
         $env:SUPABASE_PROJECT_ID = $previousProject
         $env:SUPABASE_TELEMETRY_DISABLED = $previousTelemetry

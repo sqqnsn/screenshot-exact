@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { slideTarget } from "./harvester/vogue-slides";
 import { importedCollectionUrl } from "./imported-collection-utils";
 import { firstViewMatchLimit, firstViewPhotoSchema } from "./firstview-links";
 
@@ -67,6 +68,7 @@ export type FillChange = z.infer<typeof changeSchema>;
 export const fillReceiptSchema = z.object({
   key: fillCollectionKey,
   expiresAt: z.number().int(),
+  pendingSlides: z.array(slideTarget).max(100).optional(),
   firstViewLooks: z
     .array(
       z.object({
@@ -94,11 +96,15 @@ export const fillReceiptSchema = z.object({
     .max(3000),
 });
 export type FillReceipt = z.infer<typeof fillReceiptSchema>;
+export const signedReviewSchema = z.object({
+  receipt: fillReceiptSchema,
+  signature: z.string().regex(/^[a-f0-9]{64}$/),
+});
+export type SignedReview = z.infer<typeof signedReviewSchema>;
 
 export const fillApprovalSchema = z
   .object({
-    receipt: fillReceiptSchema,
-    signature: z.string().regex(/^[a-f0-9]{64}$/),
+    ...signedReviewSchema.shape,
     approved: z
       .array(
         z.object({
@@ -144,6 +150,14 @@ export function jsonFields(value: unknown): Record<string, unknown> {
 export function reviewedModel(metadata: unknown): string | null {
   const value = jsonFields(jsonFields(jsonFields(metadata)[fillEvidenceKey])["model"])["value"];
   return typeof value === "string" && value.trim() ? value : null;
+}
+
+export function referenceModel(metadata: unknown) {
+  const extracted = jsonFields(jsonFields(metadata)["extraction"])["model"];
+  return (
+    reviewedModel(metadata) ??
+    (typeof extracted === "string" && extracted.trim() ? extracted.trim() : null)
+  );
 }
 
 export function reviewedFillChanges(metadata: unknown): FillChange[] {

@@ -4,9 +4,21 @@ Milestones on the working development branch. Dates are Pacific time (UTC−08:0
 
 ## 2 January 2027
 
+
 - Published the repository-native [Eye task register](docs/tasks/README.md): 71 recovered cards/scoped handoffs, 140 candidate/deferred/alias records, 99 detailed Markdown cards, and [model-routing](docs/tasks/MODEL-ROUTING.md) recommendations with standalone contracts. Linked it from AGENTS.md and project guides. Added a proposed [classification workflow](docs/tasks/CLASSIFICATION.md) with rulebook, review, isolated evaluation and cost controls. Existing statuses reflect prior evidence; no new app verification, code, schema changes, model calls or deployment.
 
+- Made [regression debugging](docs/STANDARDS.md#debugging-regressions) part of the project instructions and handoff checklist. Compare changes, review known mistakes and test locally before using paid services to resolve a specific open question.
+- Verified the restored Vogue **View all** click for D&G Spring 2012. Both scan actions use the requested Collection group and skip Backstage and unrelated shows. **Scan details** shows how the gallery opened. Four authorized Cloudflare checks returned all 62 photo links with six confirmed look numbers, one credit and one model. No imports or changes to saved records. [Verification](docs/DEVELOPMENT.md#first-scan-and-extraction-report)
+
+
 ## 1 January 2027
+
+- Removed the subscription panel check from **Scan collection** and **Fill missing info**. A message beside a working gallery could stop both buttons early. Local Chrome fixtures verified a complete grid and a six-preview partial result. [Verification](docs/DEVELOPMENT.md#first-scan-and-extraction-report)
+- Restored the original gallery request for **Scan collection** and **Fill missing info**. Both can use the full public grid without opening each slide. A partial result now reports the visible total when available. Fresh local Chrome and one approved Cloudflare scan of D&G Spring 2012 returned six public previews out of 62. No existing records changed. [Verification](docs/DEVELOPMENT.md#first-scan-and-extraction-report)
+- Unified Vogue photo and label checks for **Scan collection** and **Fill missing info**. Added [extraction reports](docs/EYE-002-manual-harvester.md#review-a-runway-import) for previews and saved imports, retained model names and slide sources, and shared photo label rules across public HTML scans. Confirmed isolated local import and restart. Existing records were left untouched. [Checks and limits](docs/DEVELOPMENT.md#first-scan-and-extraction-report).
+
+- Extended [Fill missing info](docs/EYE-002-manual-harvester.md#fill-missing-info-in-an-imported-collection) to reviewed public imports and multi-page scans. The same review now filters by look and field, remembers exact dismissals, saves individual extra angle links and explains skipped or failed updates. Slide positions measure coverage independently of documented look numbers.
+- Verified private photo retention in the local UI using a temporary account and a public practice collection. A phone-width reload and rescan, owner isolation, stale approvals, file checksums and cleanup passed. [Verification details](docs/DEVELOPMENT.md#review-a-saved-collection-for-missing-information) include the known footwear test failure. No live D&G rescan or deployment.
 
 - Restricted the existing Windows Supabase stack to five explicit loopback port mappings. Added persistent Vite file restrictions and [local backup, recovery and test commands](docs/LOCAL-ARCHIVE.md). Verified two isolated restores, a container restart, dummy sign-in, archive integrity and two-user isolation. The local Vector logger was restart-looping and was excluded during reprovisioning.
 - Fixed interrupted import progress, unused upload cleanup, retry after storage failure and duplicate counts for shared photos. Reviewed pages now keep nested look numbers and credits, distinguish lazy images and warn about partial coverage. See [ERR-16 through ERR-18](docs/STANDARDS.md#mistake-register).

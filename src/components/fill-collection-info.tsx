@@ -240,9 +240,7 @@ export function FillCollectionInfo({
           Check the whole collection. Only the changes you choose will be saved.
         </DialogDescription>
         {scan.isPending && (
-          <p role="status">
-            Checking the collection and its photo labels. This can take up to two minutes.
-          </p>
+          <p role="status">Checking the gallery and matching photos to your saved references.</p>
         )}
         {scan.isError && (
           <p role="alert">The scan could not finish. Close this window and try again.</p>
@@ -251,8 +249,14 @@ export function FillCollectionInfo({
         {result && !save.isSuccess && !scan.isPending && (
           <>
             <p className="review-note">
-              Checked {result.photosChecked} of {result.photosFound} photos found on{" "}
-              {result.sourceLabel ?? "Vogue"}
+              {result.sourceLabel === "Vogue"
+                ? "Found " + result.photosFound + " public photos on Vogue"
+                : "Checked " +
+                  result.photosChecked +
+                  " of " +
+                  result.photosFound +
+                  " photos found on " +
+                  result.sourceLabel}
               {result.pagesChecked
                 ? " across " +
                   result.pagesChecked +

@@ -4,7 +4,7 @@ A private, owner-scoped fashion research archive for studying runway looks, indi
 
 ## Current capabilities
 
-- Scan public HTTPS collection pages or import saved HTML. Vogue has a dedicated slideshow reader, and Wikimedia Commons has a category importer. Review show metadata before confirming new imports.
+- Use **Scan collection** for public HTTPS pages and Vogue shows, or import saved HTML. Both Vogue actions use the public gallery grid and report incomplete coverage. The extraction report shows how many photos have look numbers, credits and model names before you confirm. Wikimedia Commons has a separate category importer.
 - Browse imported runway collections, saved personal collections and paginated references. Inspect and compare documented looks, jump to a numbered look, and manage selections.
 - Annotate references with footwear and dress terms. Build individual piece inventories with crops, linked photographs, evidence notes and outfit relationships.
 - Use **Fill missing info** on a reviewed public import or a Vogue show. Check source-backed details, choose private photos or extra angle links, and dismiss suggestions you’ve reviewed. D&G Spring 2011 also accepts firstVIEW photo links. Export selected vocabulary or reference metadata as JSON, CSV or Markdown. [Review workflow](docs/EYE-002-manual-harvester.md#fill-missing-info-in-an-imported-collection).

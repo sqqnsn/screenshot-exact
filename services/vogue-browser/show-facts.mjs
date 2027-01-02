@@ -40,6 +40,19 @@ export function readShowFacts(keys, root = document, retainText = false, pageUrl
     } catch { return null; }
   }
   const showPath = runwayPath(pageUrl);
+  // The runway heading's own deck names the designers. The review and
+  // article bylines are separate, even though both start with "By".
+  if (showPath && new URL(pageUrl).pathname.replace(/\/$/, '') === showPath) {
+    const heading = root.querySelector('main header[data-testid="BundleHeader"] [class*="BundleHeaderHedDekBlock"] > h1[data-testid="bundle-header"]');
+    const deck = heading?.parentElement;
+    if (deck && !deck.closest('[hidden], [aria-hidden="true"], aside, nav, [data-ad]')) {
+      for (const line of deck.querySelectorAll(':scope > p[class*="BundleHeaderDekText"]:not([hidden]):not([aria-hidden="true"])')) {
+        if (line.matches('[class*="Byline"], [itemprop="author"]') || line.querySelector('[rel="author"], [itemprop="author"]')) continue;
+        const value = clean(line.textContent)?.match(/^By\s+(.{1,200})$/i)?.[1];
+        if (value) add('designer', value);
+      }
+    }
+  }
   function inspect(node, depth = 0) {
     if (depth > 3 || !node || typeof node !== 'object') return;
     if (Array.isArray(node)) {
