@@ -7,7 +7,7 @@
 
 import { MAX_HTML_BYTES } from './html-limits';
 
-export type VogueHtmlResult =
+export type CollectionHtmlResult =
   | { ok: true; pageUrl: string; html: string }
   | { ok: false; code: string; message: string; retryAfter?: string };
 
@@ -25,7 +25,7 @@ const HTML_MEDIA_TYPES: readonly string[] = ['text/html', 'application/xhtml+xml
 
 const USER_AGENT = 'TheEyeHarvester/1.0 (collection HTML retrieval)';
 
-function failure(code: string, message: string, retryAfter?: string): VogueHtmlResult {
+function failure(code: string, message: string, retryAfter?: string): CollectionHtmlResult {
   return retryAfter === undefined
     ? { ok: false, code, message }
     : { ok: false, code, message, retryAfter };
@@ -55,7 +55,7 @@ async function discard(response: Response): Promise<void> {
 export async function fetchVogueHtml(
   pageUrl: string,
   fetchImpl: typeof fetch = fetch,
-): Promise<VogueHtmlResult> {
+): Promise<CollectionHtmlResult> {
   // --- 1. Input validation, before any network access ---------------------
   if (typeof pageUrl !== 'string' || pageUrl.length === 0) {
     return failure('URL_INVALID', 'A collection URL is required.');
@@ -92,8 +92,10 @@ export async function fetchVogueHtml(
     );
   }
 
-  const target = parsed.href;
+  return readCollectionHtml(parsed.href, 'Vogue', fetchImpl);
+}
 
+export async function readCollectionHtml(target: string, source: string, fetchImpl: typeof fetch): Promise<CollectionHtmlResult> {
   // --- Single GET: no redirects, no cookies, one 15s deadline ----------
   const controller = new AbortController();
   let timedOut = false;
@@ -123,7 +125,7 @@ export async function fetchVogueHtml(
       await discard(response);
       return failure(
         'REDIRECT_NOT_FOLLOWED',
-        'Vogue answered with a redirect; redirect targets are never fetched.',
+        `${source} answered with a redirect. Use the final URL shown in your browser.`,
       );
     }
 
@@ -131,14 +133,14 @@ export async function fetchVogueHtml(
       await discard(response);
       return failure(
         'ACCESS_UNAUTHORIZED',
-        'Vogue requires sign-in for this page (401). No login or subscription was bypassed.',
+        `${source} requires sign-in for this page (401).`,
       );
     }
     if (status === 403) {
       await discard(response);
       return failure(
         'ACCESS_FORBIDDEN',
-        'Vogue refused the request (403). Access controls were not bypassed.',
+        `${source} refused the request (403).`,
       );
     }
     if (status === 429) {
@@ -146,17 +148,17 @@ export async function fetchVogueHtml(
       await discard(response);
       return failure(
         'RATE_LIMITED',
-        'Vogue rate-limited the request (429). Do not retry before the supplied delay.',
+        `${source} rate-limited the request (429). Do not retry before the supplied delay.`,
         retryAfter === '' ? undefined : retryAfter, // passed through verbatim
       );
     }
     if (status === 404) {
       await discard(response);
-      return failure('NOT_FOUND', 'Vogue returned 404 for this URL.');
+      return failure('NOT_FOUND', `${source} returned 404 for this URL.`);
     }
     if (status < 200 || status >= 300) {
       await discard(response);
-      return failure('UNEXPECTED_STATUS', `Vogue returned HTTP ${status}.`);
+      return failure('UNEXPECTED_STATUS', `${source} returned HTTP ${status}.`);
     }
 
     // --- HTML only -----------------------------------------------------
@@ -185,7 +187,7 @@ export async function fetchVogueHtml(
     const body = response.body;
 
     if (!body) {
-      return failure('EMPTY_RESPONSE', 'Vogue returned no readable response body.');
+      return failure('EMPTY_RESPONSE', `${source} returned no readable response body.`);
     } else {
       const reader = body.getReader();
       const decoder = new TextDecoder('utf-8');
@@ -217,10 +219,9 @@ export async function fetchVogueHtml(
     }
 
     if (bytes === 0 || html.trim() === '') {
-      return failure('EMPTY_RESPONSE', 'Vogue returned an empty body; nothing to parse.');
+      return failure('EMPTY_RESPONSE', `${source} returned an empty body; nothing to parse.`);
     }
 
-    // Return the normalized Vogue collection URL.
     return { ok: true, pageUrl: target, html };
   } catch {
     if (timedOut) {

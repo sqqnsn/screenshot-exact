@@ -7,7 +7,7 @@ import { candidateForStep, packageAdapter } from '@/lib/harvester/package.server
 import { processJob } from '@/lib/harvester/processor.server';
 import { buildReviewedImport } from '@/lib/harvester/reviewed-import';
 import { documentedOnly, reviewShow } from '@/lib/harvester/show-metadata';
-import { canonicalVogueCollectionUrl, importedShowDetails } from '@/lib/imported-collection-utils';
+import { canonicalVogueCollectionUrl, importedCollectionKey, importedShowDetails } from '@/lib/imported-collection-utils';
 
 const url = 'https://www.vogue.com/fashion-shows/spring-2028-ready-to-wear/aster';
 const title = '<title>Aster Spring 2028 Ready-to-Wear Fashion Show | Vogue</title>';
@@ -194,6 +194,17 @@ describe('reviewed imports', () => {
       title: 'Aster', house: 'Aster', season: '', collection: '', year: null,
     });
     expect(importedShowDetails([{ ...old, season: null }], old, url).year).toBe(2028);
+  });
+
+  it('groups reviewed imports from other sites without merging distinct galleries', async () => {
+    const gallery = 'https://www.firstview.com/collection_images.php?id=25486';
+    const page = extractPage(title + images, gallery + '#opening');
+    const source = await buildReviewedImport(page, { house: 'D&G', collection: '', season: 'Spring 2011' }, [1], false);
+    const [candidate] = await packageAdapter.discover(source);
+    expect(importedCollectionKey(candidate!)).toBe(gallery);
+    const detail = 'https://www.firstview.com/collection_images.php?id=26213';
+    expect(importedCollectionKey({ ...candidate!, source_url: detail })).toBe(detail);
+    expect(importedCollectionKey({ ...candidate!, raw_metadata: {} })).toBeNull();
   });
 
   it('counts a concurrent insert as a duplicate and warns about a different saved decision', async () => {

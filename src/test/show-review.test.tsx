@@ -5,7 +5,8 @@ import { HarvesterHtmlImport } from '@/components/harvester-html-import';
 import type { SourceInput } from '@/lib/harvester/contracts';
 
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock('@/lib/vogue-import.functions', () => ({ importVoguePage: vi.fn() }));
+const { loadPage } = vi.hoisted(() => ({ loadPage: vi.fn() }));
+vi.mock('@/lib/vogue-import.functions', () => ({ importCollectionPage: loadPage }));
 vi.mock('@/lib/vogue-gallery.functions', () => ({
   importVogueGallery: async ({ data }: { data: { pageUrl: string } }) => ({
     ok: true, pageUrl: data.pageUrl, warnings: [], slidesRead: 2, stoppedBecause: 'gallery-complete',
@@ -69,4 +70,24 @@ it('blocks confirmation until conflicting fields are chosen or explicitly cleare
     gallery_stop: 'gallery-complete', season: 'Spring 2028', collection: null,
     show_review: { season: 'title', collection: 'cleared', designer: 'unknown' },
   });
+});
+
+it('uses the same import review for a public collection page outside Vogue', async () => {
+  vi.stubGlobal('crypto', webcrypto);
+  const onSave = vi.fn(async (_source: SourceInput) => {});
+  const pageUrl = 'https://www.firstview.com/collection_images.php?id=25486';
+  loadPage.mockResolvedValueOnce({ ok: true, pageUrl, html: '<title>D&amp;G Spring 2011</title>' +
+    '<figure class="runway"><img src="https://static.firstview.com/photo.jpg" data-credit="Photographer"></figure>' });
+  render(<HarvesterHtmlImport onSave={onSave} disabled={false} />);
+  fireEvent.change(screen.getByLabelText('Collection URL'), { target: { value: pageUrl } });
+  fireEvent.click(screen.getByRole('button', { name: 'Scan collection page' }));
+  expect(await screen.findByRole('checkbox', { name: 'Save image files to private storage' })).toBeChecked();
+  expect(loadPage).toHaveBeenCalledWith({ data: { pageUrl } });
+  expect(onSave).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm details & import 1' }));
+  await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+  const saved = onSave.mock.calls[0]![0];
+  expect(saved.retain_images).toBe(true);
+  expect(saved.rules.package_records).toMatchObject([{ source_url: pageUrl, attribution: 'Photographer' }]);
+  expect(saved.rules.package_records?.[0]?.look_number).toBeUndefined();
 });

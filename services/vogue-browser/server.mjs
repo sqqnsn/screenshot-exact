@@ -51,7 +51,7 @@ const server = createServer(async (req, res) => {
     try { browser = await chromium.launch({ headless: true, timeout: 15000 }); }
     catch { return reply(res, 503, { error: 'Chromium could not launch. Check the Playwright image and browser dependencies.' }); }
     port = await createPlaywrightPort(browser);
-    const result = await walkGallery(port, url);
+    const result = await walkGallery(port, url, { reviewSlides: input.reviewSlides === true });
     return reply(res, result.ok ? 200 : 422, { ...result, pageUrl: url });
   } catch {
     return reply(res, 502, { error: 'Vogue navigation or gallery reading failed. Check service logs and source access.' });

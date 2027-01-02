@@ -33,6 +33,21 @@
 .review-detail .harvester-preview { height: clamp(160px, 27dvh, 320px); grid-template-rows: minmax(0, 1fr); aspect-ratio: auto; }
 .review-detail .review-back, .review-mobile-issues { display: none; }
 .review-empty { padding: 40px 10px; border: 1px dashed var(--border); text-align: center; }
+.fill-review-list { max-height: 55dvh; overflow-y: auto; overscroll-behavior: contain; }
+.fill-review-row { min-width: 0; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--border); }
+.fill-review-row legend { padding: 0 4px; font-weight: 500; overflow-wrap: anywhere; }
+.fill-review-field { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 6px 0; }
+.fill-review-field span { overflow-wrap: anywhere; }
+.fill-review-field label { flex: 1 1 245px; min-width: 0; }
+.fill-evidence, .fill-categories { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.fill-evidence { margin-left: auto; font-size: 13px; }
+.fill-options { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; }
+.fill-options input[type="number"] { width: 6em; margin-left: 8px; padding: 4px 8px; border: 1px solid var(--border); }
+.fill-categories { gap: 4px; border-bottom: 1px solid var(--border); }
+.fill-categories button { padding: 8px 12px; border-bottom: 2px solid transparent; font-size: 13px; }
+.fill-categories button[aria-pressed="true"] { border-color: currentColor; font-weight: 600; }
+.research-review details.review-note ul { max-height: 25dvh; overflow: auto; overflow-wrap: anywhere; }
+.research-review summary { cursor: pointer; }
 @media (max-width: 700px) {
   .research-review { width: calc(100% - 16px); padding: 22px 12px 14px; gap: 12px; }
   .review-header h2 { font-size: 25px; }

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { removeArchiveImage } from "./images.server";
+import { releaseUnreferencedImage } from "./images.server";
 import { inventoryKey } from "../pieces";
 
 type Client = SupabaseClient<Database>;
@@ -96,23 +96,16 @@ async function releaseImage(client: Client, userId: string, assetId: string): Pr
     message: "Reference deleted. Image cleanup could not be confirmed. Check archive-images in Storage.",
   };
   try {
-    // The foreign key protects every reference, including ones outside the gallery window.
-    // Only the request that successfully detaches the last asset may remove its file.
-    const { data: asset, error } = await client
-      .from("harvester_assets")
-      .delete()
-      .eq("user_id", userId)
-      .eq("id", assetId)
-      .select("id,sha256,mime_type,storage_path")
-      .maybeSingle();
-    if (error?.code === "23503") {
+    const result = await releaseUnreferencedImage(client, userId, assetId);
+    if (result.status === 'in-use') {
       return { status: "deleted", message: "Reference deleted. Other references still use the image." };
     }
-    if (error || !asset) return warning;
-    if (/^[a-f0-9]{64}$/.test(asset.sha256)) {
-      warning.message = `Reference deleted. Check archive-images in Storage for a remaining file starting with ${asset.sha256}.`;
+    if (result.status === 'unconfirmed') {
+      if (result.hash && /^[a-f0-9]{64}$/.test(result.hash)) {
+        warning.message = `Reference deleted. Check archive-images in Storage for a remaining file starting with ${result.hash}.`;
+      }
+      return warning;
     }
-    if (!(await removeArchiveImage(client, userId, asset))) return warning;
     return { status: "deleted", message: "Reference and saved image deleted." };
   } catch {
     return warning;

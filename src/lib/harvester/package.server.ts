@@ -37,6 +37,8 @@ export function candidateForStep(source: SourceInput, queue: Candidate[], cursor
   if (!manual?.show_review) return cached;
   const review = manual.show_review;
   const records = source.rules.package_records ?? [];
+  // A pause can follow the final insert but precede the status update.
+  if (Array.isArray(queue) && cursor === queue.length && records.length === queue.length) return;
   const record = records[cursor];
   const saved = cached?.raw_metadata?.['show_review'] as Record<string, unknown> | undefined;
   if (!Array.isArray(queue) || records.length !== queue.length || !record || !cached ||

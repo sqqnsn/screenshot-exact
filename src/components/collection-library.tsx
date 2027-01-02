@@ -25,9 +25,12 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ReferenceExport } from "@/components/reference-export";
 import { ResearchReview } from "@/components/research-review";
+import { FillCollectionInfo } from "@/components/fill-collection-info";
+import { reviewedModel } from "@/lib/collection-fill";
 import { PieceButton } from "@/components/piece-button";
 import { sameLook, sourceMetadata } from "@/lib/pieces";
 import { ReferenceCard } from "@/components/harvester-workspace";
+import { FirstViewPhotoLinks } from "@/components/firstview-photo-links";
 import { documentedLook, groupDocumentedLooks, loadAllReferencePages, retainedPreview } from "@/lib/library";
 import { webLink } from "@/lib/harvester/manual-runner";
 
@@ -723,6 +726,7 @@ function ComparisonPanel({ picks, side, groups, selection, otherLook, disabled, 
   const sourceUrl = record ? webLink(record.source_url) : null;
   const licenseUrl = record ? webLink(record.license_url) : null;
   const imageLink = record ? webLink(record.image_url) : null;
+  const model = reviewedModel(record?.raw_metadata);
   return <section className="look-comparison-panel" aria-label={"Look " + side}>
     <div className="harvester-line"><h3>{side} · Look {selection.look}</h3><span>{photo + 1} / {group?.records.length ?? 0}</span></div>
     <div className="look-comparison-controls">
@@ -745,6 +749,8 @@ function ComparisonPanel({ picks, side, groups, selection, otherLook, disabled, 
       {record.collection && <p>{record.collection}</p>}
       <p>{[record.designer, record.fashion_house, record.season].filter(Boolean).join(" · ")}</p>
       {record.attribution && <p><strong>Attribution:</strong> {record.attribution}</p>}
+      {model && <p><strong>Model:</strong> {model}</p>}
+      <FirstViewPhotoLinks metadata={record.raw_metadata} />
       {record.license && <p>License: {licenseUrl ? <a href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license}</a> : record.license}</p>}
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}
       <details><summary>Original metadata</summary><pre>{JSON.stringify(sourceMetadata(record.raw_metadata), null, 2)}</pre></details>
@@ -906,6 +912,8 @@ export function ImportedCollectionGallery({
           Open source collection <ExternalLink size={12} />
         </a>
       )}
+      <FillCollectionInfo key={collectionKey} collectionKey={collectionKey} userId={userId}
+        disabled={query.isPending || query.isError || !count} />
       {query.data?.truncated && (
         <p className="harvester-notice">
           Only the most recent imported references were scanned. Images and counts may be

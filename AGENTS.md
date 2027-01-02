@@ -40,7 +40,7 @@ use the editor.
 - Keep future archive contracts in src/lib/archive.ts; no browser storage for durable research, and no mock worker or simulated analysis.
 
 - Private collection RPCs use generated Cloud auth middleware and owner-scoped RLS; keep demos on public routes and durable research under the managed _authenticated layout to avoid SSR session leakage.
-- The Harvester adapters live under src/lib/harvester; only allowlisted source and image hosts may be fetched. Preserve source and attribution metadata when retaining images.
+- The Harvester adapters live under src/lib/harvester. Public page retrieval supports HTTPS sites and blocks private network addresses. Preserve source, attribution and permissions when retaining images.
 
 ## Project maintenance
 

@@ -34,3 +34,9 @@ dist-ssr
 # Local environment overrides; the tracked .env contains public configuration only.
 .env.*
 !.env.example
+/.local/
+/supabase/.temp/
+/supabase/.branches/
+/backups/
+*.dump
+*.tar.gz

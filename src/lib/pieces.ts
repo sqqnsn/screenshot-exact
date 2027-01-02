@@ -3,6 +3,8 @@ import type { Json } from '@/integrations/supabase/types';
 import { canonicalVogueCollectionUrl } from './imported-collection-utils';
 import { documentedLook } from './library';
 import { webLink } from './harvester/manual-runner';
+import { fillEvidenceKey } from './collection-fill';
+import { firstViewLinksKey } from './firstview-links';
 
 export const inventoryKey = 'the_eye_pieces_v1';
 export const revisionKey = 'the_eye_metadata_revision';
@@ -90,7 +92,7 @@ export function readPieces(raw: Json, referenceId: string): Piece[] | null {
 
 export function sourceMetadata(raw: Json): Json {
   if (!isMetadata(raw)) return raw;
-  const { [inventoryKey]: _items, [revisionKey]: _revision, ...source } = raw;
+  const { [inventoryKey]: _items, [revisionKey]: _revision, [fillEvidenceKey]: _fill, [firstViewLinksKey]: _links, ...source } = raw;
   return source;
 }
 

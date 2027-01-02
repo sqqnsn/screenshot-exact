@@ -4,15 +4,17 @@ A private, owner-scoped fashion research archive for studying runway looks, indi
 
 ## Current capabilities
 
-- Manually acquire authorized references from Wikimedia Commons, saved HTML and supported Vogue runway pages. Review show metadata before confirming new imports.
+- Scan public HTTPS collection pages or import saved HTML. Vogue has a dedicated slideshow reader, and Wikimedia Commons has a category importer. Review show metadata before confirming new imports.
 - Browse imported runway collections, saved personal collections and paginated references. Inspect and compare documented looks, jump to a numbered look, and manage selections.
 - Annotate references with footwear and dress terms. Build individual piece inventories with crops, linked photographs, evidence notes and outfit relationships.
-- Review gaps in research metadata. Export selected vocabulary or reference metadata as JSON, CSV or Markdown.
+- Use **Fill missing info** on a reviewed public import or a Vogue show. Check source-backed details, choose private photos or extra angle links, and dismiss suggestions you’ve reviewed. D&G Spring 2011 also accepts firstVIEW photo links. Export selected vocabulary or reference metadata as JSON, CSV or Markdown. [Review workflow](docs/EYE-002-manual-harvester.md#fill-missing-info-in-an-imported-collection).
 - Study the illustrated dress atlas, footwear vocabulary and initial original footwear plates.
 
 These features are implemented to varying degrees of verification. See the [roadmap](roadmap.md) for current limitations and upcoming work.
 
 ## Local development
+
+For the existing Windows archive, follow the [local startup and backup guide](docs/LOCAL-ARCHIVE.md). Verify the local overrides and reuse the Docker containers with explicit loopback bindings before launching the app. The checkout steps below do not provision a private local database.
 
 GitHub repository `sqqnsn/screenshot-exact` is linked to the Lovable project. As of 29 December 2026 the active development branch is `dev/eye-002-manual-harvester`. Check the connected branch and current revision before working.
 
@@ -59,6 +61,7 @@ A successful build is insufficient evidence of database authorization, storage p
 | [Design and Engineering Standards](docs/STANDARDS.md) | Start here for visual review, research integrity, past mistakes and AI handoffs |
 | [Roadmap](roadmap.md) | Current status, priorities and acceptance criteria |
 | [Developer guide](docs/DEVELOPMENT.md) | Architecture, data flows, invariants and verification |
+| [Local archive](docs/LOCAL-ARCHIVE.md) | Windows startup, backup, recovery and disposable import checks |
 | [Changelog](CHANGELOG.md) | Dated development milestones and commit evidence |
 | [EYE-001 audit](docs/EYE-001-audit.md) | Initial security audit and its historical verification limits |
 | [EYE-002 Harvester](docs/EYE-002-manual-harvester.md) | Manual import workflow and show review |

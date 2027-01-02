@@ -29,6 +29,16 @@ export async function removeArchiveImage(client: Client, userId: string, asset: 
   return !error && data?.length === 1;
 }
 
+export async function releaseUnreferencedImage(client: Client, userId: string, assetId: string) {
+  // The foreign key prevents deleting an asset that any reference still uses.
+  const { data: asset, error } = await client.from('harvester_assets').delete()
+    .eq('user_id', userId).eq('id', assetId).select('id,sha256,mime_type,storage_path').maybeSingle();
+  if (error?.code === '23503') return { status: 'in-use' as const };
+  if (error || !asset) return { status: 'unconfirmed' as const };
+  const removed = await removeArchiveImage(client, userId, asset);
+  return removed ? { status: 'removed' as const } : { status: 'unconfirmed' as const, hash: asset.sha256 };
+}
+
 export async function retainImage(client: Client, userId: string, url: string, image: Image) {
   async function findAsset() {
     const { data, error } = await client

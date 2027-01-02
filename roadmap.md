@@ -1,6 +1,6 @@
 # The Eye — development roadmap
 
-**Private alpha · 30 December 2026**
+**Private alpha · 1 January 2027**
 
 Working branch `dev/eye-002-manual-harvester`. This is the current planning document for the private archive. Feature claims describe that branch. The [changelog](CHANGELOG.md) links to the corresponding code changes. Deployment and live verification are tracked separately.
 
@@ -19,12 +19,12 @@ Use the [Design and Engineering Standards](docs/STANDARDS.md) and [mistake regis
 
 | Area | Current state | Remaining work |
 | --- | --- | --- |
-| Foundation and access (EYE-001) | Implemented. Owner-scoped records, authenticated routes and a fictional public demo. Initial audit recorded. | Repeat two-user authorization, signed-media isolation and reload checks as features change. |
-| Acquisition (EYE-002, SRC-001–004) | Implemented. Manual Commons, saved HTML, static Vogue and browser gallery retrieval. Bounded jobs, optional retention, progress and delete controls. | Validate source reliability, partial results, rights and repeat-import deduplication with controlled live cases. |
-| Show metadata review | Implemented first pass in [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483). Follow-up in [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) requires explicit conflict decisions, retains supporting evidence, checks resumed selections and preserves reviewed blanks on reload. Offline verification below. | Run [M16 in an isolated account](docs/DEVELOPMENT.md#metadata-reliability-check). Live acquisition, signed-in persistence and storage remain open. Existing data repair is deferred. |
+| Foundation and access (EYE-001) | Implemented. Owner-scoped records, authenticated routes and a fictional public demo. Local two-owner checks, loopback bindings and backup recovery passed. | Repeat browser session and privacy checks as features change. |
+| Acquisition (EYE-002, SRC-001–004) | Implemented. Manual Commons, public HTTPS page scans, saved HTML, browser capture and dedicated Vogue gallery retrieval. Bounded jobs, optional retention, progress and delete controls. | Two practice catalogs passed signed-in module checks. Check the browser flow and capture coverage for dynamic galleries such as firstVIEW. |
+| Show metadata review | Implemented first pass in [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483). Follow-up in [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) requires explicit conflict decisions, retains supporting evidence, checks resumed selections and preserves reviewed blanks on reload. Offline verification below. | [Local M16 API checks](docs/DEVELOPMENT.md#local-import-and-recovery-checks) passed. Browser, mobile and real fashion gallery validation remain open. Existing data repair is deferred. |
 | Library (LIB-001) | Implemented. Private collections, assignment/removal, imported collection grouping, live overview and paginated references. Manual collection creation, assignment, mobile link-only gallery and removal previously passed. | Signed-in retained-image checks, same-number collision across shows in mixed manual collections, imported index/paging limits. |
 | Look viewer and comparison (EYE-020) | Implemented. Cross-page grouping, photo controls, side-by-side imported comparison and jump-to-look. Seven focused comparison tests and prior mobile swap/exit/reopen passed; jump selector has isolated verification. | Integrated signed-in validation including incomplete/unnumbered records and narrow screens. |
-| Research review (EYE-007) | Implemented. Read-only gaps for show fields, credits, look numbering and classification; scope is reported. | Improve workflow from a detected gap to a documented correction. Do not silently fill missing fields. |
+| Research review (EYE-007) | **Fill missing info** covers imported Vogue and reviewed public collections. A single review offers missing show and photo details, opt-in private files and labeled extra angles. Dismissals persist. D&G Spring 2011 also accepts manual firstVIEW links. | Local two-account checks passed for a two-page fixture and private practice photo. Verify a live D&G scan and the selected results in the browser when authorized. Catalog-wide firstVIEW outfit matching remains open. |
 | Piece inventory (EYE-008–012) | Implemented. Per-reference piece records, normalized crops, linked photos, identity evidence and Worn with research. Isolated same-show matching checks passed. | Exercise real signed-in saves, concurrent edits, reload, deleted media and same-number/different-show rejection. |
 | Vocabulary and plates (GLOSSARY-001/002) | Implemented. Versioned footwear terms, dress atlas of 16 chapters and 209 studies with 641 illustrated variants. Nine footwear studies share four poses. | Reconcile external research and visual feedback. Verify rendered footwear plates and maintain stable IDs. Expand coverage incrementally. |
 | Exchange (EXPORT-001) | Implemented first version of selected vocabulary and reference metadata exports in JSON, CSV and Markdown. | Signed-in export smoke check, validated return/import workflow with conflict review, and backup/restore design. |
@@ -34,7 +34,7 @@ Use the [Design and Engineering Standards](docs/STANDARDS.md) and [mistake regis
 
 ### P0 — Make acquisition trustworthy
 
-1. Run the project checks and [isolated import procedure](docs/DEVELOPMENT.md#metadata-reliability-check). Reopen two selected photos after a retry and compare the four fields and their origins with the saved source. Include an intentional clear and a missing designer.
+1. Repeat the [local import checks](docs/LOCAL-ARCHIVE.md#repeat-the-import-checks) after acquisition changes. Finish browser validation with a hard reload, search, review of conflicts and blanks, and mobile preview.
 2. Verify the current authorized gallery service separately. Check partial coverage warnings, photo credits, private storage and same-source replay. Keep the original 131 references outside this exercise.
 3. Investigate further failures with small reproducible fixtures. Different saved sources retain separate reference identities even if they share an asset.
 
@@ -42,7 +42,7 @@ Use the [Design and Engineering Standards](docs/STANDARDS.md) and [mistake regis
 
 ### P1 — Verify the complete research loop
 
-1. Check authorization and persistence for two test accounts, including retained previews, metadata writes and deletes.
+1. Extend the local two-account API checks to browser sessions, including switching users and checking previews after a hard reload.
 2. Test the path from a saved collection to look comparison, piece creation, photo linking, tagging, research review and selected export.
 3. Address mixed-show look grouping and collection/index limits. Confirm no cross-show or cross-owner associations are introduced.
 4. Make real gaps visible when review or acquisition is incomplete and preserve the source evidence.
@@ -58,10 +58,12 @@ Use the [Design and Engineering Standards](docs/STANDARDS.md) and [mistake regis
 
 - Unattended or scheduled acquisition, background workers and production-scale queues. The current runner is browser-driven.
 - Broader automatic image interpretation and classification, only after vocabulary and evidence rules are mature.
-- Backup/restore, historical data repair and wider indexing once the new-record workflow is dependable. Existing missing metadata should remain available for later review.
+- Portable disaster recovery, historical data repair and wider indexing once the new-record workflow is dependable. Local Windows backup and isolated restore are available now.
 - Public distribution or a licensed public-media catalog. Resolve access, rights, retention, attribution and privacy separately.
 
 ## Verification record
+
+- **1 January 2027** · [Local verification](docs/DEVELOPMENT.md#local-import-and-recovery-checks) passed for isolated restore, restart, two-account separation, interrupted imports, fresh-process reopen, search, replay, corrections, JSON export and two public practice pages. Test users and files were removed. Typecheck and build passed. The full test run still has one unrelated footwear navigation assertion.
 
 - [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) passed eight Node gallery tests. A temporary Node harness passed 31 focused TypeScript cases, two React form scenarios and five SQLite checks using a simulated Supabase client. The checks covered conflicting and missing fields, incomplete galleries, two selected photos out of three, replay, a competing insert, reload and JSON export. [Scope and gaps](docs/DEVELOPMENT.md#metadata-reliability-check). No live import or archive changes.
 

@@ -1,10 +1,11 @@
+import { hasUrlCredentials } from './public-url';
 import { readShowFacts, showKeys } from '../../../services/vogue-browser/show-facts.mjs';
 import { suggestShow, type Suggestions } from './show-metadata';
 import { MAX_HTML_BYTES } from './html-limits';
 
 // Offline extraction of user-supplied HTML. Never attach parsed nodes to the live DOM.
 type Role = 'runway' | 'detail' | 'backstage' | 'editorial' | 'unknown';
-type Variant = { url: string; width: number | null; density: number | null };
+type Variant = { url: string; width: number | null; density: number | null; fallback?: boolean };
 export type ExtractedImage = {
   url: string; alternativeUrls: string[]; width: number | null;
   displayWidth: number | null; displayHeight: number | null;
@@ -16,7 +17,7 @@ export type ExtractedPage = {
   house: string | null; designer: string | null; season: string | null;
   year: string | null; collection: string | null;
   metadata: Record<string, string>; headings: string[]; excerpts: string[];
-  images: ExtractedImage[]; truncated: boolean;
+  images: ExtractedImage[]; truncated: boolean; skippedImages: number; hasNextPage: boolean;
   // Keep source fields intact until the user confirms the review.
   suggestions: Suggestions;
 };
@@ -24,12 +25,10 @@ const clean = (value: unknown, max = 500) =>
   typeof value === 'string' || typeof value === 'number'
     ? String(value).replace(/\s+/g, ' ').trim().slice(0, max) || null : null;
 function safeUrl(value: string | null, base?: string) {
-  if (!value || value.length > 4096) return null;
+  if (!value?.trim() || value.length > 4096 || value.trimStart().startsWith('#')) return null;
   try {
     const u = new URL(value, base);
-    if (!['https:', 'http:'].includes(u.protocol) || u.username || u.password) return null;
-    // Do not persist URLs carrying obvious authentication or signature secrets.
-    if ([...u.searchParams.keys()].some(k => /^(?:token|access_token|auth|authorization|signature|sig|x-amz-.*|x-goog-.*)$/i.test(k))) return null;
+    if (!['https:', 'http:'].includes(u.protocol) || hasUrlCredentials(u)) return null;
     return u.href;
   } catch { return null; }
 }
@@ -59,9 +58,23 @@ function srcset(raw: string, base: string): Variant[] {
   }
   return out;
 }
-function bestVariant(variants: Variant[]) {
+export function bestVariant(variants: Variant[]) {
   return variants.reduce((a, b) => (b.width ?? -1) > (a.width ?? -1) ||
     ((b.width ?? -1) === (a.width ?? -1) && (b.density ?? 0) > (a.density ?? 0)) ? b : a);
+}
+// Keep the server rescan and the browser's original image selection in sync.
+export function imageVariants(img: Pick<Element, 'getAttribute'>, base: string) {
+  const variants = srcset(img.getAttribute('srcset') || '', base);
+  const responsiveCount = variants.length;
+  variants.push(...srcset(img.getAttribute('data-srcset') || '', base));
+  for (const key of ['data-src', 'data-original', 'src']) {
+    const url = safeUrl(img.getAttribute(key), base);
+    if (url && !/\/(?:spacer|placeholder|transparent|blank)(?:[._/-]|$)/i.test(new URL(url).pathname)) {
+      // Lazy galleries often reuse one loading graphic as every photo's src.
+      variants.push({ url, width: null, density: null, fallback: key === 'src' && variants.length > responsiveCount });
+    }
+  }
+  return variants;
 }
 const decoration = /(?:^|[\s_-])(?:logo|icon|avatar|ads?|advert|advertisement|sponsored|spacer|placeholder)(?:$|[\s_-])/i;
 function contextualRole(img: Element, look: number | null): Role {
@@ -96,6 +109,7 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
   const suggestions = suggestShow({ fields, title }, base);
   const groups: { image: ExtractedImage; variants: Variant[] }[] = [];
   const tags = root.querySelectorAll('img');
+  let skippedImages = 0;
   for (const [i, img] of Array.from(tags).slice(0, 500).entries()) {
     if (img.closest('nav, header, footer, aside, [role="navigation"], [data-ad]')) continue;
     let decorative = false;
@@ -103,22 +117,18 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
       if (decoration.test((el.getAttribute('class') || '') + ' ' + el.id)) { decorative = true; break; }
     }
     if (decorative) continue;
-    const figure = img.closest('figure, [data-look-number], [data-look]');
-    const attr = (key: string) => img.getAttribute(key) || figure?.getAttribute(key) || null;
-    const look = num(attr('data-look-number') || attr('data-look'));
+    const lookOwner = img.closest('[data-look-number], [data-look]');
+    const figure = img.closest('figure') ?? lookOwner;
+    const look = num(lookOwner?.getAttribute('data-look-number') || lookOwner?.getAttribute('data-look') || null);
     const role = contextualRole(img, look);
-    const variants = [...srcset(img.getAttribute('srcset') || '', base), ...srcset(img.getAttribute('data-srcset') || '', base)];
-    for (const key of ['data-src', 'data-original', 'src']) {
-      const url = safeUrl(img.getAttribute(key), base);
-      if (url && !/\/(?:spacer|placeholder|transparent|blank)(?:[._/-]|$)/i.test(new URL(url).pathname)) variants.push({ url, width: null, density: null });
-    }
-    if (!variants.length) continue;
+    const variants = imageVariants(img, base);
+    if (!variants.length) { skippedImages++; continue; }
     const chosen = bestVariant(variants);
-    const urls = new Set(variants.map(v => v.url));
-    const same = groups.find(g => g.variants.some(v => urls.has(v.url)) &&
+    const urls = new Set(variants.filter(v => !v.fallback).map(v => v.url));
+    const same = groups.find(g => g.variants.some(v => !v.fallback && urls.has(v.url)) &&
       !(g.image.lookNumber && look && g.image.lookNumber !== look) &&
       !(g.image.role !== 'unknown' && role !== 'unknown' && g.image.role !== role));
-    const credit = clean(attr('data-credit'), 1000);
+    const credit = clean(img.getAttribute('data-credit') || figure?.getAttribute('data-credit') || lookOwner?.getAttribute('data-credit'), 1000);
     const caption = allowTextRetention ? clean(figure?.querySelector('figcaption')?.textContent, 1000) : null;
     const alt = allowTextRetention ? clean(img.getAttribute('alt')) : null;
     if (same) {
@@ -153,6 +163,10 @@ export function extractPage(html: string, pageUrl: string, allowTextRetention = 
     collection: pick('collection', 'collection-name', 'collectionname', 'fashion:collection'),
     metadata, headings: allowTextRetention ? textNodes('main h1, main h2, main h3, article h1, article h2, article h3', 15, 500) : [],
     excerpts: allowTextRetention ? textNodes('main p, article p', 3, 1000) : [],
-    images, truncated: tags.length > 500 || groups.length > 100,
+    images, truncated: tags.length > 500 || groups.length > 100, skippedImages,
+    hasNextPage: !!root.querySelector(
+      'link[rel~="next" i][href], a[rel~="next" i][href], ' +
+      ':is(.pager,.pagination) .next:not(.disabled) a[href]:not([aria-disabled="true"])',
+    ),
   };
 }

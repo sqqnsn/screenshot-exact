@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { archivePageSchema } from './private-archive';
-import { canonicalVogueCollectionUrl, importedShowDetails, runwayCompare } from './imported-collection-utils';
+import { importedCollectionKey, importedCollectionUrl, importedShowDetails, runwayCompare } from './imported-collection-utils';
 
 export const assignCollectionReferences = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
@@ -80,8 +80,8 @@ type ScannedRecord = {
 const SCAN_COLUMNS =
   "id,source_id,source_url,title,description,fashion_house,designer,collection,season,look_number,sequence_kind,attribution,license,license_url,image_url,rights,asset_id,raw_metadata,created_at,harvester_assets(storage_path),collection_references(reference_id)";
 
-/** Bounded, read-only scan of unassigned Vogue collection records. Never mutates anything. */
-async function scanUnassignedVogueRecords(client: SupabaseClient<Database>, userId: string) {
+/** Bounded, read-only scan of reviewed collection imports, including legacy Vogue imports. */
+async function scanImportedRecords(client: SupabaseClient<Database>, userId: string) {
   const rows: ScannedRecord[] = [];
   let truncated = false;
   for (let chunk = 0; chunk < SCAN_MAX_CHUNKS; chunk += 1) {
@@ -89,7 +89,7 @@ async function scanUnassignedVogueRecords(client: SupabaseClient<Database>, user
     const { data, error } = await client.from('harvester_records')
       .select(SCAN_COLUMNS)
       .eq('user_id', userId)
-      .ilike('source_url', VOGUE_COLLECTION_PREFIX)
+      .or(`source_url.ilike.${VOGUE_COLLECTION_PREFIX},raw_metadata->show_review->>confirmed.eq.true`)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .range(from, from + SCAN_CHUNK - 1);
@@ -153,11 +153,11 @@ export const listImportedCollections = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((v) => z.object({}).parse(v ?? {}))
   .handler(async ({ context }) => {
-    const { rows, truncated } = await scanUnassignedVogueRecords(context.supabase, context.userId);
+    const { rows, truncated } = await scanImportedRecords(context.supabase, context.userId);
     const groups = new Map<string, ScannedRecord[]>();
     for (const row of rows) {
       if (isAssigned(row)) continue;
-      const key = canonicalVogueCollectionUrl(row.source_url);
+      const key = importedCollectionKey(row);
       if (!key) continue;
       const existing = groups.get(key);
       if (existing) existing.push(row);
@@ -206,11 +206,11 @@ export const listImportedCollectionReferences = createServerFn({ method: 'GET' }
   .middleware([requireSupabaseAuth])
   .inputValidator(v => z.object({ key: z.string().max(4096), page: archivePageSchema }).parse(v))
   .handler(async ({ data, context }) => {
-    const key = canonicalVogueCollectionUrl(data.key);
-    if (!key) throw new Error('This imported collection link is not a recognised Vogue collection URL.');
-    const { rows, truncated } = await scanUnassignedVogueRecords(context.supabase, context.userId);
+    const key = importedCollectionUrl(data.key);
+    if (!key) throw new Error('This imported collection link is invalid.');
+    const { rows, truncated } = await scanImportedRecords(context.supabase, context.userId);
     const group = rows
-      .filter(row => !isAssigned(row) && canonicalVogueCollectionUrl(row.source_url) === key)
+      .filter(row => !isAssigned(row) && importedCollectionKey(row) === key)
       .sort(runwayCompare);
 
     const slice = group.slice(data.page * 50, data.page * 50 + 50);

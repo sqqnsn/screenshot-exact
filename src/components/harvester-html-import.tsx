@@ -1,13 +1,22 @@
 import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
-import { importVoguePage } from '@/lib/vogue-import.functions';
+import { importCollectionPage } from '@/lib/vogue-import.functions';
 import { importVogueGallery } from '@/lib/vogue-gallery.functions';
-import { VOGUE_CAPTURE_BOOKMARKLET } from '@/lib/harvester/vogue-capture';
+import { GALLERY_CAPTURE_BOOKMARKLET } from '@/lib/harvester/vogue-capture';
 import { MAX_HTML_BYTES } from '@/lib/harvester/html-limits';
 import { extractPage, type ExtractedPage } from '@/lib/harvester/extract-page';
 import { buildReviewedImport } from '@/lib/harvester/reviewed-import';
 import { documentedOnly, fieldLabels, fieldLimits, originLabels, pendingConflicts, reviewShow, showFields, usableShowValue, type Edits } from '@/lib/harvester/show-metadata';
 import { allowedMediaUrl, allowedVogueMediaUrl, type SourceInput } from '@/lib/harvester/contracts';
+import { canonicalVogueCollectionUrl } from '@/lib/imported-collection-utils';
+
+function coverageStop(page: ExtractedPage, walkStop?: string) {
+  if (walkStop && walkStop !== 'gallery-complete') return walkStop;
+  if (page.hasNextPage) return 'next-page-not-scanned';
+  if (page.skippedImages) return 'photos-omitted';
+  if (page.truncated) return 'preview-limit';
+  return walkStop;
+}
 
 function CandidatePreview({ image, pageUrl }: {
   image: ExtractedPage['images'][number]; pageUrl: string;
@@ -27,7 +36,7 @@ function CandidatePreview({ image, pageUrl }: {
 export function HarvesterHtmlImport({ onSave, disabled }: {
   onSave: (source: SourceInput) => Promise<void>; disabled: boolean;
 }) {
-  const fetchVogue = useServerFn(importVoguePage);
+  const fetchPage = useServerFn(importCollectionPage);
   const fetchGallery = useServerFn(importVogueGallery);
   const [pageUrl, setPageUrl] = useState('');
   const [html, setHtml] = useState('');
@@ -42,6 +51,8 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   const [galleryInfo, setGalleryInfo] = useState<{ stoppedBecause: string; slidesRead: number; warnings: string[]; diagnostics: { viewAllSelector: string | null; nextSelector: string | null } } | null>(null);
   const [showBookmark, setShowBookmark] = useState(false);
   const [bookmarkCopied, setBookmarkCopied] = useState(false);
+  const vogueCollection = !!canonicalVogueCollectionUrl(pageUrl.trim());
+  const stop = result && coverageStop(result, galleryInfo?.stoppedBecause);
 
   function reset() { setResult(null); setEdits({}); setSelected([]); setError(''); setGalleryInfo(null); }
   function showExtraction(inputHtml: string, inputUrl: string, keepText = retainText) {
@@ -68,11 +79,11 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     } catch { setError('Automatic gallery retrieval failed. Check the browser service configuration.'); }
     finally { setBusy(false); }
   }
-  async function retrieveVogue() {
+  async function retrievePage() {
     if (disabled || busy || !pageUrl.trim()) return;
     setBusy(true); reset();
     try {
-      const response = await fetchVogue({ data: { pageUrl: pageUrl.trim() } });
+      const response = await fetchPage({ data: { pageUrl: pageUrl.trim() } });
       if (!response.ok) {
         setError(response.message + (response.retryAfter ? ' Retry-After: ' + response.retryAfter : ''));
         return;
@@ -83,14 +94,14 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
       setManualOpen(false);
       showExtraction(response.html, response.pageUrl);
     } catch {
-      setError('Could not retrieve the Vogue page. You can use saved HTML below.');
+      setError('Could not retrieve the collection page. You can use saved HTML below.');
     } finally { setBusy(false); }
   }
   async function save() {
     if (!result || !selected.length || selected.length > 100 || busy || disabled) return;
     setBusy(true); setError('');
     try {
-      const page = galleryInfo ? { ...result, gallery_stop: galleryInfo.stoppedBecause } : result;
+      const page = stop ? { ...result, gallery_stop: stop } : result;
       const source = await buildReviewedImport(page, edits, selected, retainImages);
       await onSave(source);
       setHtml(''); setPageUrl(''); setRetainText(false); setRetainImages(false); setManualOpen(false); reset();
@@ -103,23 +114,30 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
   return <div className="archive-form harvester-panel">
     <h2>Import a collection</h2>
     <label>Collection URL<input type="url" value={pageUrl} maxLength={4096} disabled={busy}
-      placeholder="https://www.vogue.com/fashion-shows/…" onChange={e => {
+      placeholder="https://…" onChange={e => {
         setPageUrl(e.target.value); setHtml(''); setRetainImages(false); reset();
       }} /></label>
     <button type="button" className="primary-button"
-      disabled={disabled || busy || !pageUrl.trim()} onClick={() => void retrieveGallery()}>
-      {busy ? 'Working…' : 'Retrieve full Vogue gallery'}
+      disabled={disabled || busy || !pageUrl.trim()} onClick={() => void (vogueCollection ? retrieveGallery() : retrievePage())}>
+      {busy ? 'Working…' : vogueCollection ? 'Retrieve full Vogue gallery' : 'Scan collection page'}
     </button>
 
-    <button type="button" className="secondary-button" disabled={disabled || busy || !pageUrl.trim()}
-      onClick={() => void retrieveVogue()}>Retrieve static HTML instead</button>
-    {galleryInfo && <div className="harvester-notice" role="status">
-      <p>Gallery walk · {galleryInfo.slidesRead} views read · stopped: {galleryInfo.stoppedBecause}</p>
-      {galleryInfo.warnings.map((warning, i) => <p key={i}>{warning}</p>)}
-      <details><summary>Selector diagnostics</summary>
-        <p>View all: {galleryInfo.diagnostics.viewAllSelector || 'Not found'}</p>
-        <p>Next: {galleryInfo.diagnostics.nextSelector || 'Not found'}</p>
-      </details>
+    {vogueCollection && <button type="button" className="secondary-button" disabled={disabled || busy}
+      onClick={() => void retrievePage()}>Retrieve static HTML instead</button>}
+    {result && stop && <div className="harvester-notice" role="status">
+      {stop !== 'gallery-complete' && <strong>This gallery may be incomplete.</strong>}
+      {result.hasNextPage && <p>The scan stopped here. Open the next page to check for more photos.</p>}
+      {result.skippedImages > 0 && <p>Skipped {result.skippedImages} image{result.skippedImages === 1 ? '' : 's'} without a usable link. Check the source before importing.</p>}
+      {result.truncated && <p>The preview checks up to 500 image tags and shows up to 100 candidates. Split larger galleries into smaller captures.</p>}
+      {galleryInfo && <>
+        <p>Read {galleryInfo.slidesRead} gallery {galleryInfo.slidesRead === 1 ? 'view' : 'views'}.</p>
+        {galleryInfo.warnings.map((warning, i) => <p key={i}>{warning}</p>)}
+        <details><summary>Scan details</summary>
+          <p>Stop reason · {stop}</p>
+          <p>View all · {galleryInfo.diagnostics.viewAllSelector || 'Not found'}</p>
+          <p>Next · {galleryInfo.diagnostics.nextSelector || 'Not found'}</p>
+        </details>
+      </>}
     </div>}
     <details open={manualOpen} onToggle={e => setManualOpen(e.currentTarget.open)}>
       <summary>Import saved HTML instead</summary>
@@ -138,20 +156,20 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
     </details>
 
     <details>
-      <summary>Capture a Vogue gallery that loads as you click</summary>
+      <summary>Capture a gallery that loads as you click</summary>
       <div className="archive-form">
-        <p>On a desktop browser, save this code as a bookmark URL. Open the Vogue collection and its gallery, then click the bookmark.</p>
+        <p>On a desktop browser, save this code as a bookmark URL. Open a public collection and its gallery, then click the bookmark.</p>
         <p>Scroll or click through the slides. Choose Save capture HTML when finished or when the counter reaches 100, then continue if needed. Close the capture panel and upload each file under Import saved HTML above, using the original collection URL.</p>
         <button type="button" className="secondary-button" onClick={async () => {
-          try { await navigator.clipboard.writeText(VOGUE_CAPTURE_BOOKMARKLET); setBookmarkCopied(true); }
+          try { await navigator.clipboard.writeText(GALLERY_CAPTURE_BOOKMARKLET); setBookmarkCopied(true); }
           catch { setShowBookmark(true); }
         }}>{bookmarkCopied ? 'Bookmark code copied' : 'Copy bookmark code'}</button>
         <button type="button" className="secondary-button" onClick={() => setShowBookmark(!showBookmark)}>
           {showBookmark ? 'Hide bookmark code' : 'Show bookmark code'}
         </button>
-        {showBookmark && <label>Bookmark URL<textarea readOnly rows={4} value={VOGUE_CAPTURE_BOOKMARKLET}
+        {showBookmark && <label>Bookmark URL<textarea readOnly rows={4} value={GALLERY_CAPTURE_BOOKMARKLET}
           onFocus={event => event.currentTarget.select()} /></label>}
-        <small>The capture stays in your browser until you save the HTML file. It saves visible Vogue photos in batches of up to 100.</small>
+        <small>Each HTML file contains links for up to 100 photos.</small>
       </div>
     </details>
 
@@ -195,10 +213,8 @@ export function HarvesterHtmlImport({ onSave, disabled }: {
         {result.images.slice(0,6).map(img => <CandidatePreview key={img.sourceOrder} image={img} pageUrl={result.pageUrl} />)}
       </div>}
       <p>{result.images.length} candidates found · {selected.length} selected</p>
-      {result.images.length > 100 && <p>Each import can save up to 100 references. Review the selection to choose which ones.</p>}
-      {result.truncated && <p>The page exceeded the preview limit; some candidates may be missing.</p>}
       {!selected.length && result.images.length > 0 && <p>No clear runway or detail images were selected automatically. Open the selection to choose images.</p>}
-      {!result.images.length && <p>No image candidates were found in the page HTML.</p>}
+      {!result.images.length && <p>No image candidates were found in the page HTML. If photos load after you open the gallery, try saved HTML from that view.</p>}
       <label className="harvester-check"><input type="checkbox" checked={retainImages} disabled={busy}
         onChange={e => setRetainImages(e.target.checked)} />Save image files to private storage</label>
       <details>

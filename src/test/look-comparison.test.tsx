@@ -6,6 +6,7 @@ import { LookViewer } from '@/components/collection-library';
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock('@/lib/library.functions', () => ({}));
 vi.mock('@/lib/private-archive.functions', () => ({}));
+vi.mock('@/lib/vogue-gallery.functions', () => ({}));
 vi.mock('@/components/harvester-workspace', () => ({ ReferenceCard: () => null }));
 vi.mock('@/components/reference-export', () => ({ ReferenceExport: () => null }));
 

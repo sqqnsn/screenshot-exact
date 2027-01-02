@@ -9,6 +9,8 @@ import { HarvesterDelete, type DeleteHandler } from '@/components/harvester-dele
 import { sourceInput, type SourceInput } from '@/lib/harvester/contracts';
 import { fieldLabels, originLabels, showFields } from '@/lib/harvester/show-metadata';
 import { HarvesterHtmlImport } from '@/components/harvester-html-import';
+import { fillLabels, reviewedFillChanges, reviewedModel } from '@/lib/collection-fill';
+import { FirstViewPhotoLinks } from '@/components/firstview-photo-links';
 import { normalizeCommonsCategory, runManualHarvesterJob, webLink } from '@/lib/harvester/manual-runner';
 import type { PrivateArchiveSection } from '@/lib/private-archive';
 import { ReferenceExport } from '@/components/reference-export';
@@ -445,6 +447,8 @@ export function ReferenceCard({ record, source, disabled, onDelete, selected = f
   const sourceUrl = webLink(record.source_url);
   const licenseUrl = webLink(record.license_url);
   const imageLink = webLink(record.image_url);
+  const model = reviewedModel(record.raw_metadata);
+  const reviewed = reviewedFillChanges(record.raw_metadata);
   const importInfo = record.raw_metadata && typeof record.raw_metadata === 'object' && !Array.isArray(record.raw_metadata)
     ? record.raw_metadata['image_import'] : null;
   const imageIssue = importInfo && typeof importInfo === 'object' && !Array.isArray(importInfo) &&
@@ -461,6 +465,17 @@ export function ReferenceCard({ record, source, disabled, onDelete, selected = f
       {look !== null && <p><strong>Documented look:</strong> {look}</p>}
       <p>{[record.designer, record.fashion_house, record.season].filter(Boolean).join(' · ')}</p>
       <p><strong>Attribution:</strong> {record.attribution || 'Not supplied'}</p>
+      {model && <p><strong>Model:</strong> {model}</p>}
+      {reviewed.length > 0 && <details>
+        <summary>Reviewed details and sources</summary>
+        <ul>{reviewed.map(change => {
+          const evidenceLink = webLink(change.sourceUrl);
+          return <li key={change.field}>{change.field === 'image_file' ? 'Photo saved to private storage' : `${fillLabels[change.field]} · ${change.value}`}
+            {evidenceLink && <> · <a href={evidenceLink} target="_blank" rel="noopener noreferrer">Source</a></>}
+          </li>;
+        })}</ul>
+      </details>}
+      <FirstViewPhotoLinks metadata={record.raw_metadata} />
       <p><strong>License:</strong> {licenseUrl ? <a className="harvester-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">{record.license || 'License details'} <ExternalLink size={12} /></a> : record.license || 'Not supplied'}</p>
       {!record.asset_id && imageIssue && <p className="harvester-notice">{imageIssue}</p>}
       {record.description && <details><summary>Source description</summary><p>{record.description}</p></details>}

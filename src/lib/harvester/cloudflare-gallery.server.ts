@@ -14,7 +14,7 @@ export type CloudflareEnv = {
 const walker = gallerySource
   .replace(/^import .* from ['"]\.\/show-facts\.mjs['"];?$/m, () => factsSource)
   .replace(/^export (?=(?:async )?function |const )/gm, '');
-function galleryScript(pageUrl: string) {
+function galleryScript(pageUrl: string, reviewSlides: boolean) {
   return `async ({ browser }) => {
     if (typeof browser?.newContext !== 'function') {
       return { ok: false, code: 'BROWSER_UNAVAILABLE' };
@@ -25,7 +25,7 @@ function galleryScript(pageUrl: string) {
     let port;
     try {
       port = await createPlaywrightPort(browser);
-      const result = await walkGallery(port, pageUrl);
+      const result = await walkGallery(port, pageUrl${reviewSlides ? ', { reviewSlides: true }' : ''});
       return { ...result, pageUrl };
     } catch {
       return { ok: false, code: port ? 'GALLERY_READ_FAILED' : 'BROWSER_UNAVAILABLE' };
@@ -36,7 +36,7 @@ function galleryScript(pageUrl: string) {
 }
 
 export async function requestCloudflareGallery(
-  pageUrl: string, env: CloudflareEnv, fetchImpl: typeof fetch,
+  pageUrl: string, env: CloudflareEnv, fetchImpl: typeof fetch, reviewSlides = false,
 ): Promise<GalleryReply> {
   const account = env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const token = env.CLOUDFLARE_BROWSER_RUN_TOKEN?.trim();
@@ -53,7 +53,7 @@ export async function requestCloudflareGallery(
     const response = await fetchImpl(base + '/script?keep_alive=10000', {
       method: 'POST', redirect: 'error', credentials: 'omit',
       headers: { ...auth, 'content-type': 'application/json' },
-      body: JSON.stringify({ library: 'playwright', code: galleryScript(pageUrl), timeout: 100000 }),
+      body: JSON.stringify({ library: 'playwright', code: galleryScript(pageUrl, reviewSlides), timeout: 100000 }),
       signal: AbortSignal.timeout(110000),
     });
     session = response.headers.get('cf-browser-session-id');
@@ -79,6 +79,10 @@ export async function requestCloudflareGallery(
     }
     if (result.code === 'BROWSER_UNAVAILABLE') {
       return { ok: false, code: 'BROWSER_UNAVAILABLE', message: 'Browser Run could not open the required Playwright context.' };
+    }
+    if (result.code === 'BROWSER_SOURCE_RESTRICTED') {
+      return { ok: false, code: 'BROWSER_SOURCE_RESTRICTED',
+        message: 'Vogue showed a subscription screen in the browser used for this scan. You may still be able to see the gallery in your own browser.' };
     }
     return { ok: false, code: 'GALLERY_READ_FAILED', message: 'Vogue navigation or gallery reading failed. Check source access.' };
   } catch {

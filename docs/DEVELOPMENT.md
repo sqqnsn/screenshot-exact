@@ -1,6 +1,6 @@
 # The Eye — developer guide
 
-Updated 29 December 2026 for `dev/eye-002-manual-harvester`. Read the [roadmap](../roadmap.md) for status and the [changelog](../CHANGELOG.md) for history.
+Updated 1 January 2027 for `dev/eye-002-manual-harvester`. Read the [roadmap](../roadmap.md) for status and the [changelog](../CHANGELOG.md) for history. See [Windows startup and backup instructions](LOCAL-ARCHIVE.md) for the local archive.
 
 ## Application boundaries
 
@@ -34,11 +34,13 @@ flowchart TD
 ### Retrieval paths
 
 - **Commons** uses the allowlisted category adapter in [commons.server.ts](../src/lib/harvester/commons.server.ts). The adapter checks attribution and supported rights conditions.
-- **Saved HTML and static Vogue retrieval** use [vogue.server.ts](../src/lib/harvester/vogue.server.ts), [vogue-capture.ts](../src/lib/harvester/vogue-capture.ts) and [extract-page.ts](../src/lib/harvester/extract-page.ts). The importer parses supported markup without executing arbitrary document scripts. HTML is capped at 40,000,000 bytes with up to 100 photo candidates.
+- **Public page and saved HTML retrieval** use [public-page.server.ts](../src/lib/harvester/public-page.server.ts), [vogue.server.ts](../src/lib/harvester/vogue.server.ts), [browser capture](../src/lib/harvester/vogue-capture.ts), and [extract-page.ts](../src/lib/harvester/extract-page.ts). Public page scans connect directly to a DNS address checked by the server. The scan uses HTTPS with no cookies, custom ports, or redirects. The importer parses supported markup without executing document scripts. HTML is capped at 40,000,000 bytes with up to 100 photo candidates. When image retention is selected, reviewed imports download public image URLs using the same checked connection and the bounded image validator before private storage.
 - **Interactive Vogue gallery** uses [gallery-service.server.ts](../src/lib/harvester/gallery-service.server.ts) and [cloudflare-gallery.server.ts](../src/lib/harvester/cloudflare-gallery.server.ts). The shared [gallery walker](../services/vogue-browser/gallery.mjs) limits the gallery to the supplied show and validates image URLs. It collects documented numbers when present and stops with warnings where traversal is partial.
 - The browser service supports either managed Cloudflare Browser Run or the self-hosted [Playwright service](../services/vogue-browser/README.md), with a Raspberry Pi deployment option in [PI-SETUP.md](../services/vogue-browser/PI-SETUP.md). A partial or empty result needs review. Access failures must not trigger a bypass.
 
 Cloudflare takes precedence when either server-side Cloudflare configuration variable is present. Provide both `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_BROWSER_RUN_TOKEN` for that path. Otherwise use a trusted HTTPS self-hosted endpoint with `VOGUE_GALLERY_SERVICE_URL` and `VOGUE_GALLERY_SERVICE_TOKEN`. Configuration presence does not prove provider access. Confirm current service limits and costs before doing live retrieval. Static and saved HTML flows can operate without the browser service.
+
+On January 1, `bun run typecheck`, `bun run build`, and `bun run test -- src/lib/harvester/public-page.server.test.ts src/lib/harvester/vogue.server.test.ts src/test/show-review.test.tsx src/test/show-metadata.test.ts src/test/harvester-extractor.test.ts src/test/harvester-image-hosts.test.ts src/test/collection-library.test.tsx src/test/collection-fill.test.ts` passed. The eight suites ran 81 tests. Fixtures cover public URL handling, checked DNS addresses, access failures, review, and source grouping. The [later local integration pass](#local-import-and-recovery-checks) exercised two public demo catalogs with signed-in test users.
 
 ### Show facts and import review
 
@@ -53,9 +55,27 @@ The workflow first landed in [`867cc38c`](https://github.com/sqqnsn/screenshot-e
 - `newSourceInput` checks new submissions against the supplied title, URL, structured claims, approved fields and distinct selected photo IDs. This is a consistency check. It cannot independently authenticate saved HTML. Existing packages still load through `sourceInput`.
 - Source rules preserve the original claims in `manual_html.metadata`. The adapter copies allowlisted claims into `raw_metadata.show_evidence` alongside `show_review`, `page_title`, per-photo extraction, the gallery stop reason when available and any preview truncation flag. Page excerpts stay out of this evidence. JSON reference exports keep the four fields and continue to exclude private raw metadata.
 - The processor checks each reviewed queue entry against its source before writing. Reference deduplication uses the owner, source ID and external ID. A duplicate keeps its saved fields and evidence. The job warns on a field mismatch and counts an insert lost to a concurrent writer as a duplicate. File deduplication by owner and hash remains separate. Saving a fresh source is a new import.
-- Imported collection keys ignore slide fragments while source records keep the supplied saved-HTML link. If the latest record has a confirmed review, its fields stay together, including blanks. Older unreviewed groups keep their fallback behavior.
+- Imported collection keys ignore slide fragments while source records keep the supplied saved-HTML link. Reviewed imports from other sites group by the page URL including its query. If the latest record has a confirmed review, its fields stay together, including blanks. Older unreviewed Vogue groups keep their fallback behavior.
 
 See [EYE-002](EYE-002-manual-harvester.md#review-a-runway-import) for the review steps. No migration or historical backfill is involved.
+
+### Review a saved collection for missing information
+
+The imported collection view calls [scanVogueCollectionGaps](../src/lib/vogue-gallery.functions.ts) for both Vogue and reviewed public imports. The server loads unassigned owner records in batches of 200, up to 3,000. The review dialog renders 50 matches at a time, independently of scan coverage. Vogue checks each active slide against its exact filmstrip photo. A counter can help locate an image but cannot establish a look number. Each additional angle requires a verified photo, role and unique documented look. Vogue retains the 100-image limit and reports missed slides.
+
+The [public page reader](../src/lib/harvester/public-review.server.ts) parses inert HTML using parse5. The reader follows only explicit, sequential same-origin next links with the same gallery path and non-page parameters. The page budget is 20 pages, 500 candidate images per page, 3,000 usable photos, 40 MB total HTML and a 75-second traversal deadline checked before each request. Missing or ambiguous pagination, unsupported images and access stops can leave a partial scan. Public image matching uses exact reviewed URLs or variants on the same image. The downloader checks the approved host and resolves public addresses on the connection. Public galleries that need JavaScript or authentication may provide no useful labels.
+
+[Collection fill](../src/lib/collection-fill.server.ts) proposes four show fields, photographer credit, model name and a documented look number when the photo can be identified. Present fields and explicit clears are excluded. The preview is signed for the current owner and expires in 30 minutes. Approval checks the owner, saved collection membership, photo and metadata revision again. Changes update existing references and add evidence under `the_eye_collection_review_v1`. The approval can report partial success and preserves other metadata namespaces.
+
+[Review signing and approval](../src/lib/collection-review.server.ts) bind choices to the user and preview. A server-only `COLLECTION_REVIEW_SECRET` can be supplied for stable multi-process signing. The existing provider token or a temporary process secret covers local use. If the temporary key changes, scan again. Each extra link requires its exact URL. A dismissal records the field, value, source and origin under the same evidence key. Reapproval removes that dismissal. Unchecked suggestions remain open. The UI separates links, photo files, field updates, dismissed suggestions and per-reference failures.
+
+The same approval can keep a private copy of a photo for a link-only reference. The server rechecks the original allowlisted URL, stored rights, empty asset slot, and metadata revision, then uses the normal bounded image downloader and owner-scoped private storage. The client sends at most four photos per request from the same confirmation. Refusals and rate limits stop further photo requests. Selected details can still be saved. Attachment failures trigger cleanup of newly created, unused assets. Existing assets remain protected by the reference foreign key.
+
+For D&G Spring 2011, the review also offers a visually matched firstVIEW runway and detail pair for Look 1. Signed review targets cover the owner's documented looks. Additional matches require a look number and an exact photo page link from one of the two approved galleries. The server checks the current collection for conflicting links and stores the selected links under `the_eye_firstview_links_v1`. The look and comparison viewers expose these links as reviewed research. A catalog-wide firstVIEW scan and automated look matching remain open. Fixtures cover the signed-in review UI, owner-scoped writes, duplicate and conflicting links, and preservation of the existing image slot.
+
+Verification on December 31 used `bun run typecheck`, `bun run build`, and `bun run test -- src/test/collection-fill.test.ts src/test/collection-library.test.tsx src/test/gallery-service.test.ts src/test/look-comparison.test.tsx`. The four suites passed 29 tests. After a signed-in local save, a read-only SQL check found both firstVIEW links on documented Look 1 and 58 numbered references with an attached image in the imported D&G collection. Link display in the live viewer and firstVIEW pairs beyond Look 1 remain to be checked.
+
+The [workflow guide](EYE-002-manual-harvester.md#fill-missing-info-in-an-imported-collection) covers the controls. For signed-in acceptance, use D&G Spring 2011 in the local test archive. Check that the report includes references beyond the first page. Compare the first slide's credit and model with Vogue, save a selected credit and eligible photo, reopen the look, and check the source link and private preview. Verify that the second field, the reference count and other collections stay unchanged. Repeat the review after a concurrent edit to verify that it leaves the newer record in place.
 
 ### Jobs, image storage and rights
 
@@ -95,7 +115,7 @@ A reference describes a photograph. A piece describes an individual observed gar
 - Initial footwear plates have synchronized worn and product views. Preserve visual geometry for independent comparisons and verify rendered designs before expanding the atlas.
 - Atlas drawings resolve the plate ID against the validated bundled recipes and pass the resulting shared parts into the drawing contract. Resolution failures display unavailable artwork instead of invented defaults. The drawing-input regression check covers current plates across all four views, finishes and worn states. Visual quality needs a separate [photo comparison](STANDARDS.md#illustrations).
 - Reference tags and piece-level terms are distinct. A research gap is an invitation to review evidence, rather than an automatic classification.
-- [Research completeness](../src/lib/research-completeness.ts) is read-only and exposes scope. It reports missing fields, evidence/credits and numbering issues without filling them.
+- [Research completeness](../src/lib/research-completeness.ts) reports missing fields, credits and numbering issues for the displayed scope. **Fill missing info** rescans reviewed public imports and Vogue collections and offers reviewed updates.
 - [EXPORT-001](EXPORT-001.md) produces `the-eye.taxonomy` and `the-eye.references` JSON v1 plus CSV and Markdown. JSON retains stable IDs and vocabulary base revision. No media, private notes, signed previews or raw metadata are included. Citation links need explicit review. The export is an outgoing exchange format, with return/import and backup/restore still open.
 
 ## Verification
@@ -134,6 +154,14 @@ Existing test files live in [src/test](../src/test), including `show-metadata.te
 
 When recording work, include revision, environment, command or steps, pass/fail outcome and remaining gaps. The six offline walker tests passed at [`867cc38c`](https://github.com/sqqnsn/screenshot-exact/commit/867cc38c067eeb058be381bd69889c595786f483) during this documentation pass. No application build, live acquisition or new data write was made by this pass.
 
+### Local import and recovery checks
+
+On 1 January 2027 the [local PowerShell helper](LOCAL-ARCHIVE.md) verified backup and restart on Docker Desktop. Both snapshots booted in disposable containers without networking. The archive table fingerprint, user count, private bucket and original image checksums matched. The five explicit port mappings and Windows listeners remained on IPv4 loopback. A separate Vite launch returned the sign-in form and denied the local notes, environment files and generated runtime file. The original dummy account signed in with normal permissions.
+
+`TestImports -PracticeSites` used two temporary owners on the local Supabase stack. The real processor paused after the first insert, resumed in a fresh Node process, selected only photos 1 and 3, retained the conflicting season as evidence, kept the designer unknown and collection explicitly blank, then passed search and JSON export checks. Replaying the same saved source twice created zero references and preserved a manual correction. A stale metadata write failed. Books to Scrape supplied a paginated sample with a private photo. Web Scraper supplied a link-only sample. The second owner could not see the test rows or access the photo. The original archive fingerprint and file checksums matched after cleanup.
+
+This covers the module and local API portions of M16. A browser hard reload, mobile experience, live fashion gallery and Commons import remain separate checks. The earlier verification records below describe their own revisions.
+
 ### Metadata reliability check
 
 On 29 December 2026 the review started at `b24b3570` and tested the code in [`af3cd329`](https://github.com/sqqnsn/screenshot-exact/commit/af3cd329d1d5a6931609751cda73871ffd022a40) against the *Metadata Extraction & Validation* specification in The Eye — Engineering Lab. All inputs were synthetic. No live gallery request, archive mutation or deployment was made.
@@ -155,7 +183,7 @@ bun run typecheck
 bun run build
 ~~~
 
-**M16 signed-in acceptance.** Use a separate test account and isolated Supabase project. No live test account was used in this review.
+**M16 signed-in acceptance.** Use a separate test account and isolated Supabase project. See the local API results above for the completed subset.
 
 1. Import an authorized three-photo saved HTML fixture with a Vogue collection URL, a title and structured season that disagree, an explicit credit and no designer. Choose the title season, clear the conflicting generated collection and select only photos 1 and 3. Keep image retention off for this pass.
 2. Pause after the first write, resume, then hard-reload. Compare the saved source and both owner-scoped `harvester_records` rows. Verify house, season, null designer, null collection, `show_review` origins, rejected evidence, source and image URLs, documented look numbers, credits and unconfirmed rights. Photo 2 must be absent.

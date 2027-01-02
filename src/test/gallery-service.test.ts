@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { retrieveVogueGallery, validCollectionUrl } from '../lib/harvester/gallery-service.server';
+import { readActiveRunwayPhoto, readRunwayPhotos } from '../../services/vogue-browser/gallery.mjs';
 
 const page = 'https://www.vogue.com/fashion-shows/spring-2011-ready-to-wear/d-g';
 const env = { VOGUE_GALLERY_SERVICE_URL: 'https://browser.example.test', VOGUE_GALLERY_SERVICE_TOKEN: 'test-secret' };
@@ -94,6 +95,21 @@ describe('Cloudflare Browser Run gallery bridge', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(fetcher.mock.calls[1]?.[1]?.method).toBe('DELETE');
   });
+
+  it('asks the Cloudflare walker to inspect individual slides for a collection review', async () => {
+    const result = { ok: true, pageUrl: page, stoppedBecause: 'gallery-complete',
+      images: [{ url: 'https://assets.vogue.com/photos/a/master/w_1200/a.jpg', lookNumber: 1 }],
+      photoDetails: [{ url: 'https://assets.vogue.com/photos/a/master/w_1200/a.jpg', lookNumber: 1,
+        sourceUrl: page + '/slideshow/collection', model: 'Example model', credit: 'Example credit' }],
+    };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ success: true, result }, { headers }))
+      .mockResolvedValueOnce(new Response());
+    const response = await retrieveVogueGallery(page, cloudflare, fetcher, true);
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).code).toContain('{ reviewSlides: true }');
+    expect(response.ok && response.review?.photos).toEqual(result.photoDetails);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
 });
 
 it('downgrades a complete reply when filtering removes photos, preserving distinct documented numbers', async () => {
@@ -108,4 +124,59 @@ it('downgrades a complete reply when filtering removes photos, preserving distin
   expect(reply.warnings.join(' ')).toContain('unsupported');
   expect(reply.html.match(/<figure /g)).toHaveLength(2);
   expect(reply.html).toContain('data-look-number="2"');
+});
+
+describe('same-look gallery review', () => {
+  const image = (id: string) => 'https://assets.vogue.com/photos/' + id + '/master/w_1200/' + id + '.jpg';
+  const sourceUrl = page + '/slideshow/collection#look-7';
+  const detail = { sourceUrl, lookNumber: 7, url: image('detail'), role: 'detail' };
+
+  it('distinguishes documented numbers from position markers and includes only exact angle evidence', () => {
+    const main = document.createElement('main');
+    main.innerHTML = '<figure aria-posinset="5"><img src="' + image('position') + '"></figure>' +
+      '<figure><img src="' + image('counter') + '">6 / 8</figure>' +
+      '<figure data-look-number="7" data-angle="close-up"><img src="' + detail.url + '"></figure>' +
+      '<figure aria-label="Look 7 – Runway"><img src="' + image('side') + '"></figure>';
+    document.body.append(main);
+    try {
+      expect(readRunwayPhotos()).toMatchObject([
+        { src: image('counter'), lookNumber: 6, lookDocumented: false },
+        { src: detail.url, lookNumber: 7, lookDocumented: true, role: 'detail' },
+        { src: image('side'), lookNumber: 7, lookDocumented: true, role: 'runway' },
+      ]);
+    } finally { main.remove(); }
+  });
+
+  it('reads the visible credit on the active image and ignores neighboring and hidden model labels', () => {
+    const main = document.createElement('main');
+    main.innerHTML = '<div class="RunwayGalleryGridWrapper-x">' +
+      '<div class="active" data-testid="ImageCollectionListItem" data-look-number="7">' +
+      '<img data-credit="Studio" src="' + detail.url + '"></div>' +
+      '<div data-testid="ImageCollectionListItem"><span class="ImageInfoModel">Model: Neighbor</span></div>' +
+      '<div data-testid="expanded-filmstrip"><span class="ImageInfoModel">Model: Filmstrip</span></div>' +
+      '<span class="ImageInfoModel">Model: Sam</span><span hidden class="ImageInfoModel">Model: Hidden</span></div>';
+    document.body.append(main);
+    const visible = vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue({ length: 1 } as DOMRectList);
+    try {
+      expect(readActiveRunwayPhoto()).toMatchObject({ src: detail.url, lookNumber: 7, credit: 'Studio', model: 'Sam' });
+    } finally { visible.mockRestore(); main.remove(); }
+  });
+
+  it('keeps verified same-show angle links and rejects incorrect pairs, credentials and counter-only evidence', async () => {
+    const counter = { ...detail, url: image('counter'), lookDocumented: false };
+    const reply = await retrieveVogueGallery(page, env, async () => Response.json({
+      ok: true, pageUrl: page, stoppedBecause: 'gallery-complete',
+      images: [detail, counter, { ...detail, url: image('unverified') }],
+      photoDetails: [detail, detail, counter],
+      angles: [detail, detail, counter, { ...detail, url: image('unverified') },
+        { ...detail, sourceUrl: page.replace('/d-g', '/other') + '/slideshow/collection' },
+        { ...detail, lookNumber: 8 }, { ...detail, url: image('a') + '?session=unsafe' }],
+    }), true);
+    if (!reply.ok) throw Error(reply.message);
+    expect(reply.review?.angles).toEqual([detail]);
+    expect(reply.review?.photos).toHaveLength(2);
+    expect(reply.review?.photos[1]?.lookDocumented).toBe(false);
+    expect(reply.stoppedBecause).not.toBe('gallery-complete');
+    expect(reply.html.match(/data-look-number=/g)).toHaveLength(2);
+  });
 });

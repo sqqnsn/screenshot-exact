@@ -1,12 +1,13 @@
 import factsSource from '../../../services/vogue-browser/show-facts.mjs?raw';
 
-// Runs only when the user activates the bookmark on an open Vogue gallery.
+// Runs when the user activates the bookmark on a page they have opened.
 // The capture stays in the browser and is downloaded as a local HTML file.
 const captureScript = String.raw`(function () {
-  if (location.origin !== 'https://www.vogue.com' || !location.pathname.startsWith('/fashion-shows/')) {
-    alert('Open a Vogue Runway collection first.'); return;
+  if (location.protocol !== 'https:') {
+    alert('Open a public HTTPS collection page first.'); return;
   }
   if (document.getElementById('the-eye-capture')) return;
+  const vogue = location.origin === 'https://www.vogue.com' && location.pathname.startsWith('/fashion-shows/');
   ${factsSource.replace(/^export /gm, '')}
   const facts = readShowFacts(showKeys);
   const photos = new Map();
@@ -27,9 +28,9 @@ const captureScript = String.raw`(function () {
     if (!raw) return null;
     try {
       const u = new URL(raw, location.href);
-      if (u.protocol !== 'https:' || u.hostname !== 'assets.vogue.com' || u.port || u.username || u.password ||
-          !u.pathname.startsWith('/photos/')) return null;
-      if (Array.from(u.searchParams.keys()).some(k => /^(?:token|access_token|auth|authorization|signature|sig|x-amz-.*|x-goog-.*)$/i.test(k))) return null;
+      if (u.protocol !== 'https:' || u.port || u.username || u.password ||
+          (vogue && (u.hostname !== 'assets.vogue.com' || !u.pathname.startsWith('/photos/')))) return null;
+      if (Array.from(u.searchParams.keys()).some(k => /^(?:token|access_token|auth|authorization|signature|sig|password|session|x-amz-.*|x-goog-.*)$/i.test(k))) return null;
       u.hash = '';
       return u;
     } catch { return null; }
@@ -40,6 +41,16 @@ const captureScript = String.raw`(function () {
     const scope = dialogs[dialogs.length - 1] || document.querySelector('main, [role="main"]') || document;
     for (const img of scope.querySelectorAll('img')) {
       if (!img.getClientRects().length || img.closest('nav,header,footer,aside,[data-ad]')) continue;
+      const figure = img.closest('figure, [data-look-number], [data-look]');
+      const look = img.getAttribute('data-look-number') || figure?.getAttribute('data-look-number') ||
+        img.getAttribute('data-look') || figure?.getAttribute('data-look') || '';
+      const credit = img.getAttribute('data-credit') || figure?.getAttribute('data-credit') || '';
+      if (!vogue) {
+        if (!img.complete || !img.naturalWidth || getComputedStyle(img).visibility !== 'visible') continue;
+        const shown = photoUrl(img.currentSrc);
+        if (shown && photos.size < 100 && !savedKeys.has(shown.href)) photos.set(shown.href, { url: shown.href, look, credit });
+        continue;
+      }
       const candidates = [];
       function add(raw, width) {
         const u = photoUrl(raw);
@@ -69,7 +80,6 @@ const captureScript = String.raw`(function () {
           if (!descriptor || width || /^\d*\.?\d+x$/.test(descriptor)) add(token.replace(/,+$/, ''), width ? Number(width[1]) : 0);
         }
       }
-      const figure = img.closest('figure, [data-look-number], [data-look]');
       for (const candidate of candidates) {
         if (!candidate.key || candidate.key.startsWith('undefined/')) continue;
         if (savedKeys.has(candidate.key)) continue;
@@ -77,10 +87,7 @@ const captureScript = String.raw`(function () {
         if (!previous && photos.size >= 100) continue;
         if (!previous || candidate.score > previous.score) {
           photos.set(candidate.key, {
-            url: candidate.url, score: candidate.score,
-            look: img.getAttribute('data-look-number') || figure?.getAttribute('data-look-number') ||
-              img.getAttribute('data-look') || figure?.getAttribute('data-look') || '',
-            credit: img.getAttribute('data-credit') || figure?.getAttribute('data-credit') || ''
+            url: candidate.url, score: candidate.score, look, credit,
           });
         }
       }
@@ -126,14 +133,14 @@ const captureScript = String.raw`(function () {
       if (/^\d+$/.test(photo.look)) figure.setAttribute('data-look-number', photo.look);
       if (photo.credit) figure.setAttribute('data-credit', photo.credit.slice(0, 1000));
       const image = doc.createElement('img');
-      image.src = photo.url;
+      image.setAttribute('data-src', photo.url);
       figure.append(image);
       main.append(figure);
     }
     const blob = new Blob(['<!doctype html>\n', doc.documentElement.outerHTML], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = url; link.download = 'vogue-gallery-capture-' + (batches + 1) + '.html';
+    link.href = url; link.download = 'gallery-capture-' + (batches + 1) + '.html';
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     for (const key of photos.keys()) savedKeys.add(key);
@@ -143,4 +150,4 @@ const captureScript = String.raw`(function () {
   scan();
 })()`;
 
-export const VOGUE_CAPTURE_BOOKMARKLET = 'javascript:' + encodeURIComponent(captureScript);
+export const GALLERY_CAPTURE_BOOKMARKLET = 'javascript:' + encodeURIComponent(captureScript);

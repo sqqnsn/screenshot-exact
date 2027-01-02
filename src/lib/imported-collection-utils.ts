@@ -1,3 +1,4 @@
+import { hasUrlCredentials } from './harvester/public-url';
 const VOGUE_COLLECTION_PATH = /^\/fashion-shows\/[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9][A-Za-z0-9-]*\/?$/;
 export function canonicalVogueCollectionUrl(value: unknown): string | null {
   if (typeof value !== 'string' || value.length === 0 || value.length > 4096) return null;
@@ -5,12 +6,33 @@ export function canonicalVogueCollectionUrl(value: unknown): string | null {
   try { url = new URL(value); } catch { return null; }
   if (url.protocol !== 'https:') return null;
   if (url.hostname.toLowerCase() !== 'www.vogue.com') return null;
-  if (url.username || url.password || url.port) return null;
+  if (hasUrlCredentials(url) || url.port) return null;
   // Saved HTML may identify a particular slide. Keep the fragment on the
   // source record, but use the same show identity as the retrieval paths.
   if (url.search) return null;
   if (!VOGUE_COLLECTION_PATH.test(url.pathname)) return null;
   return ('https://www.vogue.com' + url.pathname.replace(/\/$/, '')).toLowerCase();
+}
+
+export function importedCollectionUrl(value: string) {
+  const vogue = canonicalVogueCollectionUrl(value);
+  if (vogue) return vogue;
+  if (value.length > 4096) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.port || hasUrlCredentials(url)) return null;
+    url.hash = '';
+    return url.href;
+  } catch { return null; }
+}
+
+export function importedCollectionKey(row: { source_url: string; raw_metadata: unknown }) {
+  const vogue = canonicalVogueCollectionUrl(row.source_url);
+  if (vogue) return vogue;
+  const raw = row.raw_metadata;
+  const review = raw && typeof raw === 'object' && 'show_review' in raw ? raw.show_review : null;
+  return review && typeof review === 'object' && 'confirmed' in review && review.confirmed === true
+    ? importedCollectionUrl(row.source_url) : null;
 }
 
 export function yearFromText(value: string): number | null {
