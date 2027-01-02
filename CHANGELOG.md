@@ -4,7 +4,7 @@ Milestones on the working development branch. Dates are Pacific time (UTC−08:0
 
 ## 2 January 2027
 
-- P165: [1642e2e](https://github.com/sqqnsn/screenshot-exact/commit/1642e2e63102a5fcae180fbd9be43607ba701e7c) scopes the Almond toe assertion to Starting terms. User-supplied local results show 2/2 focused tests and 202/202 full tests across 28 files passing. Typecheck exit and whitespace check remain unconfirmed.
+- Closed P165. [1642e2e](https://github.com/sqqnsn/screenshot-exact/commit/1642e2e63102a5fcae180fbd9be43607ba701e7c) scopes the Almond toe assertion to Starting terms. User-reported local checks passed 2/2 focused tests, 202/202 full tests across 28 files, typecheck and `git diff --check`. The whitespace check covered the local working-tree diff.
 
 
 - Published the repository-native [Eye task register](docs/tasks/README.md): 71 recovered cards/scoped handoffs, 140 candidate/deferred/alias records, 99 detailed Markdown cards, and [model-routing](docs/tasks/MODEL-ROUTING.md) recommendations with standalone contracts. Linked it from AGENTS.md and project guides. Added a proposed [classification workflow](docs/tasks/CLASSIFICATION.md) with rulebook, review, isolated evaluation and cost controls. Existing statuses reflect prior evidence; no new app verification, code, schema changes, model calls or deployment.
