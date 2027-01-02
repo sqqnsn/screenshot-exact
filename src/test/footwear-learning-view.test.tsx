@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import FootwearAtlas from '../components/footwear-atlas'
 
@@ -29,8 +29,9 @@ describe('footwear learning navigation', () => {
     render(<FootwearAtlas />)
     expect(screen.getByRole('heading', { name: 'Toe shapes and openings' })).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Selected glossary term' })).toBeTruthy()
-    expect(screen.getByRole('navigation', { name: 'Starting terms' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Almond toe' })).toBeTruthy()
+    const startingTerms = screen.getByRole('navigation', { name: 'Starting terms' })
+    expect(startingTerms).toBeTruthy()
+    expect(within(startingTerms).getByRole('link', { name: 'Almond toe' })).toBeTruthy()
   })
 
   it('reveals a comparison and switches the synchronized view', () => {
