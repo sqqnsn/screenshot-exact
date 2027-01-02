@@ -49,3 +49,10 @@ use the editor.
 - Distinguish implementation from verified behavior. Record the exact checks run, their scope and outstanding acceptance criteria. Avoid treating an old test, a build or a source retrieval as proof of end-to-end persistence.
 - Keep extraction evidence, source attribution, reviewed fields, reference tags and individual piece evidence distinct. Leave unknown fields unfilled unless supported and reviewed. Historical data repair is separate from changes to the new-import workflow.
 - Keep changes scoped and reviewable. Preserve stable taxonomy IDs and unrelated metadata. Do not write to production data or run chargeable acquisition merely to update documentation.
+
+## Commit checkpoints
+
+- Treat commit discipline as a standing requirement for every development task, not a one-time TODO. Review the accumulated working-tree diff at task milestones and before starting unrelated work.
+- Proactively notify the user with a **Commit checkpoint** when changes form a coherent, independently reviewable unit or the diff is becoming difficult to review. Prefer logical boundaries over fixed file or line counts.
+- State the proposed commit scope, suggested descriptive commit message, verification actually performed, and remaining limitations. Flag unrelated changes and preserve concurrent work.
+- Recommend committing before expanding scope; do not commit or push without user authorization. Never rewrite published history.
