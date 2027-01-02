@@ -60,6 +60,9 @@ A successful build is insufficient evidence of database authorization, storage p
 | --- | --- |
 | [Design and Engineering Standards](docs/STANDARDS.md) | Start here for visual review, research integrity, past mistakes and AI handoffs |
 | [Roadmap](roadmap.md) | Current status, priorities and acceptance criteria |
+| [Eye task register](docs/tasks/README.md) | Individual task cards, completion status, candidates and acceptance gates |
+| [Model routing](docs/tasks/MODEL-ROUTING.md) | Recommended models, economical alternatives and standalone contracts |
+| [Classification plan](docs/tasks/CLASSIFICATION.md) | Proposed evidence-aware criteria, human review and capped vision-model pilot |
 | [Developer guide](docs/DEVELOPMENT.md) | Architecture, data flows, invariants and verification |
 | [Local archive](docs/LOCAL-ARCHIVE.md) | Windows startup, backup, recovery and disposable import checks |
 | [Changelog](CHANGELOG.md) | Dated development milestones and commit evidence |

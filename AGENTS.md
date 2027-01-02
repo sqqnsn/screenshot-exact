@@ -31,6 +31,9 @@ use the editor.
 
 ## Start here
 
+- Open the [Eye task register](docs/tasks/README.md) before prioritizing or committing to a task. Use the audit key as well as the original task ID; read the linked card, current code, and named acceptance gates. The register preserves completed, candidate, deferred and superseded work; it does not authorize assignments or reopen completed scope.
+- Follow the [model-routing guide](docs/tasks/MODEL-ROUTING.md). A no-context contract can be drafted separately; integration and acceptance still require current project evidence. Keep private source inputs out of the public repository, use the smallest authorized context, and do not dispatch or spend model credits without authorization.
+
 - Before editing or preparing a task for another AI, read the relevant [Design and Engineering Standards](docs/STANDARDS.md) and [mistake register](docs/STANDARDS.md#mistake-register). Apply the prevention checks that match the task.
 - For realistic illustrations, follow the [F02 photo comparison](docs/STANDARDS.md#illustrations) on one prototype before extending it to variants. Report visual review separately from software tests.
 - Include the relevant rules and previous mistakes in [handoffs](docs/STANDARDS.md#handoff) to tools without repository access. Update the register when a consequential defect or repeat mistake is confirmed.
@@ -46,6 +49,7 @@ use the editor.
 
 - Read [roadmap.md](roadmap.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before planning substantial changes. Check the current connected branch and preserve concurrent work.
 - When behavior changes, update the affected developer or feature documentation and add a dated entry to [CHANGELOG.md](CHANGELOG.md). Keep [README.md](README.md) accurate for setup and navigation.
+- When a task's state changes, update its card and the [task index](docs/tasks/README.md) with the exact evidence, outstanding acceptance, and any successor or alias. Do not mark a candidate as assigned or a build as live verification.
 - Distinguish implementation from verified behavior. Record the exact checks run, their scope and outstanding acceptance criteria. Avoid treating an old test, a build or a source retrieval as proof of end-to-end persistence.
 - Keep extraction evidence, source attribution, reviewed fields, reference tags and individual piece evidence distinct. Leave unknown fields unfilled unless supported and reviewed. Historical data repair is separate from changes to the new-import workflow.
 - Keep changes scoped and reviewable. Preserve stable taxonomy IDs and unrelated metadata. Do not write to production data or run chargeable acquisition merely to update documentation.

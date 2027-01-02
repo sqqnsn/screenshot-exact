@@ -1,10 +1,10 @@
 # The Eye — development roadmap
 
-**Private alpha · 1 January 2027**
+**Private alpha · 2 January 2027**
 
 Working branch `dev/eye-002-manual-harvester`. This is the current planning document for the private archive. Feature claims describe that branch. The [changelog](CHANGELOG.md) links to the corresponding code changes. Deployment and live verification are tracked separately.
 
-Use the [Design and Engineering Standards](docs/STANDARDS.md) and [mistake register](docs/STANDARDS.md#mistake-register) when planning a task. Follow the [handoff template](docs/STANDARDS.md#handoff) for work passed to another model.
+Use the [Eye task register](docs/tasks/README.md) for individual cards, status, dependencies and proposed model choices. The register is not an execution queue; open and candidate scopes require authorization. Use the [Design and Engineering Standards](docs/STANDARDS.md) and [mistake register](docs/STANDARDS.md#mistake-register) when planning a task. Follow the [handoff template](docs/STANDARDS.md#handoff) for work passed to another model.
 
 ## Status
 
@@ -44,12 +44,14 @@ Use the [Design and Engineering Standards](docs/STANDARDS.md) and [mistake regis
 
 1. Extend the local two-account API checks to browser sessions, including switching users and checking previews after a hard reload.
 2. Test the path from a saved collection to look comparison, piece creation, photo linking, tagging, research review and selected export.
-3. Address mixed-show look grouping and collection/index limits. Confirm no cross-show or cross-owner associations are introduced.
-4. Make real gaps visible when review or acquisition is incomplete and preserve the source evidence.
+3. Address mixed-show look grouping ([REF-001](docs/tasks/cards/r101-ref-001.md)) and collection/index limits. Confirm no cross-show or cross-owner associations are introduced. The REF-001 draft is not dispatched.
+4. Establish the [PERF-001](docs/tasks/cards/r100-perf-001-audit.md) cold/warm performance baseline from measured isolated-browser evidence before changing caching or query patterns.
+5. Make real gaps visible when review or acquisition is incomplete and preserve the source evidence.
 
 ### P2 — Expand useful research capabilities
 
 - Design versioned, reviewable exchange imports for externally prepared taxonomy work. Validate stable IDs, source links, changes, conflicts and deletions before saving.
+- Prepare the evidence-aware classification rulebook and synthetic tests (D02/D06), audit existing taxonomy criteria (A08), then define schema (A09), evaluate vision models (A10), and design review (A11) before testing a small authorized sample (A12). Prefer capped Venice API evaluation as a proposal; keep deterministic search/filing and human review separate. See [classification plan](docs/tasks/CLASSIFICATION.md). No model calls, provider integration, schema changes or paid pilot are authorized by this plan.
 - Reconcile the dress and footwear vocabularies with approved research, one coherent study at a time. Extend footwear plates and develop other garment taxonomies after review.
 - Evaluate image rights, source coverage, acquisition reliability and operating costs before adding additional adapters.
 - Consider saved crops, research notes, favorites and persistent boards according to actual use. Piece crops and evidence notes already exist. The public demo and future durable boards are separate.

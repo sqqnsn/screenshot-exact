@@ -239,3 +239,10 @@ The source snapshot was `68b743a4`. All inputs to the metadata check were local 
 - Rerun the isolated signed-in procedure above to check actual storage, access controls and browser behavior. No live acquisition, schema change, reference repair or deployment occurred.
 
 For the footwear revision, strict TypeScript 5.9.3 compilation of the pure drawing, resolver and planner modules passed. The standalone resolver and planner tests passed 36 cases with Node 24. The anatomy, recipe/layer, learning and drawing-input suites passed 18 cases in the temporary adapter. All 360 combinations of nine plates, four views, five finishes and two visibility states generated valid local paint references and unique IDs. Pass order and materials matched the baseline. Inkscape rendered the worn contact sheet and both sandals with the foot hidden. Full application typecheck, native Vitest, build and signed-in visual review are still open.
+
+
+## Task register and handoff
+
+Before selecting work, consult the [Eye task register](tasks/README.md), [model routing](tasks/MODEL-ROUTING.md), and [standards](STANDARDS.md#handoff). Use the unambiguous audit key alongside the historical ID. A card marked implemented needs only the outstanding checks; a covered alias must not be commissioned again. Candidate drafts are not dispatch authority. Update the card and index with the exact revision, tests actually run, remaining criteria and public evidence whenever completing authorized work. No private research sources, actual archive records, secret values or conversation URLs belong in this public repository. A standalone model contract is a draft until its result is reviewed and verified locally.
+
+The [classification plan](tasks/CLASSIFICATION.md) separates deterministic metadata/search, vision-generated suggestions, and reviewed tags. It is proposed research and architecture only; preserve Lovable-managed gateway/secrets/schema rules and obtain explicit approval before model calls, external image transfer or implementation.

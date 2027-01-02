@@ -2,6 +2,10 @@
 
 Milestones on the working development branch. Dates are Pacific time (UTC−08:00 in December). Linked revisions are historical code evidence. Deployment and end-to-end checks are tracked independently. See [roadmap](roadmap.md) for the current plan and [developer guide](docs/DEVELOPMENT.md) for test instructions.
 
+## 2 January 2027
+
+- Published the repository-native [Eye task register](docs/tasks/README.md): 71 recovered cards/scoped handoffs, 140 candidate/deferred/alias records, 99 detailed Markdown cards, and [model-routing](docs/tasks/MODEL-ROUTING.md) recommendations with standalone contracts. Linked it from AGENTS.md and project guides. Added a proposed [classification workflow](docs/tasks/CLASSIFICATION.md) with rulebook, review, isolated evaluation and cost controls. Existing statuses reflect prior evidence; no new app verification, code, schema changes, model calls or deployment.
+
 ## 1 January 2027
 
 - Restricted the existing Windows Supabase stack to five explicit loopback port mappings. Added persistent Vite file restrictions and [local backup, recovery and test commands](docs/LOCAL-ARCHIVE.md). Verified two isolated restores, a container restart, dummy sign-in, archive integrity and two-user isolation. The local Vector logger was restart-looping and was excluded during reprovisioning.
